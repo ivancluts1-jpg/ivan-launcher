@@ -661,7 +661,12 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   else if(g==='reset'){ if(confirmReset()) { G={money:0,level:1,width:0,speed:0,value:0,helpers:0}; newField(); save(); show(null);} }
   else show(g);
 });
-function confirmReset(){ return window.confirm ? confirm('Start a brand new game?') : true; }
+let resetArm=0;
+function confirmReset(){
+  const b=document.querySelector('[data-go=reset] .tt');
+  if(Date.now()-resetArm<4000){ resetArm=0; b.textContent='NEW GAME'; return true; }
+  resetArm=Date.now(); b.textContent='CLICK AGAIN TO RESET'; setTimeout(()=>b.textContent='NEW GAME',4000); return false;
+}
 
 /* ---------- input ---------- */
 cv.addEventListener('mousemove',e=>{ if(!S.bot){player.tx=e.clientX; player.ty=e.clientY;} });
