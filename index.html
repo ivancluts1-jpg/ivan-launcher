@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ivan Only</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0d1a08;font-family:'Nunito',system-ui,sans-serif;color:#fff;user-select:none}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.big{font-family:'Lilita One',Impact,sans-serif;letter-spacing:1px}
+#hud{position:absolute;inset:0;pointer-events:none}
+#money{position:absolute;left:24px;top:18px;font-size:44px;color:#ffe36e;text-shadow:0 3px 0 #2b3d10,0 0 12px #0008}
+#money .coin{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);vertical-align:-4px;margin-right:8px;box-shadow:0 2px 0 #2b3d10}
+#left{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;text-shadow:0 4px 0 #1d2a0c,0 0 18px #0009}
+#left .t{font-size:34px;color:#dfe9c8}
+#left .n{font-size:72px;line-height:.95;color:#f4f8e6}
+#bar{width:280px;height:12px;border-radius:8px;background:#0006;margin:8px auto 0;overflow:hidden;border:2px solid #fff3}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cf05a,#e7ff8a)}
+#lvl{position:absolute;right:24px;top:20px;font-size:30px;text-align:right;text-shadow:0 3px 0 #1d2a0c}
+#lvl small{display:block;font-family:'Nunito';font-size:14px;opacity:.85}
+#brand{position:absolute;left:24px;bottom:18px;font-size:30px;color:#fff;text-shadow:0 3px 0 #1d2a0c;opacity:.9}
+#brand small{display:block;font-family:'Nunito';font-size:13px;opacity:.8}
+#tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:20px;color:#e9f3cf;text-shadow:0 2px 0 #1d2a0c;white-space:nowrap;opacity:.85}
+#feed{position:absolute;right:20px;top:110px;width:300px;display:flex;flex-direction:column;gap:8px}
+.fi{background:#0f1f0acc;border:2px solid #9cf05a55;border-radius:14px;padding:8px 12px;font-size:15px;animation:pop .3s ease-out;display:flex;gap:10px;align-items:center}
+.fi img{width:30px;height:30px;border-radius:50%;flex:none}
+.fi b{color:#c8ff7a}
+@keyframes pop{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;text-align:center;transition:all .25s;text-shadow:0 5px 0 #1d2a0c,0 0 30px #000a}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner .a{font-size:64px;color:#ffe36e}
+#banner .b{font-size:24px;font-weight:900}
+#conn{position:absolute;left:24px;top:80px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
+#conn i{width:9px;height:9px;border-radius:50%;background:#e44}
+#conn.ok i{background:#5f5;box-shadow:0 0 8px #5f5}
+#upd{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#ffe36e;color:#1d2a0c;font-weight:900;padding:10px 18px;border-radius:14px;cursor:pointer;display:none;pointer-events:auto}
+/* menus */
+.menu{position:absolute;inset:0;background:linear-gradient(90deg,#0c1806ee 0%,#0c1806aa 45%,#0000 75%);display:none;padding:7vh 6vw;overflow:auto}
+.menu.on{display:block}
+.menu h1{font-size:clamp(56px,9vw,110px);line-height:1;background:linear-gradient(#fffbe6,#ffd04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #1d2a0c)}
+.menu .sub{font-family:'Lilita One';font-size:30px;margin:4px 0 26px}
+.btn{display:flex;align-items:center;gap:18px;width:min(620px,90vw);background:#fff;color:#173a0c;border-radius:16px;padding:14px 18px;margin-bottom:16px;cursor:pointer;border:none;text-align:left;box-shadow:0 6px 0 #0005;transition:transform .1s}
+.btn:hover{transform:translateX(8px)}
+.btn .ic{width:64px;height:64px;border-radius:12px;background:#173a0c;color:#9cf05a;display:grid;place-items:center;font-size:30px;flex:none}
+.btn .tt{font-family:'Lilita One';font-size:36px;line-height:1}
+.btn .ds{font-weight:700;font-size:19px;color:#3a6a1c}
+.btn.go{background:#8fe85f;width:min(700px,92vw)}
+.btn.home{background:#fff2c0;outline:5px solid #ffc928}
+.panel{background:#0f1f0af2;border:2px solid #9cf05a55;border-radius:18px;padding:22px;width:min(760px,92vw);margin-bottom:16px}
+.panel h2{font-family:'Lilita One';font-size:28px;color:#c8ff7a;margin-bottom:10px}
+.panel p,.panel li{font-size:16px;line-height:1.5;margin-bottom:6px}
+.row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.row label{min-width:220px;font-size:15px}
+input,select{background:#1b3311;border:2px solid #9cf05a66;color:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
+input[type=checkbox]{width:22px;height:22px;accent-color:#9cf05a}
+.sb{background:#9cf05a;color:#173a0c;border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:15px}
+.sb.gray{background:#ddd}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
+.shopitem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #fff2;gap:12px}
+.shopitem b{font-family:'Lilita One';font-size:22px;font-weight:400}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div id="money" class="big"><span class="coin"></span><span id="mv">$0</span></div>
+  <div id="conn"><i></i><span id="ct">TikFinity: not connected</span></div>
+  <div id="left"><div class="t big">GRASS LEFT</div><div class="n big" id="gl">0</div><div id="bar"><i id="bi"></i></div></div>
+  <div id="lvl" class="big"><span id="lv">LEVEL 1</span><small id="cutw">Trimmer 1.0 m wide</small></div>
+  <div id="feed"></div>
+  <div id="banner"><div class="a big" id="ba"></div><div class="b" id="bb"></div></div>
+  <div id="brand" class="big">IVAN ONLY<small id="ver"></small></div>
+  <div id="tip" class="big">MOVE THE MOUSE TO TRIM · B = SHOP · ESC = MENU · T = TEST GIFTS</div>
+  <div id="upd">New update ready! Click to load it</div>
+</div>
+
+<!-- PAUSE MENU -->
+<div class="menu" id="m_pause">
+  <h1 class="big">PAUSED</h1>
+  <div class="sub" id="psub">Level 1 · 0% cut · $0</div>
+  <button class="btn go" data-go="play"><span class="ic">▶</span><span><div class="tt">RESUME</div><div class="ds">Back to the grass</div></span></button>
+  <button class="btn" data-go="m_shop"><span class="ic">$</span><span><div class="tt">SHOP</div><div class="ds">Wider trimmer, more speed, more cash</div></span></button>
+  <button class="btn" data-go="m_set"><span class="ic">⚙</span><span><div class="tt">SETTINGS</div><div class="ds">TikFinity, gifts and sound</div></span></button>
+  <button class="btn" data-go="m_help"><span class="ic">?</span><span><div class="tt">HOW TO PLAY</div><div class="ds">Keys, the shop and gifts</div></span></button>
+  <button class="btn home" data-go="reset"><span class="ic">⟲</span><span><div class="tt">NEW GAME</div><div class="ds">Start over from level 1 (your game saves by itself)</div></span></button>
+</div>
+
+<!-- SHOP -->
+<div class="menu" id="m_shop">
+  <h1 class="big">SHOP</h1>
+  <div class="sub" id="shopmoney">$0</div>
+  <div class="panel" id="shoplist"></div>
+  <button class="btn go" data-go="play"><span class="ic">▶</span><span><div class="tt">BACK TO THE GRASS</div><div class="ds">Press B any time to open the shop</div></span></button>
+</div>
+
+<!-- SETTINGS -->
+<div class="menu" id="m_set">
+  <h1 class="big">SETTINGS</h1>
+  <div class="sub">Hook up your TikTok live</div>
+  <div class="panel">
+    <h2>TikFinity</h2>
+    <div class="row"><label>TikFinity WebSocket</label><input id="s_ws" style="width:280px"><button class="sb" id="s_conn">Connect</button></div>
+    <div class="row"><label>Likes needed to grow grass back</label><input id="s_likes" type="number" min="1" style="width:100px"></div>
+    <div class="row"><label>Chat command !cut works</label><input id="s_chat" type="checkbox"></div>
+    <div class="row"><label>Auto trim (no clicking)</label><input id="s_auto" type="checkbox"></div>
+    <div class="row"><label>Robot plays by itself</label><input id="s_bot" type="checkbox"></div>
+    <div class="row"><label>Sound</label><input id="s_snd" type="checkbox"></div>
+  </div>
+  <div class="panel">
+    <h2>What gifts do</h2>
+    <p>Pick what happens for each gift size. Coins means how much the gift costs.</p>
+    <table id="gifttable"></table>
+  </div>
+  <div class="panel">
+    <h2>Test it</h2>
+    <p>Click these to fake live stuff so you can see it work.</p>
+    <div class="row" id="testbtns"></div>
+  </div>
+  <button class="btn go" data-go="m_pause"><span class="ic">✓</span><span><div class="tt">SAVE AND GO BACK</div><div class="ds">Settings save by themselves</div></span></button>
+</div>
+
+<!-- HELP -->
+<div class="menu" id="m_help">
+  <h1 class="big">HOW TO PLAY</h1>
+  <div class="panel">
+    <h2>Keys</h2>
+    <p>Move the mouse or use WASD to drive the trimmer. Hold left click or F to spin it (or turn on Auto trim). B opens the shop. Esc opens this menu. T shows test gifts.</p>
+    <h2>Goal</h2>
+    <p>Cut all the grass to beat the level. Every blade gives you cash. Spend cash in the shop.</p>
+    <h2>Live viewers</h2>
+    <p>Gifts send robot mowers, blasts and nukes that help you cut. Likes make the grass grow back so viewers can fight you. Follows send a tiny helper. Shares give cash. Viewers can type !cut in chat.</p>
+    <h2>TikFinity keys</h2>
+    <p>If you would rather use TikFinity "press a key" actions, these keys work: 1 helper, 2 blast, 3 tornado, 4 nuke, 5 grow back, 6 cash rain.</p>
+  </div>
+  <button class="btn go" data-go="m_pause"><span class="ic">←</span><span><div class="tt">BACK</div><div class="ds">To the menu</div></span></button>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   IVAN ONLY  -  grass cutting game for TikTok live
+   Change VERSION and version.json together when you push.
+   ========================================================= */
+const VERSION = '1.0.0';
+
+const ACTIONS = {
+  none:   'Nothing',
+  helper: 'Robot mower (20s)',
+  blast:  'Grass blast',
+  tornado:'Tornado',
+  nuke:   'Lawn NUKE',
+  grow:   'Grow grass back',
+  cash:   'Cash rain'
+};
+const DEFAULTS = {
+  ws: 'ws://localhost:21213/',
+  likes: 100, chat: true, auto: true, bot: false, snd: true,
+  tiers: [ // min coins -> action
+    {min:1,   act:'helper'},
+    {min:5,   act:'blast'},
+    {min:30,  act:'tornado'},
+    {min:100, act:'nuke'},
+    {min:1000,act:'cash'}
+  ],
+  follow:'helper', share:'cash'
+};
+const SAVE_KEY = 'ivanonly.save.v1';
+
+/* ---------- save / load ---------- */
+let S; // settings
+let G; // game progress
+function load(){
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; } catch(e){}
+  S = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), d.S || {});
+  G = Object.assign({money:0, level:1, width:0, speed:0, value:0, helpers:0}, d.G || {});
+}
+function save(){
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({S, G})); } catch(e){}
+}
+load();
+
+/* ---------- canvas setup ---------- */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const lawn = document.createElement('canvas'), lx = lawn.getContext('2d');
+let W=0, H=0, DPR=1, CS=12, COLS=0, ROWS=0, grid, seeds, tall=0, total=0;
+
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  lawn.width = W*DPR; lawn.height = H*DPR;
+  CS = Math.max(9, Math.round(Math.min(W,H)/70));
+  COLS = Math.ceil(W/CS); ROWS = Math.ceil(H/CS);
+  newField(false);
+}
+
+/* each level gets its own grass colors */
+const PALETTES = [
+  {g:[95,140],  s:[38,62], l:[22,34], cut:['#7fc24a','#6db23c'], dirt:'#3c5a1c'},
+  {g:[80,120],  s:[45,70], l:[24,36], cut:['#a6cf52','#94bf44'], dirt:'#4d5a1c'},
+  {g:[40,75],   s:[50,70], l:[28,40], cut:['#c9c25a','#b8b04a'], dirt:'#5a4a1c'},
+  {g:[140,175], s:[35,55], l:[22,34], cut:['#62c08a','#52b07a'], dirt:'#1f4a3a'},
+  {g:[260,300], s:[35,55], l:[28,40], cut:['#b38ad6','#a27ac6'], dirt:'#3a2a4a'}
+];
+function pal(){ return PALETTES[(G.level-1)%PALETTES.length]; }
+
+function rnd(seed){ let x = Math.sin(seed*9301+49297)*233280; return x-Math.floor(x); }
+
+function newField(){
+  grid = new Uint8Array(COLS*ROWS).fill(1);
+  seeds = new Float32Array(COLS*ROWS);
+  for(let i=0;i<seeds.length;i++) seeds[i]=Math.random();
+  tall = total = COLS*ROWS;
+  lx.setTransform(DPR,0,0,DPR,0,0);
+  lx.fillStyle = pal().dirt; lx.fillRect(0,0,W,H);
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) drawCell(x,y);
+}
+
+function drawCell(x,y){
+  const i = y*COLS+x, p = pal(), px = x*CS, py = y*CS, sd = seeds[i];
+  if(grid[i]){
+    lx.fillStyle = `hsl(${p.g[0]+ (p.g[1]-p.g[0])*sd},${p.s[0]}%,${p.l[0]}%)`;
+    lx.fillRect(px,py,CS,CS);
+    lx.lineWidth = Math.max(1.5, CS/6); lx.lineCap='round';
+    for(let k=0;k<3;k++){
+      const r1 = rnd(sd*100+k), r2 = rnd(sd*50+k*7), r3 = rnd(sd*77+k*3);
+      const hue = p.g[0]+(p.g[1]-p.g[0])*r1;
+      lx.strokeStyle = `hsl(${hue},${p.s[1]}%,${p.l[0]+ (p.l[1]-p.l[0])*r2 + 6}%)`;
+      const bx = px + CS*(.2+.6*r2), by = py + CS*.95;
+      lx.beginPath(); lx.moveTo(bx,by);
+      lx.quadraticCurveTo(bx+(r3-.5)*CS*.6, py+CS*.4, bx+(r1-.5)*CS*.9, py+CS*.05);
+      lx.stroke();
+    }
+  } else {
+    const stripe = Math.floor(x/ Math.max(3,Math.round(48/CS)))%2;
+    lx.fillStyle = p.cut[stripe]; lx.fillRect(px,py,CS,CS);
+    lx.fillStyle = '#ffffff10';
+    if(sd>.6) lx.fillRect(px+CS*sd*.7, py+CS*.4, 2, 2);
+  }
+}
+
+/* ---------- game objects ---------- */
+const player = {x:0,y:0,tx:0,ty:0,ang:0,spin:0,cutting:false};
+let helpers=[], effects=[], parts=[], floaters=[];
+let mouseDown=false, keys={}, paused=false, levelDone=false, botTarget=null;
+let likeBank=0, lastTime=performance.now(), shake=0;
+
+function cutRadius(){ return CS*2.4 + G.width*CS*0.6; }
+function moveSpeed(){ return 420 + G.speed*70; }
+function bladeValue(){ return 0.02*(1+G.value*0.5)*(1+(G.level-1)*0.15); }
+
+function cutCircle(cx,cy,r,who){
+  const x0=Math.max(0,Math.floor((cx-r)/CS)), x1=Math.min(COLS-1,Math.floor((cx+r)/CS));
+  const y0=Math.max(0,Math.floor((cy-r)/CS)), y1=Math.min(ROWS-1,Math.floor((cy+r)/CS));
+  let n=0; const r2=r*r;
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+    const i=y*COLS+x; if(!grid[i]) continue;
+    const dx=x*CS+CS/2-cx, dy=y*CS+CS/2-cy;
+    if(dx*dx+dy*dy<=r2){ grid[i]=0; drawCell(x,y); n++;
+      if(Math.random()<.35) spawnClip(x*CS+CS/2,y*CS+CS/2); }
+  }
+  if(n){ tall-=n; G.money+=n*bladeValue(); }
+  return n;
+}
+function growCircle(cx,cy,r){
+  const x0=Math.max(0,Math.floor((cx-r)/CS)), x1=Math.min(COLS-1,Math.floor((cx+r)/CS));
+  const y0=Math.max(0,Math.floor((cy-r)/CS)), y1=Math.min(ROWS-1,Math.floor((cy+r)/CS));
+  let n=0;
+  for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++){
+    const i=y*COLS+x; if(grid[i]) continue;
+    const dx=x*CS+CS/2-cx, dy=y*CS+CS/2-cy;
+    if(dx*dx+dy*dy<=r*r*(0.75+Math.random()*.5)){ grid[i]=1; drawCell(x,y); n++; }
+  }
+  tall+=n; return n;
+}
+function spawnClip(x,y){
+  if(parts.length>900) return;
+  const a=Math.random()*6.28, s=60+Math.random()*220, p=pal();
+  parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-80,life:.7+Math.random()*.5,rot:Math.random()*6,
+    c:`hsl(${p.g[0]+Math.random()*(p.g[1]-p.g[0])},55%,${35+Math.random()*20}%)`});
+}
+function randomTallSpot(){
+  for(let t=0;t<60;t++){
+    const i=(Math.random()*grid.length)|0;
+    if(grid[i]) return {x:(i%COLS)*CS+CS/2, y:Math.floor(i/COLS)*CS+CS/2};
+  }
+  for(let i=0;i<grid.length;i++) if(grid[i]) return {x:(i%COLS)*CS+CS/2,y:Math.floor(i/COLS)*CS+CS/2};
+  return {x:Math.random()*W,y:Math.random()*H};
+}
+
+/* ---------- live actions ---------- */
+function doAction(act, user, pic, count=1){
+  const name = user || 'someone';
+  count = Math.min(count, 25);
+  switch(act){
+    case 'helper':
+      for(let k=0;k<count;k++){
+        if(helpers.length>40) break;
+        helpers.push({x:Math.random()<.5?-20:W+20, y:Math.random()*H, ang:0, life:20+G.helpers*5, name, t:null,
+          hue:(Math.random()*360)|0});
+      }
+      feed(pic,`<b>${esc(name)}</b> sent ${count>1?count+' robot mowers':'a robot mower'}!`);
+      sfx('helper'); break;
+    case 'blast':
+      for(let k=0;k<count;k++){ const s=randomTallSpot();
+        setTimeout(()=>{ effects.push({type:'blast',x:s.x,y:s.y,t:0,r:CS*9}); cutCircle(s.x,s.y,CS*9); shake=8; sfx('boom'); }, k*180); }
+      feed(pic,`<b>${esc(name)}</b> blasted the grass!`); break;
+    case 'tornado':
+      for(let k=0;k<Math.min(count,6);k++){ const s=randomTallSpot();
+        effects.push({type:'tornado',x:s.x,y:s.y,t:0,life:8,vx:(Math.random()-.5)*400,vy:(Math.random()-.5)*400,r:CS*5}); }
+      banner('TORNADO!', `from ${name}`); feed(pic,`<b>${esc(name)}</b> sent a TORNADO!`); sfx('wind'); break;
+    case 'nuke':
+      effects.push({type:'nuke',x:W/2,y:H/2,t:0,r:Math.hypot(W,H)*0.32});
+      cutCircle(W/2,H/2,Math.hypot(W,H)*0.32); shake=25;
+      banner('LAWN NUKE!', `${name} wiped out the grass`); feed(pic,`<b>${esc(name)}</b> dropped a NUKE!`); sfx('nuke'); break;
+    case 'grow':
+      for(let k=0;k<Math.min(count,5);k++){ const x=Math.random()*W, y=Math.random()*H;
+        growCircle(x,y,CS*(7+Math.random()*5)); effects.push({type:'grow',x,y,t:0,r:CS*10}); }
+      feed(pic,`<b>${esc(name)}</b> made the grass grow back!`); sfx('grow'); break;
+    case 'cash': {
+      const amt = Math.round((25+G.level*10)*count);
+      G.money += amt;
+      for(let k=0;k<40;k++) floaters.push({x:Math.random()*W,y:-20-Math.random()*200,vy:200+Math.random()*200,life:3,txt:'$',coin:true});
+      banner(`+$${amt}`, `cash rain from ${name}`); feed(pic,`<b>${esc(name)}</b> made it rain cash!`); sfx('cash'); break; }
+  }
+}
+function actionForCoins(c){
+  let a='none';
+  for(const t of [...S.tiers].sort((a,b)=>a.min-b.min)) if(c>=t.min) a=t.act;
+  return a;
+}
+
+/* ---------- TikFinity connection ---------- */
+let ws=null, wsTimer=null, wsOK=false;
+const giftStreaks = {};
+function connect(){
+  clearTimeout(wsTimer);
+  try{ if(ws){ ws.onclose=null; ws.close(); } }catch(e){}
+  setConn(false,'TikFinity: connecting...');
+  try { ws = new WebSocket(S.ws); } catch(e){ setConn(false,'TikFinity: bad address'); return; }
+  ws.onopen = ()=> setConn(true,'TikFinity: connected');
+  ws.onclose = ()=>{ setConn(false,'TikFinity: not connected (retrying)'); wsTimer=setTimeout(connect,4000); };
+  ws.onerror = ()=>{};
+  ws.onmessage = (m)=>{ try{ handleLive(JSON.parse(m.data)); }catch(e){ console.warn(e); } };
+}
+function setConn(ok,t){ wsOK=ok; const el=document.getElementById('conn'); el.classList.toggle('ok',ok); document.getElementById('ct').textContent=t; }
+
+function handleLive(msg){
+  const ev = msg.event || msg.type, d = msg.data || msg;
+  const name = d.nickname || d.uniqueId || 'viewer';
+  const pic = d.profilePictureUrl || '';
+  if(ev==='gift'){
+    // gift streaks send many events. only count the new ones.
+    const key = (d.uniqueId||name)+'|'+(d.giftId||d.giftName);
+    const rc = d.repeatCount || 1;
+    let add = rc;
+    if(d.giftType===1){
+      const prev = giftStreaks[key]||0;
+      add = Math.max(0, rc-prev);
+      giftStreaks[key] = d.repeatEnd ? 0 : rc;
+    }
+    if(!add) return;
+    const coins = d.diamondCount || 1;
+    doAction(actionForCoins(coins), name, pic, add);
+  } else if(ev==='like'){
+    likeBank += d.likeCount || 1;
+    while(likeBank >= S.likes){ likeBank -= S.likes; doAction('grow', name, pic); }
+  } else if(ev==='follow'){
+    doAction(S.follow, name, pic);
+  } else if(ev==='share'){
+    doAction(S.share, name, pic);
+  } else if(ev==='chat'){
+    const c = (d.comment||'').trim().toLowerCase();
+    if(S.chat && c.startsWith('!cut')){
+      const s=randomTallSpot(); cutCircle(s.x,s.y,CS*4);
+      effects.push({type:'blast',x:s.x,y:s.y,t:0,r:CS*4});
+      floaters.push({x:s.x,y:s.y,vy:-60,life:1.6,txt:name});
+    }
+  }
+}
+
+/* ---------- UI helpers ---------- */
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function feed(pic,html){
+  const f=document.getElementById('feed'), d=document.createElement('div'); d.className='fi';
+  d.innerHTML=(pic?`<img src="${esc(pic)}" onerror="this.remove()">`:'')+`<span>${html}</span>`;
+  f.prepend(d); while(f.children.length>6) f.lastChild.remove();
+  setTimeout(()=>d.remove(),15000);
+}
+let banTimer;
+function banner(a,b){
+  document.getElementById('ba').textContent=a; document.getElementById('bb').textContent=b;
+  const el=document.getElementById('banner'); el.classList.add('on');
+  clearTimeout(banTimer); banTimer=setTimeout(()=>el.classList.remove('on'),2600);
+}
+function fmt(n){ return Math.floor(n).toLocaleString('en-US'); }
+
+/* ---------- sound (made in code, no files) ---------- */
+let AC=null;
+function sfx(kind){
+  if(!S.snd) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime, o=AC.createOscillator(), g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    const set={helper:[500,900,.15,'square'],boom:[180,40,.35,'sawtooth'],nuke:[120,20,1.2,'sawtooth'],
+      grow:[300,700,.4,'sine'],cash:[900,1400,.25,'triangle'],wind:[200,400,.8,'sawtooth'],level:[400,1200,.6,'triangle'],buy:[700,1100,.12,'square']}[kind]||[440,440,.1,'sine'];
+    o.type=set[3]; o.frequency.setValueAtTime(set[0],t); o.frequency.exponentialRampToValueAtTime(set[1],t+set[2]);
+    g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+set[2]);
+    o.start(t); o.stop(t+set[2]+.05);
+  }catch(e){}
+}
+let hum=null;
+function trimmerHum(on){
+  if(!S.snd){ if(hum){hum.g.gain.value=0;} return; }
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if(!hum){ const o=AC.createOscillator(), g=AC.createGain(); o.type='sawtooth'; o.frequency.value=95;
+      const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=600;
+      o.connect(f); f.connect(g); g.connect(AC.destination); g.gain.value=0; o.start(); hum={o,g}; }
+    hum.g.gain.setTargetAtTime(on?0.035:0, AC.currentTime, .08);
+    hum.o.frequency.setTargetAtTime(on?140:95, AC.currentTime, .1);
+  }catch(e){}
+}
+
+/* ---------- main loop ---------- */
+function update(dt){
+  // player movement
+  let mx=0,my=0;
+  if(keys.KeyW||keys.ArrowUp) my-=1; if(keys.KeyS||keys.ArrowDown) my+=1;
+  if(keys.KeyA||keys.ArrowLeft) mx-=1; if(keys.KeyD||keys.ArrowRight) mx+=1;
+  if(mx||my){ const l=Math.hypot(mx,my); player.tx=player.x+mx/l*200; player.ty=player.y+my/l*200; }
+  if(S.bot){
+    if(!botTarget || !grid[Math.floor(botTarget.y/CS)*COLS+Math.floor(botTarget.x/CS)]) botTarget=nearestTall(player.x,player.y);
+    player.tx=botTarget.x; player.ty=botTarget.y;
+  }
+  const dx=player.tx-player.x, dy=player.ty-player.y, dist=Math.hypot(dx,dy);
+  if(dist>2){ const step=Math.min(dist, moveSpeed()*dt); player.x+=dx/dist*step; player.y+=dy/dist*step;
+    let da=Math.atan2(dy,dx)-player.ang; da=Math.atan2(Math.sin(da),Math.cos(da)); player.ang+=da*Math.min(1,dt*8); }
+  player.x=Math.max(0,Math.min(W,player.x)); player.y=Math.max(0,Math.min(H,player.y));
+  player.cutting = S.auto || S.bot || mouseDown || keys.KeyF;
+  player.spin += dt*(player.cutting?40:3);
+  if(player.cutting) cutCircle(player.x,player.y,cutRadius());
+  trimmerHum(player.cutting && !paused);
+
+  // helpers
+  for(const h of helpers){
+    h.life-=dt;
+    if(!h.t || !grid[Math.floor(h.t.y/CS)*COLS+Math.floor(h.t.x/CS)]) h.t = Math.random()<.6? nearestTall(h.x,h.y) : randomTallSpot();
+    const ddx=h.t.x-h.x, ddy=h.t.y-h.y, dd=Math.hypot(ddx,ddy)||1;
+    const sp=260; h.x+=ddx/dd*Math.min(dd,sp*dt); h.y+=ddy/dd*Math.min(dd,sp*dt); h.ang=Math.atan2(ddy,ddx);
+    cutCircle(h.x,h.y,CS*2.2);
+  }
+  helpers=helpers.filter(h=>h.life>0);
+
+  // effects
+  for(const e of effects){
+    e.t+=dt;
+    if(e.type==='tornado'){
+      e.life-=dt; e.x+=e.vx*dt; e.y+=e.vy*dt;
+      if(e.x<0||e.x>W) e.vx*=-1; if(e.y<0||e.y>H) e.vy*=-1;
+      e.vx+=(Math.random()-.5)*900*dt; e.vy+=(Math.random()-.5)*900*dt;
+      cutCircle(e.x,e.y,e.r);
+    }
+  }
+  effects=effects.filter(e=> e.type==='tornado'? e.life>0 : e.t<(e.type==='nuke'?1.6:.8));
+
+  for(const p of parts){ p.life-=dt; p.vy+=500*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.rot+=dt*10; }
+  parts=parts.filter(p=>p.life>0);
+  for(const f of floaters){ f.life-=dt; f.y+=f.vy*dt; }
+  floaters=floaters.filter(f=>f.life>0);
+  shake=Math.max(0,shake-dt*30);
+
+  // level done
+  if(!levelDone && tall/total < 0.005){
+    levelDone=true;
+    const bonus = Math.round(50*G.level);
+    G.money+=bonus; sfx('level');
+    banner(`LEVEL ${G.level} DONE!`, `+$${bonus} bonus. New grass coming...`);
+    setTimeout(()=>{ G.level++; newField(); levelDone=false; save(); },3000);
+  }
+}
+
+function nearestTall(x,y){
+  const cx=Math.floor(x/CS), cy=Math.floor(y/CS);
+  for(let r=1;r<Math.max(COLS,ROWS);r++){
+    let best=null, bd=1e9;
+    for(let yy=cy-r;yy<=cy+r;yy++) for(let xx=cx-r;xx<=cx+r;xx++){
+      if(Math.abs(xx-cx)!==r && Math.abs(yy-cy)!==r) continue;
+      if(xx<0||yy<0||xx>=COLS||yy>=ROWS) continue;
+      if(grid[yy*COLS+xx]){ const d=(xx-cx)**2+(yy-cy)**2; if(d<bd){bd=d;best={x:xx*CS+CS/2,y:yy*CS+CS/2};} }
+    }
+    if(best) return best;
+    if(r>40) return randomTallSpot();
+  }
+  return {x:W/2,y:H/2};
+}
+
+function drawTrimmer(x,y,ang,spin,r,color,label){
+  ctx.save(); ctx.translate(x,y);
+  // shadow
+  ctx.fillStyle='#0004'; ctx.beginPath(); ctx.ellipse(6,8,r*1.05,r*.9,0,0,7); ctx.fill();
+  // spinning blur
+  ctx.rotate(spin);
+  ctx.fillStyle='#ffffff22'; ctx.beginPath(); ctx.arc(0,0,r,0,7); ctx.fill();
+  ctx.strokeStyle='#e8f0d0'; ctx.lineWidth=Math.max(3,r*.12); ctx.lineCap='round';
+  for(let k=0;k<3;k++){ ctx.rotate(Math.PI*2/3); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(r*.95,0); ctx.stroke(); }
+  ctx.rotate(-spin);
+  // guard
+  ctx.rotate(ang);
+  ctx.fillStyle=color; ctx.strokeStyle='#1d2a0c'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(0,0,r*.55,Math.PI*.6,Math.PI*1.4); ctx.lineTo(0,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#222'; ctx.beginPath(); ctx.arc(0,0,r*.18,0,7); ctx.fill();
+  // handle
+  ctx.strokeStyle='#1a1a1a'; ctx.lineWidth=r*.16; ctx.beginPath(); ctx.moveTo(-r*.2,0); ctx.lineTo(-r*1.8,0); ctx.stroke();
+  ctx.strokeStyle=color; ctx.lineWidth=r*.22; ctx.beginPath(); ctx.moveTo(-r*1.0,0); ctx.lineTo(-r*1.4,0); ctx.stroke();
+  ctx.restore();
+  if(label){
+    ctx.font=`900 ${Math.max(12,CS*1.2)}px Nunito`; ctx.textAlign='center';
+    ctx.lineWidth=4; ctx.strokeStyle='#000a'; ctx.strokeText(label,x,y-r-8); ctx.fillStyle='#fff'; ctx.fillText(label,x,y-r-8);
+  }
+}
+
+function draw(){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const sx=(Math.random()-.5)*shake, sy=(Math.random()-.5)*shake;
+  ctx.translate(sx,sy);
+  ctx.drawImage(lawn,0,0,W,H);
+  // effects under
+  for(const e of effects){
+    if(e.type==='blast'||e.type==='nuke'){
+      const k=e.t/(e.type==='nuke'?1.6:.8);
+      ctx.strokeStyle=e.type==='nuke'?`rgba(255,220,80,${1-k})`:`rgba(255,255,255,${1-k})`;
+      ctx.lineWidth=e.type==='nuke'?30*(1-k):10*(1-k);
+      ctx.beginPath(); ctx.arc(e.x,e.y,e.r*(0.3+k*0.9),0,7); ctx.stroke();
+      if(e.type==='nuke'){ ctx.fillStyle=`rgba(255,240,180,${(1-k)*.5})`; ctx.fillRect(-20,-20,W+40,H+40); }
+    } else if(e.type==='grow'){
+      const k=e.t/.8; ctx.strokeStyle=`rgba(40,90,20,${1-k})`; ctx.lineWidth=8;
+      ctx.beginPath(); ctx.arc(e.x,e.y,e.r*(1-k*.6),0,7); ctx.stroke();
+    } else if(e.type==='tornado'){
+      ctx.save(); ctx.translate(e.x,e.y);
+      for(let k=0;k<5;k++){ ctx.rotate(e.t*8+k);
+        ctx.strokeStyle=`rgba(230,240,255,${.5-k*.08})`; ctx.lineWidth=5;
+        ctx.beginPath(); ctx.arc(0,0,e.r*(.4+k*.15),0,4); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+  for(const p of parts){
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.globalAlpha=Math.min(1,p.life*2);
+    ctx.fillStyle=p.c; ctx.fillRect(-CS*.35,-1.5,CS*.7,3); ctx.restore();
+  }
+  ctx.globalAlpha=1;
+  for(const h of helpers) drawTrimmer(h.x,h.y,h.ang,performance.now()/30,CS*2.2,`hsl(${h.hue},80%,55%)`,h.name);
+  drawTrimmer(player.x,player.y,player.ang,player.spin,cutRadius(),'#f2c418', S.bot?'ROBOT IVAN':null);
+  for(const f of floaters){
+    ctx.globalAlpha=Math.min(1,f.life);
+    if(f.coin){ ctx.fillStyle='#ffd23a'; ctx.strokeStyle='#8a5a00'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(f.x,f.y,10,0,7); ctx.fill(); ctx.stroke(); }
+    else { ctx.font='900 18px Nunito'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#000';
+      ctx.strokeText(f.txt,f.x,f.y); ctx.fillStyle='#fff'; ctx.fillText(f.txt,f.x,f.y); }
+  }
+  ctx.globalAlpha=1;
+}
+
+let hudT=0, saveT=0;
+function hud(dt){
+  hudT+=dt; saveT+=dt;
+  if(saveT>5){ saveT=0; save(); }
+  if(hudT<.1) return; hudT=0;
+  document.getElementById('mv').textContent='$'+fmt(G.money);
+  document.getElementById('gl').textContent=fmt(tall*37);
+  const pct = 100*(1-tall/total);
+  document.getElementById('bi').style.width=pct+'%';
+  document.getElementById('lv').textContent='LEVEL '+G.level;
+  document.getElementById('cutw').textContent=`Trimmer ${(cutRadius()/CS/2.4).toFixed(1)} m wide`;
+  document.getElementById('psub').textContent=`Level ${G.level} · ${Math.floor(pct)}% cut · $${fmt(G.money)}`;
+}
+
+function loop(t){
+  const dt=Math.min(.05,(t-lastTime)/1000); lastTime=t;
+  if(!paused) update(dt);
+  draw(); hud(dt);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- shop ---------- */
+const SHOP = [
+  {k:'width', name:'Wider trimmer', desc:'Cut a bigger circle', base:15, grow:1.6, max:15},
+  {k:'speed', name:'Faster legs', desc:'Move quicker', base:12, grow:1.5, max:12},
+  {k:'value', name:'Golden grass', desc:'Every blade pays more', base:25, grow:1.7, max:15},
+  {k:'helpers', name:'Long robots', desc:'Viewer robot mowers last 5s longer', base:40, grow:1.8, max:10}
+];
+function price(it){ return Math.round(it.base*Math.pow(it.grow,G[it.k])); }
+function renderShop(){
+  document.getElementById('shopmoney').textContent='You have $'+fmt(G.money);
+  const el=document.getElementById('shoplist'); el.innerHTML='';
+  for(const it of SHOP){
+    const lvl=G[it.k], maxed=lvl>=it.max, p=price(it);
+    const row=document.createElement('div'); row.className='shopitem';
+    row.innerHTML=`<div><b>${it.name}</b> <span style="opacity:.7">lv ${lvl}/${it.max}</span><div style="opacity:.8">${it.desc}</div></div>`;
+    const b=document.createElement('button'); b.className='sb'+(maxed||G.money<p?' gray':'');
+    b.textContent=maxed?'MAX':'$'+fmt(p);
+    b.onclick=()=>{ if(maxed||G.money<p) return; G.money-=p; G[it.k]++; sfx('buy'); save(); renderShop(); };
+    row.appendChild(b); el.appendChild(row);
+  }
+}
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const $=id=>document.getElementById(id);
+  $('s_ws').value=S.ws; $('s_likes').value=S.likes; $('s_chat').checked=S.chat;
+  $('s_auto').checked=S.auto; $('s_bot').checked=S.bot; $('s_snd').checked=S.snd;
+  const opts=sel=>Object.entries(ACTIONS).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
+  let h='<tr><th>Gift worth at least</th><th>Does this</th></tr>';
+  S.tiers.forEach((t,i)=>{ h+=`<tr><td><input type="number" min="1" value="${t.min}" data-tmin="${i}" style="width:90px"> coins</td><td><select data-tact="${i}">${opts(t.act)}</select></td></tr>`; });
+  h+=`<tr><td>New follow</td><td><select data-other="follow">${opts(S.follow)}</select></td></tr>`;
+  h+=`<tr><td>Share</td><td><select data-other="share">${opts(S.share)}</select></td></tr>`;
+  $('gifttable').innerHTML=h;
+  $('gifttable').querySelectorAll('[data-tmin]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tmin].min=+e.value||1;save();});
+  $('gifttable').querySelectorAll('[data-tact]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tact].act=e.value;save();});
+  $('gifttable').querySelectorAll('[data-other]').forEach(e=>e.onchange=()=>{S[e.dataset.other]=e.value;save();});
+}
+function bindSettings(){
+  const $=id=>document.getElementById(id);
+  $('s_ws').onchange=()=>{S.ws=$('s_ws').value.trim();save();};
+  $('s_conn').onclick=()=>{S.ws=$('s_ws').value.trim();save();connect();};
+  $('s_likes').onchange=()=>{S.likes=Math.max(1,+$('s_likes').value||100);save();};
+  for(const k of ['chat','auto','bot','snd']) $('s_'+k).onchange=()=>{S[k]=$('s_'+k).checked;save();};
+  const tests=[
+    ['Rose (1 coin)',{event:'gift',data:{nickname:'TestViewer',giftName:'Rose',diamondCount:1,repeatCount:1,giftType:1,repeatEnd:true}}],
+    ['5 Roses',{event:'gift',data:{nickname:'RoseFan',giftName:'Rose',diamondCount:1,repeatCount:5,giftType:1,repeatEnd:true}}],
+    ['Gift 10 coins',{event:'gift',data:{nickname:'BigFan',giftName:'Gift',diamondCount:10,repeatCount:1}}],
+    ['Gift 30 coins',{event:'gift',data:{nickname:'Storm',giftName:'Gift',diamondCount:30,repeatCount:1}}],
+    ['Gift 100 coins',{event:'gift',data:{nickname:'BossViewer',giftName:'Gift',diamondCount:100,repeatCount:1}}],
+    ['Gift 1000 coins',{event:'gift',data:{nickname:'Rich',giftName:'Gift',diamondCount:1000,repeatCount:1}}],
+    ['100 likes',{event:'like',data:{nickname:'Liker',likeCount:100}}],
+    ['Follow',{event:'follow',data:{nickname:'NewFollower'}}],
+    ['Share',{event:'share',data:{nickname:'Sharer'}}],
+    ['Chat !cut',{event:'chat',data:{nickname:'Chatter',comment:'!cut'}}]
+  ];
+  for(const [label,msg] of tests){
+    const b=document.createElement('button'); b.className='sb'; b.textContent=label;
+    b.onclick=()=>handleLive(JSON.parse(JSON.stringify(msg))); $('testbtns').appendChild(b);
+  }
+}
+
+/* ---------- menus ---------- */
+function show(id){
+  document.querySelectorAll('.menu').forEach(m=>m.classList.toggle('on',m.id===id));
+  paused = !!id;
+  if(id==='m_shop') renderShop();
+  if(id==='m_set') renderSettings();
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const g=b.dataset.go;
+  if(g==='play') show(null);
+  else if(g==='reset'){ if(confirmReset()) { G={money:0,level:1,width:0,speed:0,value:0,helpers:0}; newField(); save(); show(null);} }
+  else show(g);
+});
+function confirmReset(){ return window.confirm ? confirm('Start a brand new game?') : true; }
+
+/* ---------- input ---------- */
+cv.addEventListener('mousemove',e=>{ if(!S.bot){player.tx=e.clientX; player.ty=e.clientY;} });
+cv.addEventListener('mousedown',e=>{ if(e.button===0) mouseDown=true; });
+addEventListener('mouseup',()=>mouseDown=false);
+cv.addEventListener('touchmove',e=>{ const t=e.touches[0]; player.tx=t.clientX; player.ty=t.clientY; mouseDown=true; e.preventDefault(); },{passive:false});
+cv.addEventListener('touchend',()=>mouseDown=false);
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
+  keys[e.code]=true;
+  const open=document.querySelector('.menu.on');
+  if(e.code==='Escape') show(open? null : 'm_pause');
+  if(e.code==='KeyB') show(open&&open.id==='m_shop'? null : 'm_shop');
+  if(e.code==='KeyT') show('m_set');
+  // TikFinity "press a key" actions
+  const map={Digit1:'helper',Digit2:'blast',Digit3:'tornado',Digit4:'nuke',Digit5:'grow',Digit6:'cash',
+             Numpad1:'helper',Numpad2:'blast',Numpad3:'tornado',Numpad4:'nuke',Numpad5:'grow',Numpad6:'cash'};
+  if(map[e.code]) doAction(map[e.code],'TikFinity');
+});
+addEventListener('keyup',e=>keys[e.code]=false);
+addEventListener('resize',()=>{ clearTimeout(window._rz); window._rz=setTimeout(resize,200); });
+addEventListener('beforeunload',save);
+
+/* ---------- update checker ----------
+   When this site is on GitHub Pages, every push makes a new version.
+   The game checks version.json every 2 minutes and shows a button. */
+async function checkUpdate(){
+  try{
+    const r = await fetch('version.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    const v = await r.json();
+    if(v.version && v.version!==VERSION){
+      const u=document.getElementById('upd'); u.style.display='block';
+      u.textContent=`Update ${v.version} ready! Click to load it`+(v.notes?` (${v.notes})`:'');
+      u.onclick=()=>{ save(); location.reload(); };
+      if(new URLSearchParams(location.search).has('autoupdate')){ save(); setTimeout(()=>location.reload(),3000); }
+    }
+  }catch(e){}
+}
+
+/* ---------- start ---------- */
+document.getElementById('ver').textContent='v'+VERSION;
+resize();
+player.x=player.tx=W/2; player.y=player.ty=H*.6;
+bindSettings();
+connect();
+checkUpdate(); setInterval(checkUpdate,120000);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
