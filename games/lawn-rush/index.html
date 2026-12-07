@@ -108,8 +108,6 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   <div class="panel">
     <h2>TikFinity</h2>
     <div class="row"><label>TikFinity WebSocket</label><input id="s_ws" style="width:280px"><button class="sb" id="s_conn">Connect</button></div>
-    <div class="row"><label>Likes needed to grow grass back</label><input id="s_likes" type="number" min="1" style="width:100px"></div>
-    <div class="row"><label>Chat command !cut works</label><input id="s_chat" type="checkbox"></div>
     <div class="row"><label>Auto trim (no clicking)</label><input id="s_auto" type="checkbox"></div>
     <div class="row"><label>Robot plays by itself</label><input id="s_bot" type="checkbox"></div>
     <div class="row"><label>Sound</label><input id="s_snd" type="checkbox"></div>
@@ -118,12 +116,11 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   </div>
   <div class="panel">
     <h2>What gifts do</h2>
-    <p>Pick what happens for each gift size. Coins means how much the gift costs.</p>
-    <table id="gifttable"></table>
+    <p>Pick what each gift does on the Ivan Only website. Open Lawn Rush there and use the Gifts and events list. Changes show up here right away.</p>
   </div>
   <div class="panel">
     <h2>Test it</h2>
-    <p>Click these to fake live stuff so you can see it work.</p>
+    <p>Click these to fake live stuff. They use your Gifts and events list.</p>
     <div class="row" id="testbtns"></div>
   </div>
   <button class="btn go" data-go="m_pause"><span class="ic">✓</span><span><div class="tt">SAVE AND GO BACK</div><div class="ds">Settings save by themselves</div></span></button>
@@ -138,13 +135,14 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
     <h2>Goal</h2>
     <p>Cut all the grass to beat the level. Every blade gives you cash. Spend cash in the shop.</p>
     <h2>Live viewers</h2>
-    <p>Gifts send robot mowers, blasts and nukes that help you cut. Likes make the grass grow back so viewers can fight you. Follows send a tiny helper. Shares give cash. Viewers can type !cut in chat.</p>
+    <p>Gifts can send robot mowers, blasts, tornados and nukes, or make the grass grow back so viewers can fight you. You pick what each gift does on the Ivan Only website.</p>
     <h2>TikFinity keys</h2>
     <p>If you would rather use TikFinity "press a key" actions, these keys work: 1 helper, 2 blast, 3 tornado, 4 nuke, 5 grow back, 6 cash rain.</p>
   </div>
   <button class="btn go" data-go="m_pause"><span class="ic">←</span><span><div class="tt">BACK</div><div class="ds">To the menu</div></span></button>
 </div>
 
+<script src="../../games.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -172,6 +170,10 @@ function load(){
 }
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,G}));}catch(e){} }
 load();
+const GAME_ID='lawn-rush';
+const META=(window.GAMES||[]).find(g=>g.id===GAME_ID)||{};
+function rules(){ try{const r=JSON.parse(localStorage.getItem('ivanonly.rules.'+GAME_ID)); if(Array.isArray(r)) return r;}catch(e){} return META.rules||[]; }
+function shared(){ try{return JSON.parse(localStorage.getItem('ivanonly.settings'))||{};}catch(e){return {};} }
 
 /* ---------- small math kit ---------- */
 const M={
@@ -496,7 +498,7 @@ function spotNearPlayer(dist){
 
 /* ---------- live actions ---------- */
 function doAction(act,user,pic,count=1){
-  const name=user||'someone'; count=Math.min(count,25);
+  const name=user||'someone', n=Math.max(1,Math.round(count)); count=Math.min(n,25);
   switch(act){
     case 'helper':
       for(let k=0;k<count;k++){ if(helpers.length>40) break;
@@ -511,22 +513,25 @@ function doAction(act,user,pic,count=1){
       for(let k=0;k<Math.min(count,6);k++){ const s=spotNearPlayer(9);
         effects.push({type:'tornado',x:s.x,z:s.z,t:0,life:9,vx:(Math.random()-.5)*8,vz:(Math.random()-.5)*8,r:2.6,name}); }
       banner('TORNADO!',`from ${name}`); feed(pic,`<b>${esc(name)}</b> sent a TORNADO!`); sfx('wind'); break;
-    case 'nuke': {
-      const cx=player.x+Math.sin(player.yaw)*8, cz=player.z+Math.cos(player.yaw)*8;
-      effects.push({type:'nuke',x:cx,z:cz,t:0,r:22}); cutCircle(cx,cz,22); shake=1.6; flash();
-      banner('LAWN NUKE!',`${name} wiped out the grass`); feed(pic,`<b>${esc(name)}</b> dropped a NUKE!`); sfx('nuke'); break; }
+    case 'reset':
+      newField(); effects.push({type:'grow',x:player.x,z:player.z,t:0,r:30}); shake=0.8;
+      banner('FIELD RESET!',`${name} grew ALL the grass back`); feed(pic,`<b>${esc(name)}</b> reset the whole field!`); sfx('grow'); break;
+    case 'nuke':
+      for(let k=0;k<Math.min(count,3);k++) setTimeout(()=>{ const a=player.yaw+(k?(Math.random()-.5)*2:0), cx=player.x+Math.sin(a)*8, cz=player.z+Math.cos(a)*8;
+        effects.push({type:'nuke',x:cx,z:cz,t:0,r:22}); cutCircle(cx,cz,22); shake=1.6; flash(); sfx('nuke'); },k*1200);
+      banner('LAWN NUKE!',`${name} wiped out the grass`); feed(pic,`<b>${esc(name)}</b> dropped ${count>1?count+' NUKES':'a NUKE'}!`); break;
     case 'grow':
       for(let k=0;k<Math.min(count,5);k++){ const a=Math.random()*6.283, d=3+Math.random()*9;
         const x=player.x+Math.sin(a)*d, z=player.z+Math.cos(a)*d;
         growCircle(x,z,2.5+Math.random()*2.5); effects.push({type:'grow',x,z,t:0,r:5}); }
       feed(pic,`<b>${esc(name)}</b> made the grass grow back!`); sfx('grow'); break;
     case 'cash': {
-      const amt=Math.round((25+G.level*10)*count); G.money+=amt;
+      const amt=n; G.money+=amt;
       for(let k=0;k<40;k++) floaters.push({x:Math.random()*innerWidth,y:-20-Math.random()*300,vy:250+Math.random()*250,life:3.5});
       banner(`+$${amt}`,`cash rain from ${name}`); feed(pic,`<b>${esc(name)}</b> made it rain cash!`); sfx('cash'); break; }
   }
 }
-function actionForCoins(c){let a='none';for(const t of [...S.tiers].sort((a,b)=>a.min-b.min)) if(c>=t.min) a=t.act;return a;}
+function autoAct(c){return c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'blast':'helper';}
 
 /* ---------- TikFinity connection ---------- */
 let ws=null,wsTimer=null;
@@ -535,7 +540,7 @@ function connect(){
   clearTimeout(wsTimer);
   try{if(ws){ws.onclose=null;ws.close();}}catch(e){}
   setConn(false,'TikFinity: connecting...');
-  try{ws=new WebSocket(S.ws);}catch(e){setConn(false,'TikFinity: bad address');return;}
+  try{ws=new WebSocket(shared().ws||S.ws);}catch(e){setConn(false,'TikFinity: bad address');return;}
   ws.onopen=()=>setConn(true,'TikFinity: connected');
   ws.onclose=()=>{setConn(false,'TikFinity: not connected (retrying)');wsTimer=setTimeout(connect,4000);};
   ws.onerror=()=>{};
@@ -544,24 +549,41 @@ function connect(){
 function setConn(ok,t){document.getElementById('conn').classList.toggle('ok',ok);document.getElementById('ct').textContent=t;}
 function handleLive(msg){
   const ev=msg.event||msg.type, d=msg.data||msg, name=d.nickname||d.uniqueId||'viewer', pic=d.profilePictureUrl||'';
+  const R=rules();
   if(ev==='gift'){
     const key=(d.uniqueId||name)+'|'+(d.giftId||d.giftName), rc=d.repeatCount||1; let add=rc;
     if(d.giftType===1){const prev=giftStreaks[key]||0;add=Math.max(0,rc-prev);giftStreaks[key]=d.repeatEnd?0:rc;}
     if(!add) return;
-    doAction(actionForCoins(d.diamondCount||1),name,pic,add);
+    const gn=String(d.giftName||'').toLowerCase();
+    let r=R.find(r=>r.type==='gift'&&((r.giftId&&d.giftId&&String(r.giftId)===String(d.giftId))||String(r.name||'').toLowerCase()===gn));
+    if(!r) r=R.find(r=>r.type==='othergift');
+    if(!r||r.action==='none') return;
+    let act=r.action, n=(+r.amount||1)*add;
+    if(act==='auto'){ const c=d.diamondCount||1; act=autoAct(c); n=act==='cash'?c*add*5:add; }
+    doAction(act,name,pic,n);
   } else if(ev==='like'){
-    likeBank+=d.likeCount||1;
-    while(likeBank>=S.likes){likeBank-=S.likes;doAction('grow',name,pic);}
-  } else if(ev==='follow') doAction(S.follow,name,pic);
-  else if(ev==='share') doAction(S.share,name,pic);
-  else if(ev==='chat'){
-    const c=(d.comment||'').trim().toLowerCase();
-    if(S.chat&&c.startsWith('!cut')){
-      const s=spotNearPlayer(8); cutCircle(s.x,s.z,2.2); effects.push({type:'blast',x:s.x,z:s.z,t:0,r:2.2});
-      labels3d.push({x:s.x,y:1.5,z:s.z,txt:name,life:1.8});
-    }
+    const r=R.find(r=>r.type==='like'); if(!r||r.action==='none') return;
+    likeBank+=d.likeCount||1; const every=Math.max(1,+r.every||100); let k=0;
+    while(likeBank>=every&&k<20){likeBank-=every;k++;}
+    if(k) doAction(r.action,name,pic,(+r.amount||1)*k);
+  } else if(ev==='follow'||ev==='share'||ev==='subscribe'){
+    const r=R.find(r=>r.type===ev); if(r&&r.action!=='none') doAction(r.action,name,pic,+r.amount||1);
+  } else if(ev==='chat'){
+    const c=String(d.comment||'').trim().toLowerCase();
+    for(const r of R) if(r.type==='chat'&&r.command&&r.action!=='none'&&c.startsWith(String(r.command).toLowerCase())){
+      doAction(r.action,name,pic,+r.amount||1); labels3d.push({x:player.x,y:2.5,z:player.z,txt:name,life:1.8}); break; }
   }
 }
+
+/* messages from the Ivan Only website (test buttons, start over) */
+addEventListener('message',e=>{
+  const m=e.data; if(!m||m.ivanonly!==1) return;
+  if(m.cmd==='event'&&m.msg) handleLive(m.msg);
+  if(m.cmd==='startover'){ G.level=1; newField(); levelDone=false; save(); banner('NEW FIELD','Starting over from level 1'); }
+  if(m.cmd==='ping'&&e.source) try{ e.source.postMessage({ivanonly:1,cmd:'pong',id:GAME_ID},'*'); }catch(_){}
+});
+try{ if(window.opener) window.opener.postMessage({ivanonly:1,cmd:'pong',id:GAME_ID},'*'); }catch(_){}
+try{ if(window.parent!==window) window.parent.postMessage({ivanonly:1,cmd:'pong',id:GAME_ID},'*'); }catch(_){}
 
 /* ---------- UI helpers ---------- */
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -817,37 +839,21 @@ function renderShop(){
 /* ---------- settings ---------- */
 function renderSettings(){
   const $=id=>document.getElementById(id);
-  $('s_ws').value=S.ws;$('s_likes').value=S.likes;$('s_chat').checked=S.chat;$('s_auto').checked=S.auto;$('s_bot').checked=S.bot;$('s_snd').checked=S.snd;
+  $('s_ws').value=shared().ws||S.ws;$('s_auto').checked=S.auto;$('s_bot').checked=S.bot;$('s_snd').checked=S.snd;
   $('s_q').value=S.quality; $('s_cam').value=S.cam;
-  const opts=sel=>Object.entries(ACTIONS).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
-  let h='<tr><th>Gift worth at least</th><th>Does this</th></tr>';
-  S.tiers.forEach((t,i)=>{h+=`<tr><td><input type="number" min="1" value="${t.min}" data-tmin="${i}" style="width:90px"> coins</td><td><select data-tact="${i}">${opts(t.act)}</select></td></tr>`;});
-  h+=`<tr><td>New follow</td><td><select data-other="follow">${opts(S.follow)}</select></td></tr><tr><td>Share</td><td><select data-other="share">${opts(S.share)}</select></td></tr>`;
-  $('gifttable').innerHTML=h;
-  $('gifttable').querySelectorAll('[data-tmin]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tmin].min=+e.value||1;save();});
-  $('gifttable').querySelectorAll('[data-tact]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tact].act=e.value;save();});
-  $('gifttable').querySelectorAll('[data-other]').forEach(e=>e.onchange=()=>{S[e.dataset.other]=e.value;save();});
 }
 function bindSettings(){
   const $=id=>document.getElementById(id);
   $('s_ws').onchange=()=>{S.ws=$('s_ws').value.trim();save();};
   $('s_conn').onclick=()=>{S.ws=$('s_ws').value.trim();save();connect();};
-  $('s_likes').onchange=()=>{S.likes=Math.max(1,+$('s_likes').value||100);save();};
-  for(const k of ['chat','auto','bot','snd']) $('s_'+k).onchange=()=>{S[k]=$('s_'+k).checked;save();};
+  for(const k of ['auto','bot','snd']) $('s_'+k).onchange=()=>{S[k]=$('s_'+k).checked;save();};
   $('s_q').onchange=()=>{S.quality=$('s_q').value;buildBlades();save();};
   $('s_cam').onchange=()=>{S.cam=+$('s_cam').value;save();};
-  const tests=[
-    ['Rose (1 coin)',{event:'gift',data:{nickname:'TestViewer',giftName:'Rose',diamondCount:1,repeatCount:1,giftType:1,repeatEnd:true}}],
-    ['5 Roses',{event:'gift',data:{nickname:'RoseFan',giftName:'Rose',diamondCount:1,repeatCount:5,giftType:1,repeatEnd:true}}],
-    ['Gift 10 coins',{event:'gift',data:{nickname:'BigFan',giftName:'Gift',diamondCount:10,repeatCount:1}}],
-    ['Gift 30 coins',{event:'gift',data:{nickname:'Storm',giftName:'Gift',diamondCount:30,repeatCount:1}}],
-    ['Gift 100 coins',{event:'gift',data:{nickname:'BossViewer',giftName:'Gift',diamondCount:100,repeatCount:1}}],
-    ['Gift 1000 coins',{event:'gift',data:{nickname:'Rich',giftName:'Gift',diamondCount:1000,repeatCount:1}}],
-    ['100 likes',{event:'like',data:{nickname:'Liker',likeCount:100}}],
-    ['Follow',{event:'follow',data:{nickname:'NewFollower'}}],
-    ['Share',{event:'share',data:{nickname:'Sharer'}}],
-    ['Chat !cut',{event:'chat',data:{nickname:'Chatter',comment:'!cut'}}]
-  ];
+  const tests=[];
+  for(const r of rules().filter(r=>r.type==='gift').slice(0,6)) tests.push([r.name,{event:'gift',data:{nickname:'TestViewer',giftName:r.name,giftId:r.giftId,diamondCount:r.coins||1,repeatCount:1}}]);
+  tests.push(['Other gift (50 coins)',{event:'gift',data:{nickname:'Mystery',giftName:'Some Gift',diamondCount:50,repeatCount:1}}],
+    ['100 likes',{event:'like',data:{nickname:'Liker',likeCount:100}}],['Follow',{event:'follow',data:{nickname:'NewFollower'}}],
+    ['Share',{event:'share',data:{nickname:'Sharer'}}],['Subscribe',{event:'subscribe',data:{nickname:'Subber'}}],['Chat !cut',{event:'chat',data:{nickname:'Chatter',comment:'!cut'}}]);
   for(const [label,msg] of tests){const b=document.createElement('button');b.className='sb';b.textContent=label;
     b.onclick=()=>handleLive(JSON.parse(JSON.stringify(msg)));$('testbtns').appendChild(b);}
 }
@@ -914,6 +920,7 @@ addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('blur',()=>{keys={};mouseDown=false;});
 addEventListener('beforeunload',save);
 addEventListener('pagehide',save);
+addEventListener('storage',e=>{ if(e.key==='ivanonly.settings') connect(); });
 
 /* ---------- update checker (works on GitHub Pages) ---------- */
 let firstVer=null;

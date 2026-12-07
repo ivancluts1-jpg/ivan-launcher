@@ -3,8 +3,9 @@
 Your own game website for TikTok LIVE. It has a sidebar of games, and every game has a Play button.
 
 ## Open it
-* On your PC: double click `index.html` (Chrome works best).
-* Online: your GitHub Pages link (see below).
+* Best way on your PC: double click `start-ivan-only.bat`. It opens Ivan Only at http://localhost:8777.
+  Keep the black window open while you stream.
+* You can also just double click `index.html`, or use your GitHub Pages link (see below).
 
 ## Folders
 * `index.html` the Ivan Only website (the launcher)
@@ -21,9 +22,16 @@ Your own game website for TikTok LIVE. It has a sidebar of games, and every game
 4. Double click `push-update.bat`.
 
 ## Hook games to TikFinity
-Games connect to TikFinity by themselves at `ws://localhost:21213/`.
-The sidebar shows "TikFinity is running" when it can see it.
-If Chrome asks to see devices on your local network, click Allow.
+1. Open the TikFinity desktop app and connect it to your TikTok, @ivanstreamz.
+2. Open Ivan Only. The bottom of the sidebar turns green and says "TikFinity connected".
+3. Games connect to TikFinity by themselves at `ws://localhost:21213/`.
+4. If Chrome asks to let the site see devices on your local network, click Allow.
+
+## Gifts and events
+Open a game in Ivan Only to see its Gifts and events list. Pick what each gift does, change the number,
+or press Add to add more. Every gift that comes in on your live through TikFinity gets learned with its
+real picture and price, so it shows up when you press Add > A gift.
+Press Play first, then the little play button on a row tests it in the game.
 For OBS or TikTok LIVE Studio: open a game, click "Copy link for OBS", and add it as a browser source,
 or use a window capture of Chrome.
 

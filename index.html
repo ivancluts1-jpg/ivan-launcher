@@ -121,6 +121,68 @@ pre{background:#070a09;border:1px solid var(--line);border-radius:12px;padding:1
 #toast.on{opacity:1;transform:translateX(-50%)}
 .empty{color:var(--dim);padding:40px 0;text-align:center}
 :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* gifts and events */
+.gp{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:18px;margin-top:18px;align-items:start}
+.gp .side{display:grid;gap:18px}
+.bh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.bh p{color:var(--dim);font-size:14px}
+.addbtn{position:relative}
+.addbtn>button{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500;white-space:nowrap}
+.addbtn>button:hover{border-color:var(--lime)}
+.menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:220px;z-index:20;display:none;box-shadow:0 12px 30px #0009}
+.menu.on{display:block}
+.menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:8px;font-size:14px}
+.menu button:hover{background:var(--card)}
+.rules{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rule{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px;border-bottom:1px solid var(--line);background:#121a17}
+.rule:last-child{border:0}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;color:var(--lime);overflow:hidden;font-weight:700}
+.ico img{width:100%;height:100%;object-fit:contain}
+.ico svg{width:20px;height:20px}
+.rt b{font-size:15px}.rt .meta{color:var(--dim);font-size:13px;margin-left:6px}
+.rt p{color:var(--dim);font-size:13px;margin-top:2px}
+.rc{grid-column:2;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center;margin-top:8px}
+.rc select,.rc input,.field input{background:#0d1411;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;padding:9px 12px;height:42px}
+.rc select{min-width:170px;font-weight:500;letter-spacing:.03em}
+.rc input{width:110px;text-align:center}
+.rc input.cmd{width:120px;text-align:left}
+.rc .lb{color:var(--dim);font-size:13px}
+.ib{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:var(--dim)}
+.ib:hover{color:var(--ink);border-color:var(--lime)}
+.ib[disabled]{opacity:.35;cursor:not-allowed;border-color:var(--line);color:var(--dim)}
+.ib svg{width:16px;height:16px}
+.st{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.st h4{display:flex;gap:8px;align-items:center;margin:0}
+.bigst{font-size:28px;line-height:1.1;margin:8px 0 4px}
+ol.how{list-style:none;counter-reset:s;display:grid;gap:12px;margin-top:14px}
+ol.how li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;color:#cfdcd2;font-size:14px}
+ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;color:var(--lime);background:var(--card2)}
+.field{display:grid;gap:4px;margin-top:10px}
+.field label{font-size:12px;color:var(--dim)}
+.field input{height:40px;width:100%}
+.lv{display:grid;gap:6px;margin-top:10px;max-height:190px;overflow:auto}
+.lv div{font-size:13px;color:#cfdcd2;background:#0d1411;border-radius:8px;padding:6px 10px}
+.lv b{color:var(--lime2);font-weight:500}
+.pill{font-size:12px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim)}
+.pill.ok{color:var(--lime);border-color:#a6f04a66;background:#a6f04a15}
+.smallbtn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:500;margin-top:12px}
+.smallbtn:hover{border-color:var(--lime)}
+/* gift picker */
+#pick{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:20px}
+#pick.on{display:grid}
+#pick .pb2{background:var(--card);border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
+#pick header{padding:18px 18px 10px;display:grid;gap:10px}
+#pick header div{display:flex;justify-content:space-between;align-items:center}
+#pick input{background:#0d1411;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;padding:10px 12px;width:100%}
+#plist{overflow:auto;padding:0 18px 18px}
+#plist h5{font-size:12px;letter-spacing:.1em;color:var(--dim);margin:14px 0 8px}
+.gopt{display:flex;align-items:center;gap:12px;width:100%;padding:8px;border-radius:10px;text-align:left}
+.gopt:hover{background:var(--card2)}
+.gopt .ico{width:38px;height:38px}
+.gopt .ico{flex:none}.gopt>span:not(.ico){flex:1}.gopt small{color:var(--dim)}
+.gopt.added{opacity:.45}
+@media(max-width:1100px){.gp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.hero h3,.banner h1{font-size:40px}}
 @media(max-width:700px){#side{width:72px}#logo span,.nv span,.nv .ct,.lab,.gi span,.gi .dot,#me div,#tf span{display:none}#logo{justify-content:center;padding:18px 0}.nv,.gi{justify-content:center}#tf{justify-content:center}}
 </style>
@@ -147,6 +209,8 @@ pre{background:#070a09;border:1px solid var(--line);border-radius:12px;padding:1
 <div id="playwrap"><div id="pbar"><button id="pexit">Exit game</button><button id="pfull">Full screen</button><button id="pnew">Open in new window</button></div></div>
 <div id="upd">New update ready. Click to load it</div>
 <div id="toast"></div>
+<div id="pick"><div class="pb2"><header><div><b class="big" style="font-size:24px">Add a gift</b><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<input id="pq" placeholder="Search gifts, or type a new gift name" autocomplete="off"></header><div id="plist"></div></div></div>
 <script src="games.js"></script>
 <script>
 {
@@ -154,34 +218,72 @@ const GAMES = (window.GAMES||[]).filter(g=>g&&g.id);
 const $ = id=>document.getElementById(id);
 const view = $('view');
 const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let store={recent:[],plays:{},last:{}};
-try{ store=Object.assign(store,JSON.parse(localStorage.getItem('ivanonly.launcher'))||{}); }catch(e){}
-const keep=()=>{ try{localStorage.setItem('ivanonly.launcher',JSON.stringify(store));}catch(e){} };
-let playing=null;
+const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 
+let store=Object.assign({recent:[],plays:{},last:{}},LS.get('ivanonly.launcher',{}));
+const keep=()=>LS.set('ivanonly.launcher',store);
+let SET=Object.assign({ws:'ws://localhost:21213/',username:'ivanstreamz'},LS.get('ivanonly.settings',{}));
+const saveSet=()=>LS.set('ivanonly.settings',SET);
+saveSet();
+let seen=LS.get('ivanonly.gifts.seen',{});   // gifts that came in from TikFinity
+
+/* common TikTok gifts. TikTok can change prices; real prices come from TikFinity. */
+const COMMON=[['Rose',1],['TikTok',1],['GG',1],['Ice Cream Cone',1],['Heart Me',1],['Thumbs Up',1],['Finger Heart',5],['Rosa',10],['Friendship Necklace',10],
+ ['Perfume',20],['Doughnut',30],['Paper Crane',99],['Hat and Mustache',99],['Hand Hearts',100],['Confetti',100],['Sunglasses',199],['Corgi',299],
+ ['Prince',500],['Money Gun',500],['Swan',699],['Train',899],['Galaxy',1000],['Gerry the Giraffe',1000],['Fireworks',1088],['Interstellar',10000],
+ ['Lion',29999],['TikTok Universe',44999]];
+
+let playing=null, gameWin=null, running=null, liveFeed=[], tfOK=false;
 const PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+const ICONS={
+  follow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>',
+  subscribe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4l7 7-7 7v-4c-6 0-9 2-11 6 1-6 4-11 11-12z"/></svg>',
+  like:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg>',
+  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  othergift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="13" rx="1"/><path d="M12 8v13M3 12h18M12 8c-2-4-6-4-6-1s6 1 6 1 6 2 6-1-4-3-6 1"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
+  bolt:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+  plug:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg>',
+  reset:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>'
+};
+const EVNAME={follow:'Follow',subscribe:'Subscribe',share:'Share',like:'Likes',chat:'Chat command',othergift:'Any other gift'};
+
 const byId=id=>GAMES.find(g=>g.id===id);
 const ready=g=>!g.status||/ready|beta/i.test(g.status);
 const badge=g=>{const s=g.status||'Ready';return `<span class="badge ${/beta/i.test(s)?'beta':/soon/i.test(s)?'soon':''}">${esc(s)}</span>`;};
 const ago=t=>{ if(!t) return 'Never'; const m=(Date.now()-t)/60000; if(m<1) return 'Just now'; if(m<60) return Math.floor(m)+' min ago'; if(m<1440) return Math.floor(m/60)+' hours ago'; return Math.floor(m/1440)+' days ago'; };
+const fmt=n=>Number(n||0).toLocaleString('en-US');
 
+/* ---------- rules (what each gift does) ---------- */
+const rulesOf=g=>{ const r=LS.get('ivanonly.rules.'+g.id,null); return Array.isArray(r)?r:JSON.parse(JSON.stringify(g.rules||[])); };
+function saveRules(g,r){ LS.set('ivanonly.rules.'+g.id,r); post({cmd:'rules'}); }
+const autoAct=(g,c)=>{ const a=g.actions||{}; const pick=c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'blast':'helper'; return a[pick]?pick:Object.keys(a)[0]||'none'; };
+function seenGift(name){ const n=String(name||'').toLowerCase(); return Object.values(seen).find(s=>String(s.name).toLowerCase()===n); }
+function giftIcon(name,img){
+  const s=img?{img}:seenGift(name);
+  const ini=esc(String(name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());
+  return s&&s.img?`<span class="ico"><img src="${esc(s.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${ini}'))"></span>`:`<span class="ico">${ini}</span>`;
+}
+
+/* ---------- sidebar, cards, pages ---------- */
 function sideList(){
   $('libct').textContent=GAMES.length;
-  $('glist').innerHTML=GAMES.map(g=>`<button class="gi" data-game="${esc(g.id)}"><img src="${esc(g.cover)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(g.name)}</span>${playing===g.id?'<i class="dot"></i>':''}</button>`).join('')||'<div class="empty">No games yet</div>';
+  $('glist').innerHTML=GAMES.map(g=>`<button class="gi" data-game="${esc(g.id)}"><img src="${esc(g.cover)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(g.name)}</span>${running===g.id?'<i class="dot"></i>':''}</button>`).join('')||'<div class="empty">No games yet</div>';
+  const h=location.hash.slice(1); document.querySelectorAll('.gi').forEach(b=>b.classList.toggle('on','game-'+b.dataset.game===h));
 }
 function card(g){
   return `<button class="card" data-game="${esc(g.id)}"><div class="im" style="background-image:url('${esc(g.cover)}')"><span class="pb">${PLAY_ICON.replace('<svg','<svg width="18" height="18"')}</span></div>
   <div class="tx"><div class="nm"><span>${esc(g.name)}</span>${badge(g)}</div><small>${esc(g.genre||'Game')} · ${esc((g.tags||[]).slice(0,2).join(', '))}</small></div></button>`;
 }
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
-
 function home(){
-  const recent=store.recent.map(byId).filter(Boolean);
-  const hero=recent[0]||GAMES[0];
-  let h=`<h1 class="big">${greet()}, Ivan</h1><div class="sub">${GAMES.length} game${GAMES.length===1?'':'s'} ready for the live.</div>`;
+  const recent=store.recent.map(byId).filter(Boolean), hero=recent[0]||GAMES[0];
+  let h=`<h1 class="big">${greet()}, Ivan</h1><div class="sub">${tfOK?'TikFinity is connected. ':''}${GAMES.length} game${GAMES.length===1?'':'s'} ready for the live.</div>`;
   if(hero) h+=`<div class="hero" style="background-image:url('${esc(hero.cover)}')"><div class="in">
     <div class="k">${recent[0]?'JUMP BACK IN':'FEATURED'}</div><h3 class="big">${esc(hero.name)}</h3><p>${esc(hero.about||'')}</p>
-    <div class="btns"><button class="play" data-play="${esc(hero.id)}" ${ready(hero)?'':'disabled'}>${PLAY_ICON} Play</button><button class="ghost" data-game="${esc(hero.id)}">Open</button></div></div></div>`;
+    <div class="btns"><button class="play" data-play="${esc(hero.id)}" ${ready(hero)?'':'disabled'}>${PLAY_ICON} Play</button><button class="ghost" data-game="${esc(hero.id)}">Gifts and settings</button></div></div></div>`;
   if(recent.length>1) h+=`<h2 class="big">Played lately</h2><div class="grid">${recent.slice(0,4).map(card).join('')}</div>`;
   h+=`<h2 class="big">Your games</h2><div class="grid">${GAMES.map(card).join('')}<button class="addcard" data-go="add"><span><b>+</b>Add a new game</span></button></div>`;
   return h;
@@ -191,17 +293,67 @@ function library(q=''){
   return `<h1 class="big">${q?'Search: '+esc(q):'Library'}</h1><div class="sub">${list.length} game${list.length===1?'':'s'}</div><div style="height:18px"></div>
   <div class="grid">${list.map(card).join('')||'<div class="empty">Nothing found</div>'}</div>`;
 }
+
+function ruleRow(g,r,i){
+  const A=g.actions||{}, act=A[r.action]||{label:String(r.action).toUpperCase(),desc:''};
+  const opts=Object.entries(A).map(([k,v])=>(r.type!=='othergift'&&k==='auto')?'':`<option value="${k}" ${k===r.action?'selected':''}>${esc(v.label)}</option>`).join('');
+  const isGift=r.type==='gift';
+  const icon=isGift?giftIcon(r.name):`<span class="ico">${ICONS[r.type]||''}</span>`;
+  const title=isGift?esc(r.name):EVNAME[r.type]||r.type;
+  const meta=isGift?`${fmt(r.coins||1)} coin${(r.coins||1)==1?'':'s'}`:r.type==='othergift'?'gifts not on this list':'event';
+  let extra='';
+  if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
+  if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
+  const amt=(r.action==='none'||r.action==='reset'||r.action==='auto')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
+  return `<div class="rule">${icon}<div class="rt"><b>${title}</b><span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
+   <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
+   <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
+   <button class="ib" data-del="${i}" title="Remove">${ICONS.trash}</button></div></div>`;
+}
+function rulesHTML(g){
+  const R=rulesOf(g);
+  const order=R.map((r,i)=>[r,i]).sort((a,b)=>{const w=r=>r.type==='othergift'?3:r.type==='gift'?2:1; return w(a[0])-w(b[0])||((a[0].coins||0)-(b[0].coins||0));});
+  return order.map(([r,i])=>ruleRow(g,r,i)).join('')||'<div class="empty">Nothing yet. Press Add.</div>';
+}
+function statusHTML(g){
+  const on=running===g.id;
+  return `<div class="st"><h4 class="big">${ICONS.bolt} Status</h4><span class="pill ${on?'ok':''}">${on?'Running':'Ready'}</span></div>
+   <div class="bigst big">${on?'Game is running':'Ready to play'}</div><p style="color:var(--dim);font-size:14px">${esc(g.about||'')}</p>
+   <ol class="how"><li><span>Open TikFinity on your PC and connect it to <b>@${esc(SET.username)}</b>. Keep it open while you play.</span></li>
+   <li><span>Press <b>Play</b>. The game opens in its own window so you can capture it in TikTok LIVE Studio or OBS.</span></li>
+   <li><span>Set what each gift does on the left. Press the little play button on a row to test it in the game.</span></li>
+   <li><span>Go live. Gifts, likes, follows and chat go from TikFinity straight into the game.</span></li></ol>`;
+}
+function connHTML(){
+  return `<div class="st"><h4 class="big">${ICONS.plug} TikFinity</h4><span class="pill ${tfOK?'ok':''}" id="tfpill">${tfOK?'Connected':'Not connected'}</span></div>
+   <div class="field"><label for="f_user">Your TikTok username</label><input id="f_user" value="@${esc(SET.username)}"></div>
+   <div class="field"><label for="f_ws">TikFinity address (leave this alone unless you changed it)</label><input id="f_ws" value="${esc(SET.ws)}"></div>
+   <p style="color:var(--dim);font-size:13px;margin-top:10px">Gifts learned from your live: <b id="seenct" style="color:var(--ink)">${Object.keys(seen).length}</b></p>
+   <div class="lv" id="feedlist">${feedHTML()}</div>`;
+}
+function feedHTML(){ return liveFeed.length?liveFeed.map(t=>`<div>${t}</div>`).join(''):'<div>Live events show up here when TikFinity sends them.</div>'; }
 function gamePage(g){
   const rows=a=>(a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
-  return `<div class="banner" style="background-image:url('${esc(g.cover)}')"><div class="in">
+  return `<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${badge(g)}</div></div>
     <div class="btns"><button class="play" data-play="${esc(g.id)}" ${ready(g)?'':'disabled'}>${PLAY_ICON} ${ready(g)?'Play':'Coming soon'}</button>
-    <button class="ghost" data-newwin="${esc(g.id)}">New window</button><button class="ghost" data-copy="${esc(g.id)}">Copy link for OBS</button></div></div></div>
-  <div class="cols">
-    <div class="box"><h4 class="big">About</h4><p style="color:#cfdcd2">${esc(g.about||'')}</p>
-      <div class="stats"><div><b>${store.plays[g.id]||0}</b>Times played</div><div><b>${ago(store.last[g.id])}</b>Last played</div><div><b>${esc(g.added||'')}</b>Added</div></div>
-      ${g.controls?`<h4 class="big" style="margin-top:22px">Controls</h4>${rows(g.controls)}`:''}</div>
-    <div class="box"><h4 class="big">What viewers can do</h4>${rows(g.live)||'<p style="color:var(--dim)">This game has no live stuff yet.</p>'}</div>
+    <button class="ghost" data-here="${esc(g.id)}">Play inside the website</button><button class="ghost" data-copy="${esc(g.id)}">Copy link for OBS</button></div></div></div>
+  <div class="gp">
+    <div class="box">
+      <div class="bh"><div><h4 class="big" style="margin:0">Gifts and events</h4><p>Pick what each gift or event does. Press play on a row to test it while the game is running.</p></div>
+        <div class="addbtn"><button id="addb">Add <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="menu" id="addm"><button data-add="gift">A gift</button><button data-add="follow">Follow</button><button data-add="subscribe">Subscribe</button><button data-add="share">Share</button><button data-add="like">Likes</button><button data-add="chat">Chat command</button><button data-add="othergift">Any other gift</button><button data-add="defaults" style="color:var(--dim)">Reset list to default</button></div></div></div>
+      <div class="rules" id="rules">${rulesHTML(g)}</div>
+    </div>
+    <div class="side">
+      <div class="box" id="statusbox">${statusHTML(g)}</div>
+      <div class="box">${connHTML()}</div>
+      <div class="box"><div class="st"><h4 class="big">${ICONS.reset} Start over</h4></div>
+        <p style="color:var(--dim);font-size:14px">Start the field over from level 1. You keep your cash and upgrades.</p>
+        <button class="smallbtn" data-startover="${esc(g.id)}">Start over</button></div>
+      <div class="box"><h4 class="big">Controls</h4>${rows(g.controls)}
+        <div class="stats"><div><b>${store.plays[g.id]||0}</b>Times played</div><div><b>${ago(store.last[g.id])}</b>Last played</div></div></div>
+    </div>
   </div>`;
 }
 function addPage(){
@@ -209,7 +361,7 @@ function addPage(){
   <div class="steps">
     <div class="step"><span class="n big">1</span><div><b>Make a folder</b><p>Inside the <b>games</b> folder, make a new folder with a short name and no spaces, like <b>my-new-game</b>.</p></div></div>
     <div class="step"><span class="n big">2</span><div><b>Put the game in it</b><p>The game's main file must be called <b>index.html</b>. Add a picture called <b>cover.jpg</b> for the card.</p></div></div>
-    <div class="step"><span class="n big">3</span><div><b>Add it to games.js</b><p>Open <b>games.js</b> in Notepad. Copy this, paste it before the last <b>];</b>, and change the words. Put a comma after the game above it.</p>
+    <div class="step"><span class="n big">3</span><div><b>Add it to games.js</b><p>Open <b>games.js</b> in Notepad. Copy the Lawn Rush block, paste it before the last <b>];</b>, and change the words. The <b>actions</b> part is the list of things your game can do for gifts.</p>
 <pre>{
   id: 'my-new-game',
   name: 'My New Game',
@@ -221,82 +373,197 @@ function addPage(){
   cover: 'games/my-new-game/cover.jpg',
   about: 'What the game is about.',
   controls: [['W A S D', 'Move']],
-  live: [['Rose', 'Something fun']]
+  actions: { boom: { label: 'BOOM', desc: 'Makes a boom.' }, none: { label: 'NOTHING', desc: '' } },
+  rules: [ { type: 'gift', name: 'Rose', coins: 1, action: 'boom', amount: 1 } ]
 }</pre></div></div>
     <div class="step"><span class="n big">4</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
   </div>`;
 }
 
-/* routing with #home, #library, #game-id, #add */
+/* ---------- routing ---------- */
+let curGame=null;
 function route(){
-  const h=location.hash.slice(1)||'home';
-  let html, on=h;
+  const h=location.hash.slice(1)||'home'; let html, on=h; curGame=null;
   if(h==='library') html=library();
   else if(h==='add') html=addPage();
-  else if(h.startsWith('game-')&&byId(h.slice(5))) html=gamePage(byId(h.slice(5)));
+  else if(h.startsWith('game-')&&byId(h.slice(5))){ curGame=byId(h.slice(5)); html=gamePage(curGame); }
   else { html=home(); on='home'; }
   view.innerHTML=html; view.scrollTop=0;
   document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.go===on));
-  document.querySelectorAll('.gi').forEach(b=>b.classList.toggle('on','game-'+b.dataset.game===h));
+  sideList();
 }
 function go(where){ if(location.hash==='#'+where) route(); else location.hash=where; }
+const redrawRules=()=>{ if(curGame&&$('rules')) $('rules').innerHTML=rulesHTML(curGame); };
+function refreshLive(){
+  sideList();
+  if(curGame){ $('statusbox').innerHTML=statusHTML(curGame); redrawRules(); }
+}
 
-function gameURL(g,extra=''){ return new URL(g.path,location.href).href+extra; }
+/* ---------- playing ---------- */
+const gameURL=(g,extra='')=>new URL(g.path,location.href).href+extra;
+function markPlayed(id){ store.plays[id]=(store.plays[id]||0)+1; store.last[id]=Date.now(); store.recent=[id,...store.recent.filter(x=>x!==id)].slice(0,8); keep(); }
 function play(id){
   const g=byId(id); if(!g||!ready(g)) return;
-  playing=id; store.plays[id]=(store.plays[id]||0)+1; store.last[id]=Date.now();
-  store.recent=[id,...store.recent.filter(x=>x!==id)].slice(0,8); keep();
+  markPlayed(id);
+  let w=null; try{ w=window.open(gameURL(g),'ivanonly_'+id,'width=1280,height=760'); }catch(e){}
+  if(w){ gameWin=w; playing=id; toast('Game opened in its own window'); setTimeout(()=>ping(),1500); }
+  else playHere(id,true);
+}
+function playHere(id,already){
+  const g=byId(id); if(!g||!ready(g)) return; if(!already) markPlayed(id);
   const f=document.createElement('iframe'); f.src=g.path; f.allow='fullscreen; autoplay; pointer-lock; gamepad'; f.title=g.name;
   const w=$('playwrap'); w.querySelector('iframe')?.remove(); w.prepend(f); w.classList.add('on');
   f.addEventListener('load',()=>{ try{f.contentWindow.focus();}catch(e){} f.focus(); });
-  document.title=g.name+' · Ivan Only'; sideList();
+  playing=id; gameWin=null; document.title=g.name+' · Ivan Only';
 }
 function stop(){
   const w=$('playwrap'), f=w.querySelector('iframe');
   if(f){ try{ f.contentWindow.save&&f.contentWindow.save(); }catch(e){} f.remove(); }
-  w.classList.remove('on'); playing=null; document.title='Ivan Only';
+  w.classList.remove('on'); playing=null; running=null; document.title='Ivan Only';
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
-  sideList(); route();
+  route();
 }
-function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2200); }
+function target(){ const f=$('playwrap').querySelector('iframe'); if(f) return f.contentWindow; if(gameWin&&!gameWin.closed) return gameWin; return null; }
+function post(m){ const t=target(); if(t) try{ t.postMessage(Object.assign({ivanonly:1},m),'*'); }catch(e){} }
+function ping(){ post({cmd:'ping'}); }
+addEventListener('message',e=>{ const m=e.data; if(!m||m.ivanonly!==1) return;
+  if(m.cmd==='pong'&&m.id){ if(running!==m.id){ running=m.id; refreshLive(); } } });
+setInterval(()=>{ if(gameWin&&gameWin.closed){ gameWin=null; if(!$('playwrap').classList.contains('on')){ playing=null; if(running){ running=null; refreshLive(); } } } else ping(); },1500);
 
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2400); }
+
+/* ---------- gift picker ---------- */
+function openPick(){ $('pick').classList.add('on'); $('pq').value=''; renderPick(); setTimeout(()=>$('pq').focus(),30); }
+function renderPick(){
+  if(!curGame) return;
+  const q=$('pq').value.trim().toLowerCase(), have=new Set(rulesOf(curGame).filter(r=>r.type==='gift').map(r=>String(r.name).toLowerCase()));
+  const live=Object.values(seen).sort((a,b)=>(a.coins||0)-(b.coins||0));
+  const liveNames=new Set(live.map(x=>String(x.name).toLowerCase()));
+  const common=COMMON.filter(([n])=>!liveNames.has(n.toLowerCase())).map(([name,coins])=>({name,coins}));
+  const opt=x=>{ const a=have.has(String(x.name).toLowerCase());
+    return `<button class="gopt ${a?'added':''}" data-pickname="${esc(x.name)}" data-coins="${x.coins||1}" data-gid="${esc(x.id||'')}">${giftIcon(x.name,x.img)}<span>${esc(x.name)}</span><small>${a?'Added':fmt(x.coins||1)+' coins'}</small></button>`; };
+  const f=l=>l.filter(x=>String(x.name).toLowerCase().includes(q));
+  let h='';
+  h+=`<h5>FROM YOUR LIVE (TIKFINITY)</h5>`+(f(live).map(opt).join('')||`<p style="color:var(--dim);font-size:13px">Every gift someone sends on your live shows up here with its picture and real price.</p>`);
+  h+=`<h5>COMMON GIFTS</h5>`+(f(common).map(opt).join('')||'<p style="color:var(--dim);font-size:13px">No match.</p>');
+  if(q&&![...live,...common].some(x=>String(x.name).toLowerCase()===q)) h+=`<h5>NEW</h5><button class="gopt" data-pickname="${esc($('pq').value.trim())}" data-coins="1" data-gid=""><span class="ico">+</span><span>Add "${esc($('pq').value.trim())}"</span><small>type the exact gift name</small></button>`;
+  $('plist').innerHTML=h;
+}
+$('pq').addEventListener('input',renderPick);
+$('pclose').onclick=()=>$('pick').classList.remove('on');
+$('pick').addEventListener('click',e=>{
+  if(e.target.id==='pick'){ $('pick').classList.remove('on'); return; }
+  const b=e.target.closest('[data-pickname]'); if(!b||!curGame) return;
+  const R=rulesOf(curGame), name=b.dataset.pickname;
+  if(R.some(r=>r.type==='gift'&&String(r.name).toLowerCase()===name.toLowerCase())){ toast(name+' is already on the list'); return; }
+  const coins=+b.dataset.coins||1;
+  R.push({type:'gift',name,coins,giftId:b.dataset.gid||undefined,action:autoAct(curGame,coins),amount:1});
+  saveRules(curGame,R); redrawRules(); renderPick(); toast(name+' added');
+});
+
+/* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-go],[data-game],[data-play],[data-newwin],[data-copy]'); if(!t) return;
+  if(!e.target.closest('.addbtn')) $('addm')?.classList.remove('on');
+  const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb'); if(!t) return;
+  if(t.id==='addb'){ $('addm').classList.toggle('on'); return; }
   if(t.dataset.play){ play(t.dataset.play); return; }
-  if(t.dataset.newwin){ window.open(gameURL(byId(t.dataset.newwin)),'_blank'); return; }
+  if(t.dataset.here){ playHere(t.dataset.here); return; }
   if(t.dataset.copy){ const u=gameURL(byId(t.dataset.copy),'?autoupdate');
-    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied. Paste it into an OBS browser source.'),()=>prompt('Copy this link:',u)); return; }
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied. Paste it into an OBS browser source.'),()=>toast(u)); return; }
+  if(t.dataset.add&&curGame){
+    $('addm').classList.remove('on');
+    const k=t.dataset.add, R=rulesOf(curGame);
+    if(k==='gift'){ openPick(); return; }
+    if(k==='defaults'){ LS.set('ivanonly.rules.'+curGame.id,null); try{localStorage.removeItem('ivanonly.rules.'+curGame.id);}catch(_){} post({cmd:'rules'}); redrawRules(); toast('List is back to default'); return; }
+    if(k!=='chat'&&R.some(r=>r.type===k)){ toast(EVNAME[k]+' is already on the list'); return; }
+    const first=Object.keys(curGame.actions||{none:1}).find(a=>a!=='auto'&&a!=='none')||'none';
+    const r={type:k,action:k==='othergift'?'auto':first,amount:1}; if(k==='like') r.every=100; if(k==='chat') r.command='!new';
+    R.push(r); saveRules(curGame,R); redrawRules(); return;
+  }
+  if(t.dataset.test!==undefined&&curGame){
+    if(running!==curGame.id){ toast('Press Play first, then test'); return; }
+    const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return;
+    const who={nickname:'TestViewer',uniqueId:'testviewer'};
+    const msg=r.type==='gift'?{event:'gift',data:{...who,giftName:r.name,giftId:r.giftId,diamondCount:r.coins||1,repeatCount:1,repeatEnd:true}}
+      :r.type==='othergift'?{event:'gift',data:{...who,giftName:'Mystery Gift',diamondCount:50,repeatCount:1}}
+      :r.type==='like'?{event:'like',data:{...who,likeCount:+r.every||100}}
+      :r.type==='chat'?{event:'chat',data:{...who,comment:r.command||''}}
+      :{event:r.type,data:who};
+    post({cmd:'event',msg}); toast('Sent a test '+(r.type==='gift'?r.name:EVNAME[r.type])); return;
+  }
+  if(t.dataset.del!==undefined&&curGame){ const R=rulesOf(curGame); R.splice(+t.dataset.del,1); saveRules(curGame,R); redrawRules(); return; }
+  if(t.dataset.startover){ const g=byId(t.dataset.startover);
+    if(running===g.id) post({cmd:'startover'});
+    else if(g.saveKey){ const sv=LS.get(g.saveKey,null); if(sv&&sv.G){ sv.G.level=1; LS.set(g.saveKey,sv); } }
+    toast('Starting over from level 1'); return; }
   if(t.dataset.game){ go('game-'+t.dataset.game); return; }
   if(t.dataset.go){ go(t.dataset.go); }
 });
+view.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='f_user'){ SET.username=el.value.trim().replace(/^@/,'')||'ivanstreamz'; saveSet(); refreshLive(); return; }
+  if(el.id==='f_ws'){ SET.ws=el.value.trim()||'ws://localhost:21213/'; saveSet(); liveConnect(); return; }
+  if(el.dataset.ri===undefined||!curGame) return;
+  const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
+  const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
+  saveRules(curGame,R); if(f==='action') redrawRules();
+});
 $('pexit').onclick=stop;
 $('pfull').onclick=()=>{ const w=$('playwrap'); (document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>{}); };
-$('pnew').onclick=()=>{ const g=byId(playing); if(g){ window.open(gameURL(g),'_blank'); stop(); } };
-$('q').addEventListener('input',e=>{ const q=e.target.value.trim(); if(q){ view.innerHTML=library(q); document.querySelectorAll('.nv').forEach(b=>b.classList.remove('on')); } else route(); });
-addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('q').focus(); } });
+$('pnew').onclick=()=>{ const id=playing; stop(); if(id) play(id); };
+$('q').addEventListener('input',e=>{ const q=e.target.value.trim(); if(q){ curGame=null; view.innerHTML=library(q); document.querySelectorAll('.nv').forEach(b=>b.classList.remove('on')); } else route(); });
+addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('q').focus(); } if(e.key==='Escape') $('pick').classList.remove('on'); });
 addEventListener('hashchange',()=>{ $('q').value=''; route(); });
 
-/* is TikFinity running? */
-function checkTF(){
-  if(playing) return;
-  let ws; try{ ws=new WebSocket('ws://localhost:21213/'); }catch(e){ return; }
-  const set=(ok)=>{ $('tf').classList.toggle('ok',ok); $('tft').textContent=ok?'TikFinity is running':'TikFinity not running'; };
-  const to=setTimeout(()=>{ try{ws.close();}catch(e){} set(false); },3000);
-  ws.onopen=()=>{ clearTimeout(to); set(true); ws.close(); };
-  ws.onerror=()=>{ clearTimeout(to); set(false); };
+/* ---------- TikFinity: stay connected, learn gifts, show events ---------- */
+let ws=null, wsTimer=null;
+function setTF(ok){
+  tfOK=ok; $('tf').classList.toggle('ok',ok);
+  $('tft').textContent=ok?`TikFinity connected · @${SET.username}`:'TikFinity not running';
+  const p=$('tfpill'); if(p){ p.classList.toggle('ok',ok); p.textContent=ok?'Connected':'Not connected'; }
+}
+function liveConnect(){
+  clearTimeout(wsTimer); try{ if(ws){ ws.onclose=null; ws.close(); } }catch(e){}
+  try{ ws=new WebSocket(SET.ws); }catch(e){ setTF(false); return; }
+  ws.onopen=()=>setTF(true);
+  ws.onclose=()=>{ setTF(false); wsTimer=setTimeout(liveConnect,5000); };
+  ws.onerror=()=>{};
+  ws.onmessage=m=>{ let msg; try{ msg=JSON.parse(m.data); }catch(e){ return; } onLive(msg); };
+}
+function onLive(msg){
+  const ev=msg.event||msg.type, d=msg.data||{}, who=esc(d.nickname||d.uniqueId||'Someone');
+  let line='';
+  if(ev==='gift'){
+    if(d.giftName){
+      const key=String(d.giftId||d.giftName);
+      const old=seen[key];
+      seen[key]={id:d.giftId||'',name:d.giftName,coins:d.diamondCount||old?.coins||1,img:d.giftPictureUrl||old?.img||'',last:Date.now()};
+      LS.set('ivanonly.gifts.seen',seen);
+      if(!old){ if($('seenct')) $('seenct').textContent=Object.keys(seen).length; if($('pick').classList.contains('on')) renderPick(); }
+    }
+    if(d.giftType===1&&!d.repeatEnd) return;
+    line=`<b>${who}</b> sent ${esc(d.giftName||'a gift')}${(d.repeatCount||1)>1?' x'+d.repeatCount:''}`;
+  } else if(ev==='like') line=`<b>${who}</b> liked ${d.likeCount||1}x`;
+  else if(ev==='follow') line=`<b>${who}</b> followed`;
+  else if(ev==='share') line=`<b>${who}</b> shared the live`;
+  else if(ev==='subscribe') line=`<b>${who}</b> subscribed`;
+  else if(ev==='chat') line=`<b>${who}</b>: ${esc(d.comment||'')}`;
+  else return;
+  liveFeed.unshift(line); liveFeed=liveFeed.slice(0,8);
+  if($('feedlist')) $('feedlist').innerHTML=feedHTML();
 }
 
-/* updates: when version.json changes, offer a reload */
+/* ---------- updates ---------- */
 let firstVer=null;
 async function checkUpdate(){
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
     if(!firstVer){ firstVer=v.version; $('ver').textContent='Ivan Only v'+v.version; return; }
     if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
-      u.onclick=()=>{ if(playing){ try{ $('playwrap').querySelector('iframe').contentWindow.save(); }catch(e){} } location.reload(); }; }
+      u.onclick=()=>location.reload(); }
   }catch(e){}
 }
 
-sideList(); route(); checkTF(); setInterval(checkTF,10000); checkUpdate(); setInterval(checkUpdate,120000);
+route(); liveConnect(); checkUpdate(); setInterval(checkUpdate,120000);
 }
 </script>
 </body>

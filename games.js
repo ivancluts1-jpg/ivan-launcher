@@ -5,6 +5,9 @@
    2. Put the game's index.html in it, plus a cover.jpg picture
    3. Copy one of the blocks below, paste it at the end of the list,
       and change the words. Every block needs a different id.
+   The "actions" are the things your game can do for gifts.
+   The "rules" are what each gift or event does at the start.
+   You change rules on the website, you do not need to edit them here.
    ========================================================= */
 window.GAMES = [
   {
@@ -16,8 +19,8 @@ window.GAMES = [
     added: '2026-12-07',
     path: 'games/lawn-rush/index.html',
     cover: 'games/lawn-rush/cover.jpg',
-    color: '#9be15d',
-    about: 'Cut a giant 3D lawn with your trimmer. Viewers send robot mowers, tornados and nukes to help, or spam likes to make the grass grow back.',
+    saveKey: 'ivanonly.save.v1',
+    about: 'Cut a giant 3D lawn with your trimmer. Viewers send robot mowers, tornados and nukes to help, or grow the grass back to fight you.',
     controls: [
       ['Click', 'Grab the mouse'],
       ['W A S D', 'Walk'],
@@ -27,16 +30,30 @@ window.GAMES = [
       ['Esc', 'Menu'],
       ['T', 'Settings and test gifts']
     ],
-    live: [
-      ['1 coin gift', 'Robot mower with their name'],
-      ['5 coin gift', 'Grass blast'],
-      ['30 coin gift', 'Tornado'],
-      ['100 coin gift', 'Lawn nuke'],
-      ['1000 coin gift', 'Cash rain'],
-      ['100 likes', 'Grass grows back'],
-      ['Follow', 'Robot mower'],
-      ['Share', 'Cash'],
-      ['Chat !cut', 'Cuts a spot']
+    actions: {
+      helper:  { label: 'ROBOT MOWER', desc: 'Robot mowers with the viewer\'s name drop in and cut grass for you. The number is how many robots.' },
+      blast:   { label: 'GRASS BLAST', desc: 'Blows up a patch of grass near you. The number is how many blasts.' },
+      tornado: { label: 'TORNADO',     desc: 'A tornado spins around the lawn cutting grass. The number is how many tornados (up to 6).' },
+      nuke:    { label: 'LAWN NUKE',   desc: 'Wipes out a giant circle of grass. The number is how many nukes (up to 3).' },
+      grow:    { label: 'GROW GRASS',  desc: 'Grass grows back near you so viewers can fight you. The number is how many patches.' },
+      reset:   { label: 'RESET FIELD', desc: 'Grows the WHOLE field back. Viewers love this one. The number does nothing.' },
+      cash:    { label: 'CASH',        desc: 'Gives you money to spend in the shop. The number is how many dollars.' },
+      auto:    { label: 'AUTO BY COINS', desc: 'Picks for you: cheap gifts send robots, bigger gifts blast, tornado, nuke, then cash.' },
+      none:    { label: 'NOTHING',     desc: 'This does nothing.' }
+    },
+    rules: [
+      { type: 'follow', action: 'helper', amount: 1 },
+      { type: 'subscribe', action: 'tornado', amount: 1 },
+      { type: 'share', action: 'cash', amount: 25 },
+      { type: 'like', every: 100, action: 'grow', amount: 1 },
+      { type: 'chat', command: '!cut', action: 'blast', amount: 1 },
+      { type: 'gift', name: 'Rose', coins: 1, action: 'helper', amount: 1 },
+      { type: 'gift', name: 'Finger Heart', coins: 5, action: 'blast', amount: 1 },
+      { type: 'gift', name: 'Doughnut', coins: 30, action: 'tornado', amount: 1 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'grow', amount: 3 },
+      { type: 'gift', name: 'Hand Hearts', coins: 100, action: 'nuke', amount: 1 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 1 },
+      { type: 'othergift', action: 'auto', amount: 1 }
     ]
   }
 
