@@ -4,936 +4,300 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ivan Only</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(#6fb3ea 0%,#a9d4f2 45%,#d8ebf5 70%,#cfe5f2 100%);font-family:'Nunito',system-ui,sans-serif;color:#fff;user-select:none}
-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
-#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#labels div{position:absolute;left:0;top:0;will-change:transform}
-#labels .nm{font:900 16px Nunito,sans-serif;color:#fff;background:#0f1f0acc;border:2px solid #9cf05a88;border-radius:10px;padding:2px 9px;white-space:nowrap}
-#labels .cn{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);color:#7a4c00;font:900 16px Nunito;display:grid!important;place-items:center}
-#flash{position:absolute;inset:0;background:#fff6d0;opacity:0;pointer-events:none}
-.big{font-family:'Lilita One',Impact,sans-serif;letter-spacing:1px}
-#hud{position:absolute;inset:0;pointer-events:none}
-#money{position:absolute;left:24px;top:18px;font-size:44px;color:#ffe36e;text-shadow:0 3px 0 #2b3d10,0 0 12px #0008}
-#money .coin{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);vertical-align:-4px;margin-right:8px;box-shadow:0 2px 0 #2b3d10}
-#left{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;text-shadow:0 4px 0 #1d2a0c,0 0 18px #0009}
-#left .t{font-size:34px;color:#dfe9c8}
-#left .n{font-size:72px;line-height:.95;color:#f4f8e6}
-#bar{width:280px;height:12px;border-radius:8px;background:#0006;margin:8px auto 0;overflow:hidden;border:2px solid #fff3}
-#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cf05a,#e7ff8a)}
-#lvl{position:absolute;right:24px;top:20px;font-size:30px;text-align:right;text-shadow:0 3px 0 #1d2a0c}
-#lvl small{display:block;font-family:'Nunito';font-size:14px;opacity:.85}
-#brand{position:absolute;left:24px;bottom:18px;font-size:30px;color:#fff;text-shadow:0 3px 0 #1d2a0c;opacity:.9}
-#brand small{display:block;font-family:'Nunito';font-size:13px;opacity:.8}
-#tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:20px;color:#e9f3cf;text-shadow:0 2px 0 #1d2a0c;white-space:nowrap;opacity:.85}
-#feed{position:absolute;right:20px;top:110px;width:300px;display:flex;flex-direction:column;gap:8px}
-.fi{background:#0f1f0acc;border:2px solid #9cf05a55;border-radius:14px;padding:8px 12px;font-size:15px;animation:pop .3s ease-out;display:flex;gap:10px;align-items:center}
-.fi img{width:30px;height:30px;border-radius:50%;flex:none}
-.fi b{color:#c8ff7a}
-@keyframes pop{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
-#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.5);opacity:0;text-align:center;transition:all .25s;text-shadow:0 5px 0 #1d2a0c,0 0 30px #000a}
-#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner .a{font-size:64px;color:#ffe36e}
-#banner .b{font-size:24px;font-weight:900}
-#conn{position:absolute;left:24px;top:80px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
-#conn i{width:9px;height:9px;border-radius:50%;background:#e44}
-#conn.ok i{background:#5f5;box-shadow:0 0 8px #5f5}
-#upd{position:absolute;left:50%;top:120px;transform:translateX(-50%);background:#ffe36e;color:#1d2a0c;font-weight:900;padding:10px 18px;border-radius:14px;cursor:pointer;display:none;pointer-events:auto}
-/* menus */
-.menu{position:absolute;inset:0;background:linear-gradient(90deg,#0c1806ee 0%,#0c1806aa 45%,#0000 75%);display:none;padding:7vh 6vw;overflow:auto}
-.menu.on{display:block}
-.menu h1{font-size:clamp(56px,9vw,110px);line-height:1;background:linear-gradient(#fffbe6,#ffd04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #1d2a0c)}
-.menu .sub{font-family:'Lilita One';font-size:30px;margin:4px 0 26px}
-.btn{display:flex;align-items:center;gap:18px;width:min(620px,90vw);background:#fff;color:#173a0c;border-radius:16px;padding:14px 18px;margin-bottom:16px;cursor:pointer;border:none;text-align:left;box-shadow:0 6px 0 #0005;transition:transform .1s}
-.btn:hover{transform:translateX(8px)}
-.btn .ic{width:64px;height:64px;border-radius:12px;background:#173a0c;color:#9cf05a;display:grid;place-items:center;font-size:30px;flex:none}
-.btn .tt{font-family:'Lilita One';font-size:36px;line-height:1}
-.btn .ds{font-weight:700;font-size:19px;color:#3a6a1c}
-.btn.go{background:#8fe85f;width:min(700px,92vw)}
-.btn.home{background:#fff2c0;outline:5px solid #ffc928}
-.panel{background:#0f1f0af2;border:2px solid #9cf05a55;border-radius:18px;padding:22px;width:min(760px,92vw);margin-bottom:16px}
-.panel h2{font-family:'Lilita One';font-size:28px;color:#c8ff7a;margin-bottom:10px}
-.panel p,.panel li{font-size:16px;line-height:1.5;margin-bottom:6px}
-.row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
-.row label{min-width:220px;font-size:15px}
-input,select{background:#1b3311;border:2px solid #9cf05a66;color:#fff;border-radius:10px;padding:7px 10px;font:inherit;font-size:15px}
-input[type=checkbox]{width:22px;height:22px;accent-color:#9cf05a}
-.sb{background:#9cf05a;color:#173a0c;border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:15px}
-.sb.gray{background:#ddd}
-table{border-collapse:collapse;width:100%;font-size:15px}
-td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
-.shopitem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #fff2;gap:12px}
-.shopitem b{font-family:'Lilita One';font-size:22px;font-weight:400}
+/*
+VOICE: a game launcher for a streamer, loud but tidy
+IDEA: a console home screen, big covers, one bright accent
+PICTURE: the game covers themselves, large
+COLOUR and TYPE: near black green ground, lime accent, Lilita One titles, Rubik text
+LAYOUT: fixed sidebar of games, main area swaps between home, library, game page and play
+*/
+:root{--bg:#0b100e;--side:#0f1613;--card:#151e1a;--card2:#1b2621;--line:#23312a;--ink:#eaf3ec;--dim:#93a79a;--lime:#a6f04a;--lime2:#d9ff8a;--red:#ff5d5d}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Rubik,system-ui,sans-serif;overflow:hidden;display:flex}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.big{font-family:'Lilita One',Impact,sans-serif;font-weight:400;letter-spacing:.3px}
+/* sidebar */
+#side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+#logo{padding:20px 20px 14px;font-size:30px;line-height:1;color:var(--lime);display:flex;align-items:center;gap:10px;cursor:pointer}
+#logo i{width:34px;height:34px;border-radius:10px;background:var(--lime);display:grid;place-items:center;color:#0b100e;font-style:normal;font-size:20px;transform:rotate(-6deg)}
+nav{padding:6px 10px}
+.nv{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;color:var(--dim);font-weight:500;text-align:left}
+.nv:hover{background:var(--card);color:var(--ink)}
+.nv.on{background:var(--card2);color:var(--ink);box-shadow:inset 3px 0 0 var(--lime)}
+.nv svg{width:18px;height:18px;flex:none}
+.nv .ct{margin-left:auto;font-size:12px;color:var(--dim)}
+.lab{padding:16px 22px 6px;font-size:11px;letter-spacing:.12em;color:#6f8578;font-weight:700}
+#glist{flex:1;overflow:auto;padding:0 10px 10px}
+.gi{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px;border-radius:10px;text-align:left;color:var(--ink)}
+.gi:hover{background:var(--card)}
+.gi.on{background:var(--card2)}
+.gi img{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:none;background:var(--card2)}
+.gi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.gi .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);margin-left:auto;flex:none;box-shadow:0 0 8px var(--lime)}
+#sidefoot{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:10px}
+#tf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);background:var(--card);border-radius:10px;padding:8px 12px}
+#tf i{width:8px;height:8px;border-radius:50%;background:#556;flex:none}
+#tf.ok i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+#tf.ok{color:var(--ink)}
+#me{display:flex;align-items:center;gap:10px}
+#me .av{width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--lime),#3ad1a0,#6a7cff,var(--lime));flex:none}
+#me b{display:block;font-size:14px}#me small{color:var(--dim);font-size:12px}
+/* main */
+#main{flex:1;display:flex;flex-direction:column;height:100%;position:relative}
+#top{display:flex;align-items:center;justify-content:center;padding:12px 24px;border-bottom:1px solid var(--line);gap:12px}
+#search{width:min(520px,100%);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--dim)}
+#search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px}
+#search kbd{font:12px Rubik;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+#view{flex:1;overflow:auto;padding:28px clamp(16px,3vw,40px) 40px}
+h1{font-size:40px;line-height:1.05}
+h2{font-size:26px;margin:30px 0 14px;display:flex;align-items:center;gap:14px}
+h2::after{content:'';flex:1;height:1px;background:var(--line)}
+.sub{color:var(--dim);margin-top:4px}
+/* hero */
+.hero{position:relative;margin-top:22px;border-radius:20px;overflow:hidden;min-height:300px;display:flex;align-items:flex-end;background:var(--card) center/cover no-repeat;border:1px solid var(--line)}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b100ef2 0%,#0b100eb0 40%,#0b100e10 80%),linear-gradient(0deg,#0b100ecc,#0000 50%)}
+.hero .in{position:relative;padding:30px;max-width:560px}
+.hero .k{font-size:12px;letter-spacing:.12em;color:var(--lime);font-weight:700}
+.hero h3{font-size:52px;line-height:1;margin:6px 0 8px}
+.hero p{color:#cfdcd2;margin-bottom:18px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.play{display:inline-flex;align-items:center;gap:10px;background:var(--lime);color:#0b100e;font-weight:700;font-size:17px;padding:12px 26px;border-radius:12px;box-shadow:0 5px 0 #5f9a1f;transition:transform .08s}
+.play:hover{transform:translateY(-2px)}.play:active{transform:translateY(3px);box-shadow:0 2px 0 #5f9a1f}
+.play svg{width:16px;height:16px}
+.play[disabled]{background:#3a463f;color:var(--dim);box-shadow:none;cursor:not-allowed}
+.ghost{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff0d;font-weight:500}
+.ghost:hover{background:#ffffff1a}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;transition:transform .12s,border-color .12s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-4px);border-color:var(--lime)}
+.card .im{aspect-ratio:4/3;background:var(--card2) center/cover;position:relative}
+.card .im .pb{position:absolute;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:var(--lime);color:#0b100e;display:grid;place-items:center;opacity:0;transform:scale(.8);transition:.15s}
+.card:hover .pb{opacity:1;transform:none}
+.card .tx{padding:12px 14px 14px;display:grid;gap:2px}
+.card .nm{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700;font-size:16px}
+.card small{color:var(--dim)}
+.badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:#a6f04a22;color:var(--lime);border:1px solid #a6f04a55;white-space:nowrap}
+.badge.beta{background:#ffd34a22;color:#ffd34a;border-color:#ffd34a55}
+.badge.soon{background:#ff5d5d22;color:var(--red);border-color:#ff5d5d55}
+.addcard{border:2px dashed var(--line);border-radius:16px;display:grid;place-items:center;text-align:center;padding:20px;color:var(--dim);min-height:260px}
+.addcard:hover{border-color:var(--lime);color:var(--ink)}
+.addcard b{display:block;font-size:40px;color:var(--lime);line-height:1}
+/* game page */
+.banner{position:relative;border-radius:20px;overflow:hidden;min-height:340px;background:var(--card) center/cover;display:flex;align-items:flex-end;border:1px solid var(--line)}
+.banner::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#0b100e 0%,#0b100ea0 35%,#0b100e00 70%)}
+.banner .in{position:relative;padding:28px;width:100%;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.banner h1{font-size:60px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:12px;padding:3px 10px;border-radius:999px;background:#ffffff14;color:#d5e2d8}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box h4{font-size:20px;margin-bottom:10px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border:0}
+.kv b{font-weight:500;color:var(--lime2);white-space:nowrap}
+.kv span{color:#cfdcd2;text-align:right}
+.stats{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap}
+.stats div{font-size:13px;color:var(--dim)}.stats b{display:block;font-size:20px;color:var(--ink)}
+/* help page */
+.steps{display:grid;gap:14px;max-width:820px;margin-top:18px}
+.step{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.step .n{width:40px;height:40px;border-radius:12px;background:var(--lime);color:#0b100e;display:grid;place-items:center;font-size:22px;flex:none}
+.step p{color:#cfdcd2}
+pre{background:#070a09;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;font:13px/1.5 ui-monospace,Consolas,monospace;color:#cfe9c4;margin-top:10px}
+/* play */
+#playwrap{position:fixed;inset:0;background:#000;z-index:50;display:none}
+#playwrap.on{display:block}
+#playwrap iframe{width:100%;height:100%;border:0;display:block}
+#pbar{position:absolute;left:14px;bottom:14px;display:flex;gap:8px;opacity:.35;transition:opacity .2s}
+#pbar:hover{opacity:1}
+#pbar button{background:#0b100ecc;border:1px solid #ffffff30;border-radius:10px;padding:8px 14px;font-weight:500;font-size:14px}
+#pbar button:hover{background:var(--lime);color:#0b100e}
+#upd{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:var(--lime);color:#0b100e;font-weight:700;padding:10px 18px;border-radius:12px;display:none;box-shadow:0 6px 20px #0008}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--card2);border:1px solid var(--lime);padding:10px 18px;border-radius:12px;transition:.2s;z-index:70}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.empty{color:var(--dim);padding:40px 0;text-align:center}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}.hero h3,.banner h1{font-size:40px}}
+@media(max-width:700px){#side{width:72px}#logo span,.nv span,.nv .ct,.lab,.gi span,.gi .dot,#me div,#tf span{display:none}#logo{justify-content:center;padding:18px 0}.nv,.gi{justify-content:center}#tf{justify-content:center}}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="labels"></div>
-<div id="flash"></div>
-<div id="hud">
-  <div id="money" class="big"><span class="coin"></span><span id="mv">$0</span></div>
-  <div id="conn"><i></i><span id="ct">TikFinity: not connected</span></div>
-  <div id="left"><div class="t big">GRASS LEFT</div><div class="n big" id="gl">0</div><div id="bar"><i id="bi"></i></div></div>
-  <div id="lvl" class="big"><span id="lv">LEVEL 1</span><small id="cutw">Trimmer 1.0 m wide</small></div>
-  <div id="feed"></div>
-  <div id="banner"><div class="a big" id="ba"></div><div class="b" id="bb"></div></div>
-  <div id="brand" class="big">IVAN ONLY<small id="ver"></small></div>
-  <div id="tip" class="big">WASD MOVE · MOUSE TURN · C = CAMERA · B = SHOP · ESC = MENU · T = TEST GIFTS</div>
-  <div id="upd">New update ready! Click to load it</div>
-</div>
-
-<!-- PAUSE MENU -->
-<div class="menu" id="m_pause">
-  <h1 class="big">PAUSED</h1>
-  <div class="sub" id="psub">Level 1 · 0% cut · $0</div>
-  <button class="btn go" data-go="play"><span class="ic">▶</span><span><div class="tt">RESUME</div><div class="ds">Back to the grass</div></span></button>
-  <button class="btn" data-go="m_shop"><span class="ic">$</span><span><div class="tt">SHOP</div><div class="ds">Wider trimmer, more speed, more cash</div></span></button>
-  <button class="btn" data-go="m_set"><span class="ic">⚙</span><span><div class="tt">SETTINGS</div><div class="ds">TikFinity, gifts and sound</div></span></button>
-  <button class="btn" data-go="m_help"><span class="ic">?</span><span><div class="tt">HOW TO PLAY</div><div class="ds">Keys, the shop and gifts</div></span></button>
-  <button class="btn home" data-go="reset"><span class="ic">⟲</span><span><div class="tt">NEW GAME</div><div class="ds">Start over from level 1 (your game saves by itself)</div></span></button>
-</div>
-
-<!-- SHOP -->
-<div class="menu" id="m_shop">
-  <h1 class="big">SHOP</h1>
-  <div class="sub" id="shopmoney">$0</div>
-  <div class="panel" id="shoplist"></div>
-  <button class="btn go" data-go="play"><span class="ic">▶</span><span><div class="tt">BACK TO THE GRASS</div><div class="ds">Press B any time to open the shop</div></span></button>
-</div>
-
-<!-- SETTINGS -->
-<div class="menu" id="m_set">
-  <h1 class="big">SETTINGS</h1>
-  <div class="sub">Hook up your TikTok live</div>
-  <div class="panel">
-    <h2>TikFinity</h2>
-    <div class="row"><label>TikFinity WebSocket</label><input id="s_ws" style="width:280px"><button class="sb" id="s_conn">Connect</button></div>
-    <div class="row"><label>Likes needed to grow grass back</label><input id="s_likes" type="number" min="1" style="width:100px"></div>
-    <div class="row"><label>Chat command !cut works</label><input id="s_chat" type="checkbox"></div>
-    <div class="row"><label>Auto trim (no clicking)</label><input id="s_auto" type="checkbox"></div>
-    <div class="row"><label>Robot plays by itself</label><input id="s_bot" type="checkbox"></div>
-    <div class="row"><label>Sound</label><input id="s_snd" type="checkbox"></div>
-    <div class="row"><label>Graphics</label><select id="s_q"><option value="low">Low (fast)</option><option value="medium">Medium</option><option value="high">High (lots of grass)</option></select></div>
-    <div class="row"><label>Camera</label><select id="s_cam"><option value="0">Close (like holding the trimmer)</option><option value="1">Behind</option><option value="2">Sky view</option></select></div>
+<aside id="side">
+  <div id="logo" class="big" data-go="home"><i>IO</i><span>IVAN ONLY</span></div>
+  <nav>
+    <button class="nv" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button class="nv" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Library</span><span class="ct" id="libct"></span></button>
+    <button class="nv" data-go="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Add a game</span></button>
+  </nav>
+  <div class="lab">GAMES</div>
+  <div id="glist"></div>
+  <div id="sidefoot">
+    <div id="tf"><i></i><span id="tft">TikFinity not running</span></div>
+    <div id="me"><span class="av"></span><div><b>Ivan</b><small id="ver">Ivan Only</small></div></div>
   </div>
-  <div class="panel">
-    <h2>What gifts do</h2>
-    <p>Pick what happens for each gift size. Coins means how much the gift costs.</p>
-    <table id="gifttable"></table>
-  </div>
-  <div class="panel">
-    <h2>Test it</h2>
-    <p>Click these to fake live stuff so you can see it work.</p>
-    <div class="row" id="testbtns"></div>
-  </div>
-  <button class="btn go" data-go="m_pause"><span class="ic">✓</span><span><div class="tt">SAVE AND GO BACK</div><div class="ds">Settings save by themselves</div></span></button>
-</div>
-
-<!-- HELP -->
-<div class="menu" id="m_help">
-  <h1 class="big">HOW TO PLAY</h1>
-  <div class="panel">
-    <h2>Keys</h2>
-    <p>Click the game to grab the mouse. W A S D walks. Move the mouse to turn and look up or down. Q and E or the arrow keys also turn. Hold left click or F to spin the trimmer (or turn on Auto trim). C changes the camera. B opens the shop. Esc opens this menu. T shows test gifts.</p>
-    <h2>Goal</h2>
-    <p>Cut all the grass to beat the level. Every blade gives you cash. Spend cash in the shop.</p>
-    <h2>Live viewers</h2>
-    <p>Gifts send robot mowers, blasts and nukes that help you cut. Likes make the grass grow back so viewers can fight you. Follows send a tiny helper. Shares give cash. Viewers can type !cut in chat.</p>
-    <h2>TikFinity keys</h2>
-    <p>If you would rather use TikFinity "press a key" actions, these keys work: 1 helper, 2 blast, 3 tornado, 4 nuke, 5 grow back, 6 cash rain.</p>
-  </div>
-  <button class="btn go" data-go="m_pause"><span class="ic">←</span><span><div class="tt">BACK</div><div class="ds">To the menu</div></span></button>
-</div>
-
+</aside>
+<main id="main">
+  <div id="top"><label id="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" placeholder="Search games" autocomplete="off"><kbd>Ctrl K</kbd></label></div>
+  <div id="view"></div>
+</main>
+<div id="playwrap"><div id="pbar"><button id="pexit">Exit game</button><button id="pfull">Full screen</button><button id="pnew">Open in new window</button></div></div>
+<div id="upd">New update ready. Click to load it</div>
+<div id="toast"></div>
+<script src="games.js"></script>
 <script>
-'use strict';
-/* =========================================================
-   IVAN ONLY 3D  -  grass cutting game for TikTok live
-   Plain WebGL2, no downloads needed.
-   Change VERSION and version.json together when you push.
-   ========================================================= */
-const VERSION = '2.0.0';
+{
+const GAMES = (window.GAMES||[]).filter(g=>g&&g.id);
+const $ = id=>document.getElementById(id);
+const view = $('view');
+const esc = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let store={recent:[],plays:{},last:{}};
+try{ store=Object.assign(store,JSON.parse(localStorage.getItem('ivanonly.launcher'))||{}); }catch(e){}
+const keep=()=>{ try{localStorage.setItem('ivanonly.launcher',JSON.stringify(store));}catch(e){} };
+let playing=null;
 
-const ACTIONS = {
-  none:'Nothing', helper:'Robot mower (20s)', blast:'Grass blast', tornado:'Tornado',
-  nuke:'Lawn NUKE', grow:'Grow grass back', cash:'Cash rain'
-};
-const DEFAULTS = {
-  ws:'ws://localhost:21213/', likes:100, chat:true, auto:true, bot:false, snd:true,
-  quality:'medium', cam:1,
-  tiers:[{min:1,act:'helper'},{min:5,act:'blast'},{min:30,act:'tornado'},{min:100,act:'nuke'},{min:1000,act:'cash'}],
-  follow:'helper', share:'cash'
-};
-const SAVE_KEY='ivanonly.save.v1';
-let S,G;
-function load(){
-  let d={}; try{d=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){}
-  S=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),d.S||{});
-  G=Object.assign({money:0,level:1,width:0,speed:0,value:0,helpers:0},d.G||{});
+const PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
+const byId=id=>GAMES.find(g=>g.id===id);
+const ready=g=>!g.status||/ready|beta/i.test(g.status);
+const badge=g=>{const s=g.status||'Ready';return `<span class="badge ${/beta/i.test(s)?'beta':/soon/i.test(s)?'soon':''}">${esc(s)}</span>`;};
+const ago=t=>{ if(!t) return 'Never'; const m=(Date.now()-t)/60000; if(m<1) return 'Just now'; if(m<60) return Math.floor(m)+' min ago'; if(m<1440) return Math.floor(m/60)+' hours ago'; return Math.floor(m/1440)+' days ago'; };
+
+function sideList(){
+  $('libct').textContent=GAMES.length;
+  $('glist').innerHTML=GAMES.map(g=>`<button class="gi" data-game="${esc(g.id)}"><img src="${esc(g.cover)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(g.name)}</span>${playing===g.id?'<i class="dot"></i>':''}</button>`).join('')||'<div class="empty">No games yet</div>';
 }
-function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,G}));}catch(e){} }
-load();
-
-/* ---------- small math kit ---------- */
-const M={
-  persp(fy,a,n,f){const t=1/Math.tan(fy/2);return [t/a,0,0,0,0,t,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0];},
-  look(e,c,u){let z=nrm(sub(e,c)),x=nrm(cross(u,z)),y=cross(z,x);
-    return [x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1];},
-  mul(a,b){const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;},
-  T(x,y,z){return [1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];},
-  S(x,y,z){return [x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];},
-  RY(a){const c=Math.cos(a),s=Math.sin(a);return [c,0,-s,0,0,1,0,0,s,0,c,0,0,0,0,1];},
-  RX(a){const c=Math.cos(a),s=Math.sin(a);return [1,0,0,0,0,c,s,0,0,-s,c,0,0,0,0,1];},
-  chain(...m){return m.reduce((a,b)=>M.mul(a,b));}
-};
-function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
-function add3(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
-function scl(a,s){return [a[0]*s,a[1]*s,a[2]*s];}
-function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
-function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
-function nrm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
-function hex(h){h=parseInt(h.slice(1),16);return [(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];}
-function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return [f(0),f(8),f(4)];}
-
-/* ---------- WebGL setup ---------- */
-const cv=document.getElementById('c');
-const gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:false});
-if(!gl){ document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:900 24px Nunito;background:#123">Your browser needs WebGL2. Try Chrome.</div>'); throw new Error('no webgl2'); }
-
-const HASH='float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
-function prog(vs,fs){
-  const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,'#version 300 es\nprecision highp float;\n'+s);gl.compileShader(sh);
-    if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(sh));return sh;};
-  const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,vs));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);
-  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
-  const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);
-  for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
-  return {p,u};
+function card(g){
+  return `<button class="card" data-game="${esc(g.id)}"><div class="im" style="background-image:url('${esc(g.cover)}')"><span class="pb">${PLAY_ICON.replace('<svg','<svg width="18" height="18"')}</span></div>
+  <div class="tx"><div class="nm"><span>${esc(g.name)}</span>${badge(g)}</div><small>${esc(g.genre||'Game')} · ${esc((g.tags||[]).slice(0,2).join(', '))}</small></div></button>`;
 }
-const FOGC=hex('#cfe5f2');
+function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 
-/* grass: one blade shape, drawn many times */
-const P_GRASS=prog(`
-layout(location=0) in vec2 aV;
-layout(location=1) in vec4 aI;
-layout(location=2) in vec2 aJ;
-uniform mat4 uVP; uniform sampler2D uCut; uniform float uTime,uF,uC; uniform vec3 uPush,uCam;
-out float vT,vVar,vG,vFog;
-void main(){
-  ivec2 cell=clamp(ivec2((aI.xy+uF)/uC),ivec2(0),ivec2(textureSize(uCut,0)-1));
-  float g=texelFetch(uCut,cell,0).r;
-  float h=aI.w*mix(0.13,1.0,g);
-  float t=aV.y;
-  float w=aJ.y*(1.0-t*0.85);
-  vec2 dir=vec2(cos(aI.z),sin(aI.z));
-  vec3 p=vec3(aI.x+dir.x*aV.x*w,t*h,aI.y+dir.y*aV.x*w);
-  float wv=sin(uTime*1.6+aI.x*0.33+aI.y*0.21)*0.55+sin(uTime*2.7+aI.x*0.8)*0.2;
-  vec2 bend=vec2(0.28,0.12)*wv+vec2(cos(aI.z*3.1),sin(aI.z*2.3))*0.22;
-  vec2 d=aI.xy-uPush.xz; float dl=length(d);
-  bend+=d/(dl+0.001)*max(0.0,1.8-dl)*0.55;
-  bend*=g;
-  p.xz+=bend*t*t*h; p.y-=length(bend)*t*t*h*0.35;
-  vT=t; vVar=aJ.x; vG=g;
-  vFog=clamp((length(p-uCam)-28.0)/70.0,0.0,1.0);
-  gl_Position=uVP*vec4(p,1.0);
-}`,`
-in float vT,vVar,vG,vFog; uniform vec3 uBase,uTip,uStub,uFogC; out vec4 o;
-void main(){
-  vec3 c=mix(uBase,uTip,vT)*(0.78+vVar*0.4);
-  c=mix(uStub*(0.85+vVar*0.3),c,step(0.05,vG));
-  c*=0.55+0.45*vT+0.15;
-  o=vec4(mix(c,uFogC,vFog),1.0);
-}`);
-
-/* ground of the lawn: dark under tall grass, stripes where cut */
-const P_GROUND=prog(`
-layout(location=0) in vec3 aP; uniform mat4 uVP; out vec3 vW;
-void main(){vW=aP;gl_Position=uVP*vec4(aP,1.0);}`,`
-in vec3 vW; uniform sampler2D uCut; uniform float uF; uniform vec3 uBase,uC1,uC2,uCam,uFogC; out vec4 o;
-${HASH}
-void main(){
-  vec2 uv=(vW.xz+uF)/(2.0*uF); float g=texture(uCut,uv).r;
-  vec3 cc=mix(uC1,uC2,step(0.5,fract(vW.x/6.0)))*(0.93+0.12*hash(floor(vW.xz*7.0)));
-  vec3 c=mix(cc,mix(cc*0.5,uBase,0.6),smoothstep(0.02,0.4,g));
-  float f=clamp((length(vW-uCam)-28.0)/70.0,0.0,1.0);
-  o=vec4(mix(c,uFogC,f),1.0);
-}`);
-
-/* everything else: hedges, trees, trimmer, robots */
-const P_MESH=prog(`
-layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
-uniform mat4 uVP,uM; out vec3 vN,vC,vW;
-void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`,`
-in vec3 vN,vC,vW; uniform vec3 uTint,uCam,uFogC; uniform float uAlpha,uNoise,uEmit; out vec4 o;
-${HASH}
-void main(){
-  vec3 n=normalize(vN); float d=max(dot(n,normalize(vec3(0.4,0.85,0.3))),0.0);
-  vec3 c=vC*uTint;
-  if(uNoise>0.5){ c*=0.78+0.34*hash(floor(vW.xz*3.2)+floor(vW.y*3.0)); }
-  c*=mix(0.5+0.6*d,1.0,uEmit);
-  float f=clamp((length(vW-uCam)-28.0)/70.0,0.0,1.0);
-  o=vec4(mix(c,uFogC,f),uAlpha);
-}`);
-
-/* flying grass clippings */
-const P_PART=prog(`
-layout(location=0) in vec4 aP; uniform mat4 uVP; uniform float uPx; out float vL;
-void main(){gl_Position=uVP*vec4(aP.xyz,1.0);gl_PointSize=uPx/gl_Position.w;vL=aP.w;}`,`
-in float vL; uniform vec3 uCol; out vec4 o;
-void main(){vec2 q=gl_PointCoord-0.5; if(abs(q.y)>0.16) discard; o=vec4(uCol*(0.75+vL*0.35),1.0);}`);
-
-/* ---------- mesh builder ---------- */
-function quad(a,A,B,C,D,n,c){for(const p of [A,B,C,A,C,D])a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]);}
-function box(a,cx,cy,cz,sx,sy,sz,c,yaw=0){
-  const co=Math.cos(yaw),si=Math.sin(yaw);
-  const P=(x,y,z)=>[cx+x*co+z*si,cy+y,cz-x*si+z*co], N=(x,y,z)=>[x*co+z*si,y,-x*si+z*co];
-  const X=sx/2,Y=sy/2,Z=sz/2;
-  quad(a,P(-X,Y,-Z),P(X,Y,-Z),P(X,Y,Z),P(-X,Y,Z),[0,1,0],c);
-  quad(a,P(-X,-Y,-Z),P(-X,-Y,Z),P(X,-Y,Z),P(X,-Y,-Z),[0,-1,0],c);
-  quad(a,P(-X,-Y,Z),P(-X,Y,Z),P(X,Y,Z),P(X,-Y,Z),N(0,0,1),c);
-  quad(a,P(-X,-Y,-Z),P(X,-Y,-Z),P(X,Y,-Z),P(-X,Y,-Z),N(0,0,-1),c);
-  quad(a,P(X,-Y,-Z),P(X,-Y,Z),P(X,Y,Z),P(X,Y,-Z),N(1,0,0),c);
-  quad(a,P(-X,-Y,-Z),P(-X,Y,-Z),P(-X,Y,Z),P(-X,-Y,Z),N(-1,0,0),c);
+function home(){
+  const recent=store.recent.map(byId).filter(Boolean);
+  const hero=recent[0]||GAMES[0];
+  let h=`<h1 class="big">${greet()}, Ivan</h1><div class="sub">${GAMES.length} game${GAMES.length===1?'':'s'} ready for the live.</div>`;
+  if(hero) h+=`<div class="hero" style="background-image:url('${esc(hero.cover)}')"><div class="in">
+    <div class="k">${recent[0]?'JUMP BACK IN':'FEATURED'}</div><h3 class="big">${esc(hero.name)}</h3><p>${esc(hero.about||'')}</p>
+    <div class="btns"><button class="play" data-play="${esc(hero.id)}" ${ready(hero)?'':'disabled'}>${PLAY_ICON} Play</button><button class="ghost" data-game="${esc(hero.id)}">Open</button></div></div></div>`;
+  if(recent.length>1) h+=`<h2 class="big">Played lately</h2><div class="grid">${recent.slice(0,4).map(card).join('')}</div>`;
+  h+=`<h2 class="big">Your games</h2><div class="grid">${GAMES.map(card).join('')}<button class="addcard" data-go="add"><span><b>+</b>Add a new game</span></button></div>`;
+  return h;
 }
-function beam(a,p0,p1,w,c){
-  const f=nrm(sub(p1,p0)), r=nrm(cross(f,Math.abs(f[1])>.95?[1,0,0]:[0,1,0])), u=cross(r,f);
-  const o=(p,i,j)=>add3(add3(p,scl(r,i*w/2)),scl(u,j*w/2));
-  const a0=o(p0,-1,-1),a1=o(p0,1,-1),a2=o(p0,1,1),a3=o(p0,-1,1),b0=o(p1,-1,-1),b1=o(p1,1,-1),b2=o(p1,1,1),b3=o(p1,-1,1);
-  quad(a,a0,a1,b1,b0,scl(u,-1),c);quad(a,a3,b3,b2,a2,u,c);quad(a,a1,a2,b2,b1,r,c);quad(a,a0,b0,b3,a3,scl(r,-1),c);
-  quad(a,a0,a3,a2,a1,scl(f,-1),c);quad(a,b0,b1,b2,b3,f,c);
+function library(q=''){
+  const list=GAMES.filter(g=>(g.name+' '+(g.genre||'')+' '+(g.tags||[]).join(' ')).toLowerCase().includes(q.toLowerCase()));
+  return `<h1 class="big">${q?'Search: '+esc(q):'Library'}</h1><div class="sub">${list.length} game${list.length===1?'':'s'}</div><div style="height:18px"></div>
+  <div class="grid">${list.map(card).join('')||'<div class="empty">Nothing found</div>'}</div>`;
 }
-function cyl(a,cx,cy,cz,r,h,seg,c,top=c){
-  for(let i=0;i<seg;i++){
-    const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2,am=(a0+a1)/2;
-    const p=(an,y)=>[cx+Math.cos(an)*r,cy+y,cz+Math.sin(an)*r];
-    quad(a,p(a0,0),p(a0,h),p(a1,h),p(a1,0),[Math.cos(am),0,Math.sin(am)],c);
-    quad(a,[cx,cy+h,cz],p(a1,h),p(a0,h),[cx,cy+h,cz],[0,1,0],top);
-    quad(a,[cx,cy,cz],p(a0,0),p(a1,0),[cx,cy,cz],[0,-1,0],c);
-  }
+function gamePage(g){
+  const rows=a=>(a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
+  return `<div class="banner" style="background-image:url('${esc(g.cover)}')"><div class="in">
+    <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${badge(g)}</div></div>
+    <div class="btns"><button class="play" data-play="${esc(g.id)}" ${ready(g)?'':'disabled'}>${PLAY_ICON} ${ready(g)?'Play':'Coming soon'}</button>
+    <button class="ghost" data-newwin="${esc(g.id)}">New window</button><button class="ghost" data-copy="${esc(g.id)}">Copy link for OBS</button></div></div></div>
+  <div class="cols">
+    <div class="box"><h4 class="big">About</h4><p style="color:#cfdcd2">${esc(g.about||'')}</p>
+      <div class="stats"><div><b>${store.plays[g.id]||0}</b>Times played</div><div><b>${ago(store.last[g.id])}</b>Last played</div><div><b>${esc(g.added||'')}</b>Added</div></div>
+      ${g.controls?`<h4 class="big" style="margin-top:22px">Controls</h4>${rows(g.controls)}`:''}</div>
+    <div class="box"><h4 class="big">What viewers can do</h4>${rows(g.live)||'<p style="color:var(--dim)">This game has no live stuff yet.</p>'}</div>
+  </div>`;
 }
-function ball(a,cx,cy,cz,r,c,lat=5,lon=8){
-  for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){
-    const t0=i/lat*Math.PI,t1=(i+1)/lat*Math.PI,f0=j/lon*Math.PI*2,f1=(j+1)/lon*Math.PI*2;
-    const p=(t,f)=>[cx+r*Math.sin(t)*Math.cos(f),cy+r*Math.cos(t),cz+r*Math.sin(t)*Math.sin(f)];
-    const A=p(t0,f0),B=p(t0,f1),C=p(t1,f1),D=p(t1,f0);
-    quad(a,A,B,C,D,nrm(sub(p((t0+t1)/2,(f0+f1)/2),[cx,cy,cz])),c);
-  }
-}
-function mesh(arr){
-  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
-  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
-  for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12);}
-  gl.bindVertexArray(null);return {vao,n:arr.length/9};
+function addPage(){
+  return `<h1 class="big">Add a game</h1><div class="sub">Every new game is just a folder and a few lines.</div>
+  <div class="steps">
+    <div class="step"><span class="n big">1</span><div><b>Make a folder</b><p>Inside the <b>games</b> folder, make a new folder with a short name and no spaces, like <b>my-new-game</b>.</p></div></div>
+    <div class="step"><span class="n big">2</span><div><b>Put the game in it</b><p>The game's main file must be called <b>index.html</b>. Add a picture called <b>cover.jpg</b> for the card.</p></div></div>
+    <div class="step"><span class="n big">3</span><div><b>Add it to games.js</b><p>Open <b>games.js</b> in Notepad. Copy this, paste it before the last <b>];</b>, and change the words. Put a comma after the game above it.</p>
+<pre>{
+  id: 'my-new-game',
+  name: 'My New Game',
+  genre: 'Arcade',
+  tags: ['TikFinity'],
+  status: 'Ready',
+  added: '${new Date().toISOString().slice(0,10)}',
+  path: 'games/my-new-game/index.html',
+  cover: 'games/my-new-game/cover.jpg',
+  about: 'What the game is about.',
+  controls: [['W A S D', 'Move']],
+  live: [['Rose', 'Something fun']]
+}</pre></div></div>
+    <div class="step"><span class="n big">4</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
+  </div>`;
 }
 
-/* ---------- the world ---------- */
-const F=40, N=160, C=F*2/N;           // lawn is 80 x 80, cut in 160 x 160 spots
-let H=new Float32Array(N*N), growing=new Uint8Array(N*N), tall=0, cutDirty=true;
-const cutTex=gl.createTexture(), cutBytes=new Uint8Array(N*N);
-gl.bindTexture(gl.TEXTURE_2D,cutTex);
-gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,N,N,0,gl.RED,gl.UNSIGNED_BYTE,cutBytes);
-for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.NEAREST);
-for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
-
-const PALETTES=[
-  {base:'#2f5a17',tip:'#8fbf3a',stub:'#9bcf55',c1:'#7fc24a',c2:'#69ad38'},
-  {base:'#3f5c14',tip:'#b8c94a',stub:'#b5d05e',c1:'#a6cf52',c2:'#92bc42'},
-  {base:'#5a4c18',tip:'#d8c45a',stub:'#d2c46a',c1:'#c9c25a',c2:'#b4ad48'},
-  {base:'#17503a',tip:'#5fd39a',stub:'#7ad6a2',c1:'#62c08a',c2:'#4fae78'},
-  {base:'#3a2357',tip:'#c39af0',stub:'#c7a8ea',c1:'#b38ad6',c2:'#9d76c2'}
-];
-const pal=()=>PALETTES[(G.level-1)%PALETTES.length];
-
-// blade shape
-const bladeVAO=gl.createVertexArray(); let bladeCount=0, instBuf=gl.createBuffer();
-gl.bindVertexArray(bladeVAO);
-{ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,0,1,0,-1,.33,1,.33,-1,.66,1,.66,0,1]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
-  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,0);gl.vertexAttribDivisor(1,1);
-  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,2,gl.FLOAT,false,24,16);gl.vertexAttribDivisor(2,1); }
-gl.bindVertexArray(null);
-function buildBlades(){
-  const per={low:3,medium:6,high:11}[S.quality]||6;
-  const d=new Float32Array(N*N*per*6); let k=0;
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++)for(let b=0;b<per;b++){
-    d[k++]=-F+(i+Math.random())*C; d[k++]=-F+(j+Math.random())*C;
-    d[k++]=Math.random()*6.283; d[k++]=0.5+Math.random()*0.45;
-    d[k++]=Math.random(); d[k++]=0.035+Math.random()*0.03;
-  }
-  gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);gl.bufferData(gl.ARRAY_BUFFER,d,gl.STATIC_DRAW);
-  bladeCount=N*N*per;
+/* routing with #home, #library, #game-id, #add */
+function route(){
+  const h=location.hash.slice(1)||'home';
+  let html, on=h;
+  if(h==='library') html=library();
+  else if(h==='add') html=addPage();
+  else if(h.startsWith('game-')&&byId(h.slice(5))) html=gamePage(byId(h.slice(5)));
+  else { html=home(); on='home'; }
+  view.innerHTML=html; view.scrollTop=0;
+  document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.go===on));
+  document.querySelectorAll('.gi').forEach(b=>b.classList.toggle('on','game-'+b.dataset.game===h));
 }
+function go(where){ if(location.hash==='#'+where) route(); else location.hash=where; }
 
-// lawn floor
-const groundVAO=gl.createVertexArray();
-gl.bindVertexArray(groundVAO);
-{ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-F,0,-F, F,0,-F, F,0,F, -F,0,-F, F,0,F, -F,0,F]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0); }
-gl.bindVertexArray(null);
-
-// path, hedges, trees, far ground
-let world, path;
-function buildWorld(){
-  const a=[],p=[];
-  box(a,0,-0.06,0,400,0.1,400,hex('#3d6b22'));
-  const PW=3.2, E=F+PW;
-  box(p,0,-0.01,-F-PW/2,2*E,0.04,PW,hex('#9a8f7c')); box(p,0,-0.01,F+PW/2,2*E,0.04,PW,hex('#9a8f7c'));
-  box(p,-F-PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c')); box(p,F+PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c'));
-  // hedge wall made of leafy lumps
-  const hedge=(x,z)=>{ const g=hsl(100+Math.random()*25,45+Math.random()*15,20+Math.random()*10);
-    box(a,x,1.1,z,2.2,2.2+Math.random()*.4,2.2,g,Math.random()); ball(a,x,2.3,z,1.0+Math.random()*.4,hsl(95+Math.random()*30,45,24+Math.random()*10)); };
-  for(let s=-E-1;s<=E+1;s+=1.7){ hedge(s,-E-1.3); hedge(s,E+1.3); hedge(-E-1.3,s); hedge(E+1.3,s); }
-  // trees outside
-  for(let i=0;i<70;i++){
-    const an=Math.random()*6.283, r=E+7+Math.random()*45, x=Math.cos(an)*r, z=Math.sin(an)*r, h=3+Math.random()*3;
-    box(a,x,h/2,z,.5,h,.5,hex('#5b3d22'));
-    const g=hsl(90+Math.random()*40,45,22+Math.random()*12);
-    ball(a,x,h+1,z,2+Math.random(),g,5,7); ball(a,x+.9,h+.3,z+.4,1.4,g,4,6); ball(a,x-.8,h+.5,z-.5,1.5,g,4,6);
-  }
-  // little shed so the place feels like a yard
-  box(a,-E-8,1.6,-12,5,3.2,4,hex('#b4472f')); beam(a,[-E-10.8,3.2,-12],[-E-5.2,3.2,-12],0.1,hex('#fff'));
-  box(a,-E-8,3.6,-12,5.6,0.8,4.6,hex('#4a3426'));
-  world=mesh(a); path=mesh(p);
+function gameURL(g,extra=''){ return new URL(g.path,location.href).href+extra; }
+function play(id){
+  const g=byId(id); if(!g||!ready(g)) return;
+  playing=id; store.plays[id]=(store.plays[id]||0)+1; store.last[id]=Date.now();
+  store.recent=[id,...store.recent.filter(x=>x!==id)].slice(0,8); keep();
+  const f=document.createElement('iframe'); f.src=g.path; f.allow='fullscreen; autoplay; pointer-lock; gamepad'; f.title=g.name;
+  const w=$('playwrap'); w.querySelector('iframe')?.remove(); w.prepend(f); w.classList.add('on');
+  f.addEventListener('load',()=>{ try{f.contentWindow.focus();}catch(e){} f.focus(); });
+  document.title=g.name+' · Ivan Only'; sideList();
 }
-
-// models (built around 0,0,0 and facing +Z)
-let M_TRIM,M_LINE,M_ROBOT,M_RBLADE,M_CYL,M_DISK,M_BALL;
-function buildModels(){
-  let a=[];
-  cyl(a,0,0.22,0,0.62,0.1,20,hex('#2a2a2a'),hex('#f2c418'));     // guard
-  for(let i=0;i<10;i++){const an=Math.PI*(.15+i*.07); beam(a,[0,.36,0],[Math.cos(an)*.6,.3,-Math.sin(an)*.6],.05,hex('#1d1d1d'));}
-  cyl(a,0,0.28,0,0.16,0.22,10,hex('#333'));                     // motor
-  const A=[0,.45,0],B=[.55,1.4,-2.7],L=t=>add3(A,scl(sub(B,A),t));
-  beam(a,A,B,.09,hex('#b9c2c9'));                              // shaft
-  beam(a,L(.5),L(.68),.17,hex('#f2c418'));                     // yellow grip
-  beam(a,L(.8),L(1.02),.17,hex('#151515'));                    // black grip
-  beam(a,add3(L(.58),[-.4,0,-.05]),add3(L(.58),[.4,0,.05]),.07,hex('#e0b010')); // handle
-  M_TRIM=mesh(a);
-  a=[]; box(a,0,0,0,1.9,0.02,0.05,[1,1,1]); box(a,0,0,0,0.05,0.02,1.9,[1,1,1]); M_LINE=mesh(a);
-  a=[]; box(a,0,.42,0,1,.38,1.2,[1,1,1]); box(a,0,.7,-.1,.7,.22,.7,[.85,.85,.85]);
-  for(const [x,z] of [[-.55,-.4],[.55,-.4],[-.55,.4],[.55,.4]]) box(a,x,.22,z,.16,.38,.38,[.15,.15,.15]);
-  beam(a,[.25,.8,-.3],[.25,1.4,-.4],.04,[.2,.2,.2]); ball(a,.25,1.45,-.4,.09,[1,.3,.3],3,6);
-  box(a,0,.55,.61,.6,.12,.04,[.1,.1,.1]); box(a,-.18,.56,.635,.12,.07,.02,[.6,1,1]); box(a,.18,.56,.635,.12,.07,.02,[.6,1,1]);
-  M_ROBOT=mesh(a);
-  a=[]; box(a,0,0,0,.9,.02,.06,[.9,.9,.9]); M_RBLADE=mesh(a);
-  a=[]; cyl(a,0,0,0,1,1,16,[1,1,1]); M_CYL=mesh(a);
-  a=[]; cyl(a,0,0,0,1,0.02,28,[1,1,1]); M_DISK=mesh(a);
-  a=[]; ball(a,0,0,0,1,[1,1,1],6,10); M_BALL=mesh(a);
+function stop(){
+  const w=$('playwrap'), f=w.querySelector('iframe');
+  if(f){ try{ f.contentWindow.save&&f.contentWindow.save(); }catch(e){} f.remove(); }
+  w.classList.remove('on'); playing=null; document.title='Ivan Only';
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  sideList(); route();
 }
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2200); }
 
-/* ---------- game state ---------- */
-const player={x:0,z:10,yaw:Math.PI,spin:0,cutting:false,bob:0};
-let helpers=[],effects=[],labels3d=[],floaters=[];
-let parts=new Float32Array(4000*7), nParts=0;   // x,y,z,vx,vy,vz,life
-const partBuf=gl.createBuffer(), partVAO=gl.createVertexArray(), partDraw=new Float32Array(4000*4);
-gl.bindVertexArray(partVAO);gl.bindBuffer(gl.ARRAY_BUFFER,partBuf);gl.bufferData(gl.ARRAY_BUFFER,partDraw.byteLength,gl.DYNAMIC_DRAW);
-gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
-
-let mouseDown=false,keys={},paused=false,levelDone=false,botTarget=null,likeBank=0,shake=0,camPitch=0.42,dragging=false,lastMX=0;
-let camEye=[0,5,20], VP=null, W=0, Hh=0, DPR=1, time=0;
-
-function cutRadius(){return 0.9+G.width*0.22;}
-function moveSpeed(){return 6+G.speed*0.9;}
-function bladeValue(){return 0.02*(1+G.value*0.5)*(1+(G.level-1)*0.15);}
-function cellOf(x,z){return [Math.floor((x+F)/C),Math.floor((z+F)/C)];}
-function cellPos(i,j){return [-F+(i+.5)*C,-F+(j+.5)*C];}
-
-function newField(){
-  H.fill(1); growing.fill(0); tall=N*N; cutDirty=true;
-}
-function cutCircle(cx,cz,r){
-  const [i0,j0]=cellOf(cx-r,cz-r),[i1,j1]=cellOf(cx+r,cz+r); let n=0;
-  for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++){
-    const k=j*N+i; if(H[k]<=0) continue;
-    const [x,z]=cellPos(i,j); if((x-cx)**2+(z-cz)**2>r*r) continue;
-    H[k]=0; growing[k]=0; n++;
-    if(Math.random()<.55) spawnClip(x,z);
-  }
-  if(n){tall-=n;G.money+=n*bladeValue();cutDirty=true;}
-  return n;
-}
-function growCircle(cx,cz,r){
-  const [i0,j0]=cellOf(cx-r,cz-r),[i1,j1]=cellOf(cx+r,cz+r); let n=0;
-  for(let j=Math.max(0,j0);j<=Math.min(N-1,j1);j++)for(let i=Math.max(0,i0);i<=Math.min(N-1,i1);i++){
-    const k=j*N+i; if(H[k]>0) continue;
-    const [x,z]=cellPos(i,j); if((x-cx)**2+(z-cz)**2>r*r*(0.7+Math.random()*.6)) continue;
-    H[k]=0.02; growing[k]=1; n++;
-  }
-  tall+=n; cutDirty=true; return n;
-}
-function spawnClip(x,z){
-  if(nParts>=4000) return; const o=nParts*7, a=Math.random()*6.283, s=1+Math.random()*3;
-  parts.set([x,0.3,z,Math.cos(a)*s,2+Math.random()*4,Math.sin(a)*s,0.6+Math.random()*0.6],o); nParts++;
-}
-function isTall(x,z){const [i,j]=cellOf(x,z);return i>=0&&j>=0&&i<N&&j<N&&H[j*N+i]>0;}
-function randomTallSpot(){
-  for(let t=0;t<80;t++){const k=(Math.random()*N*N)|0;if(H[k]>0){const [x,z]=cellPos(k%N,(k/N)|0);return {x,z};}}
-  return {x:(Math.random()-.5)*F*2,z:(Math.random()-.5)*F*2};
-}
-function nearestTall(x,z){
-  const [ci,cj]=cellOf(x,z);
-  for(let r=1;r<N;r++){
-    let best=null,bd=1e9;
-    for(let j=cj-r;j<=cj+r;j++)for(let i=ci-r;i<=ci+r;i++){
-      if(Math.abs(i-ci)!==r&&Math.abs(j-cj)!==r) continue;
-      if(i<0||j<0||i>=N||j>=N||H[j*N+i]<=0) continue;
-      const d=(i-ci)**2+(j-cj)**2; if(d<bd){bd=d;best=i+','+j;}
-    }
-    if(best){const [i,j]=best.split(',').map(Number);const [px,pz]=cellPos(i,j);return {x:px,z:pz};}
-    if(r>50) return randomTallSpot();
-  }
-  return {x:0,z:0};
-}
-// a spot the camera can see, in front of the player
-function spotNearPlayer(dist){
-  const a=player.yaw+(Math.random()-.5)*1.6, d=dist*(0.5+Math.random()*.6);
-  const x=Math.max(-F+2,Math.min(F-2,player.x+Math.sin(a)*d)), z=Math.max(-F+2,Math.min(F-2,player.z+Math.cos(a)*d));
-  return isTall(x,z)?{x,z}:nearestTall(x,z);
-}
-
-/* ---------- live actions ---------- */
-function doAction(act,user,pic,count=1){
-  const name=user||'someone'; count=Math.min(count,25);
-  switch(act){
-    case 'helper':
-      for(let k=0;k<count;k++){ if(helpers.length>40) break;
-        const s=spotNearPlayer(9);
-        helpers.push({x:s.x,z:s.z,y:9+k*1.5,yaw:Math.random()*6,life:20+G.helpers*5,name,t:null,col:hsl(Math.random()*360,75,55),spin:0}); }
-      feed(pic,`<b>${esc(name)}</b> sent ${count>1?count+' robot mowers':'a robot mower'}!`); sfx('helper'); break;
-    case 'blast':
-      for(let k=0;k<count;k++) setTimeout(()=>{ const s=spotNearPlayer(10);
-        effects.push({type:'blast',x:s.x,z:s.z,t:0,r:4.5}); cutCircle(s.x,s.z,4.5); shake=0.5; sfx('boom'); },k*200);
-      feed(pic,`<b>${esc(name)}</b> blasted the grass!`); break;
-    case 'tornado':
-      for(let k=0;k<Math.min(count,6);k++){ const s=spotNearPlayer(9);
-        effects.push({type:'tornado',x:s.x,z:s.z,t:0,life:9,vx:(Math.random()-.5)*8,vz:(Math.random()-.5)*8,r:2.6,name}); }
-      banner('TORNADO!',`from ${name}`); feed(pic,`<b>${esc(name)}</b> sent a TORNADO!`); sfx('wind'); break;
-    case 'nuke': {
-      const cx=player.x+Math.sin(player.yaw)*8, cz=player.z+Math.cos(player.yaw)*8;
-      effects.push({type:'nuke',x:cx,z:cz,t:0,r:22}); cutCircle(cx,cz,22); shake=1.6; flash();
-      banner('LAWN NUKE!',`${name} wiped out the grass`); feed(pic,`<b>${esc(name)}</b> dropped a NUKE!`); sfx('nuke'); break; }
-    case 'grow':
-      for(let k=0;k<Math.min(count,5);k++){ const a=Math.random()*6.283, d=3+Math.random()*9;
-        const x=player.x+Math.sin(a)*d, z=player.z+Math.cos(a)*d;
-        growCircle(x,z,2.5+Math.random()*2.5); effects.push({type:'grow',x,z,t:0,r:5}); }
-      feed(pic,`<b>${esc(name)}</b> made the grass grow back!`); sfx('grow'); break;
-    case 'cash': {
-      const amt=Math.round((25+G.level*10)*count); G.money+=amt;
-      for(let k=0;k<40;k++) floaters.push({x:Math.random()*innerWidth,y:-20-Math.random()*300,vy:250+Math.random()*250,life:3.5});
-      banner(`+$${amt}`,`cash rain from ${name}`); feed(pic,`<b>${esc(name)}</b> made it rain cash!`); sfx('cash'); break; }
-  }
-}
-function actionForCoins(c){let a='none';for(const t of [...S.tiers].sort((a,b)=>a.min-b.min)) if(c>=t.min) a=t.act;return a;}
-
-/* ---------- TikFinity connection ---------- */
-let ws=null,wsTimer=null;
-const giftStreaks={};
-function connect(){
-  clearTimeout(wsTimer);
-  try{if(ws){ws.onclose=null;ws.close();}}catch(e){}
-  setConn(false,'TikFinity: connecting...');
-  try{ws=new WebSocket(S.ws);}catch(e){setConn(false,'TikFinity: bad address');return;}
-  ws.onopen=()=>setConn(true,'TikFinity: connected');
-  ws.onclose=()=>{setConn(false,'TikFinity: not connected (retrying)');wsTimer=setTimeout(connect,4000);};
-  ws.onerror=()=>{};
-  ws.onmessage=m=>{try{handleLive(JSON.parse(m.data));}catch(e){console.warn(e);}};
-}
-function setConn(ok,t){document.getElementById('conn').classList.toggle('ok',ok);document.getElementById('ct').textContent=t;}
-function handleLive(msg){
-  const ev=msg.event||msg.type, d=msg.data||msg, name=d.nickname||d.uniqueId||'viewer', pic=d.profilePictureUrl||'';
-  if(ev==='gift'){
-    const key=(d.uniqueId||name)+'|'+(d.giftId||d.giftName), rc=d.repeatCount||1; let add=rc;
-    if(d.giftType===1){const prev=giftStreaks[key]||0;add=Math.max(0,rc-prev);giftStreaks[key]=d.repeatEnd?0:rc;}
-    if(!add) return;
-    doAction(actionForCoins(d.diamondCount||1),name,pic,add);
-  } else if(ev==='like'){
-    likeBank+=d.likeCount||1;
-    while(likeBank>=S.likes){likeBank-=S.likes;doAction('grow',name,pic);}
-  } else if(ev==='follow') doAction(S.follow,name,pic);
-  else if(ev==='share') doAction(S.share,name,pic);
-  else if(ev==='chat'){
-    const c=(d.comment||'').trim().toLowerCase();
-    if(S.chat&&c.startsWith('!cut')){
-      const s=spotNearPlayer(8); cutCircle(s.x,s.z,2.2); effects.push({type:'blast',x:s.x,z:s.z,t:0,r:2.2});
-      labels3d.push({x:s.x,y:1.5,z:s.z,txt:name,life:1.8});
-    }
-  }
-}
-
-/* ---------- UI helpers ---------- */
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function feed(pic,html){
-  const f=document.getElementById('feed'),d=document.createElement('div');d.className='fi';
-  d.innerHTML=(pic?`<img src="${esc(pic)}" onerror="this.remove()">`:'')+`<span>${html}</span>`;
-  f.prepend(d);while(f.children.length>6)f.lastChild.remove();setTimeout(()=>d.remove(),15000);
-}
-let banTimer;
-function banner(a,b){
-  document.getElementById('ba').textContent=a;document.getElementById('bb').textContent=b;
-  const el=document.getElementById('banner');el.classList.add('on');clearTimeout(banTimer);banTimer=setTimeout(()=>el.classList.remove('on'),2600);
-}
-function flash(){const f=document.getElementById('flash');f.style.transition='none';f.style.opacity=1;requestAnimationFrame(()=>{f.style.transition='opacity 1.4s';f.style.opacity=0;});}
-function fmt(n){return Math.floor(n).toLocaleString('en-US');}
-
-/* ---------- sound ---------- */
-let AC=null,hum=null;
-function sfx(kind){
-  if(!S.snd) return;
-  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
-    const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
-    const s={helper:[500,900,.15,'square'],boom:[180,40,.35,'sawtooth'],nuke:[120,20,1.2,'sawtooth'],grow:[300,700,.4,'sine'],
-      cash:[900,1400,.25,'triangle'],wind:[200,400,.8,'sawtooth'],level:[400,1200,.6,'triangle'],buy:[700,1100,.12,'square']}[kind]||[440,440,.1,'sine'];
-    o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);
-    g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+s[2]);o.start(t);o.stop(t+s[2]+.05);
-  }catch(e){}
-}
-function trimmerHum(on){
-  if(!AC) return;
-  try{ if(!hum){const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=95;f.type='lowpass';f.frequency.value=600;
-      o.connect(f);f.connect(g);g.connect(AC.destination);g.gain.value=0;o.start();hum={o,g};}
-    hum.g.gain.setTargetAtTime(on&&S.snd?0.03:0,AC.currentTime,.08);hum.o.frequency.setTargetAtTime(on?140:95,AC.currentTime,.1);
-  }catch(e){}
-}
-
-/* ---------- update ---------- */
-function update(dt){
-  time+=dt;
-  // turning and moving
-  const turn=(keys.KeyE||keys.ArrowRight?1:0)-(keys.KeyQ||keys.ArrowLeft?1:0);
-  player.yaw-=turn*dt*2.4;
-  const fw=[Math.sin(player.yaw),Math.cos(player.yaw)], rt=[-Math.cos(player.yaw),Math.sin(player.yaw)];
-  let mf=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0), ms=(keys.KeyD?1:0)-(keys.KeyA?1:0);
-  if(S.bot){
-    if(!botTarget||!isTall(botTarget.x,botTarget.z)) botTarget=nearestTall(player.x,player.z);
-    const want=Math.atan2(botTarget.x-player.x,botTarget.z-player.z);
-    let da=want-player.yaw; da=Math.atan2(Math.sin(da),Math.cos(da));
-    player.yaw+=Math.max(-1,Math.min(1,da*3))*dt*3;
-    mf=Math.abs(da)<1.2?1:0.3; ms=0;
-  }
-  if(mf||ms){const l=Math.hypot(mf,ms),sp=moveSpeed()*dt/l;
-    player.x+=(fw[0]*mf+rt[0]*ms)*sp; player.z+=(fw[1]*mf+rt[1]*ms)*sp; player.bob+=dt*9;}
-  const lim=F+2.5; player.x=Math.max(-lim,Math.min(lim,player.x)); player.z=Math.max(-lim,Math.min(lim,player.z));
-  player.cutting=S.auto||S.bot||mouseDown||keys.KeyF;
-  player.spin+=dt*(player.cutting?45:2);
-  const r=cutRadius(), hx=player.x+fw[0]*0.1, hz=player.z+fw[1]*0.1;
-  if(player.cutting) cutCircle(hx,hz,r);
-  trimmerHum(player.cutting&&!paused);
-
-  // robot mowers
-  for(const h of helpers){
-    h.life-=dt; h.spin+=dt*40;
-    if(h.y>0){h.y=Math.max(0,h.y-dt*14); if(h.y===0){shake=Math.max(shake,.15);} continue;}
-    if(!h.t||!isTall(h.t.x,h.t.z)) h.t=Math.random()<.7?nearestTall(h.x,h.z):randomTallSpot();
-    const want=Math.atan2(h.t.x-h.x,h.t.z-h.z); let da=want-h.yaw; da=Math.atan2(Math.sin(da),Math.cos(da));
-    h.yaw+=Math.max(-1,Math.min(1,da*4))*dt*4;
-    const sp=5*dt*(Math.abs(da)<1?1:.3); h.x+=Math.sin(h.yaw)*sp; h.z+=Math.cos(h.yaw)*sp;
-    cutCircle(h.x,h.z,0.85);
-  }
-  helpers=helpers.filter(h=>h.life>0);
-
-  for(const e of effects){
-    e.t+=dt;
-    if(e.type==='tornado'){
-      e.life-=dt; e.x+=e.vx*dt; e.z+=e.vz*dt;
-      if(Math.abs(e.x)>F-2) e.vx=-Math.sign(e.x)*Math.abs(e.vx); if(Math.abs(e.z)>F-2) e.vz=-Math.sign(e.z)*Math.abs(e.vz);
-      e.vx+=(Math.random()-.5)*20*dt; e.vz+=(Math.random()-.5)*20*dt;
-      const sp=Math.hypot(e.vx,e.vz); if(sp>9){e.vx*=9/sp;e.vz*=9/sp;}
-      cutCircle(e.x,e.z,e.r);
-      if(Math.random()<.5) for(let k=0;k<3;k++) spawnClip(e.x+(Math.random()-.5)*2,e.z+(Math.random()-.5)*2);
-    }
-  }
-  effects=effects.filter(e=>e.type==='tornado'?e.life>0:e.t<(e.type==='nuke'?2:.9));
-
-  // grass growing back
-  for(let k=0;k<N*N;k++) if(growing[k]){H[k]=Math.min(1,H[k]+dt*0.9);cutDirty=true;if(H[k]>=1)growing[k]=0;}
-
-  // clippings
-  for(let i=0;i<nParts;i++){const o=i*7;
-    parts[o+6]-=dt; if(parts[o+6]<=0||parts[o+1]<0){parts.copyWithin(o,(nParts-1)*7,nParts*7);nParts--;i--;continue;}
-    parts[o+4]-=14*dt; parts[o]+=parts[o+3]*dt; parts[o+1]+=parts[o+4]*dt; parts[o+2]+=parts[o+5]*dt;}
-  for(const l of labels3d) l.life-=dt; labels3d=labels3d.filter(l=>l.life>0);
-  for(const f of floaters){f.life-=dt;f.y+=f.vy*dt;} floaters=floaters.filter(f=>f.life>0);
-  shake=Math.max(0,shake-dt*2);
-
-  if(!levelDone&&tall/(N*N)<0.005){
-    levelDone=true; const bonus=Math.round(50*G.level); G.money+=bonus; sfx('level');
-    banner(`LEVEL ${G.level} DONE!`,`+$${bonus} bonus. New grass coming...`);
-    setTimeout(()=>{G.level++;newField();levelDone=false;save();},3000);
-  }
-}
-
-/* ---------- draw ---------- */
-function useMesh(P,vp){gl.useProgram(P.p);gl.uniformMatrix4fv(P.u.uVP,false,vp);gl.uniform3fv(P.u.uCam,camEye);gl.uniform3fv(P.u.uFogC,FOGC);}
-function drawMesh(m,mat,tint=[1,1,1],alpha=1,noise=0,emit=0){
-  const u=P_MESH.u; gl.uniformMatrix4fv(u.uM,false,mat); gl.uniform3fv(u.uTint,tint);
-  gl.uniform1f(u.uAlpha,alpha); gl.uniform1f(u.uNoise,noise); gl.uniform1f(u.uEmit,emit);
-  gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES,0,m.n);
-}
-const ID=M.T(0,0,0);
-
-function draw(){
-  const w=cv.clientWidth,h=cv.clientHeight, scale={low:.75,medium:1,high:1}[S.quality]||1;
-  DPR=Math.min(devicePixelRatio||1,S.quality==='high'?2:1.5)*scale;
-  if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);}
-  W=w;Hh=h;
-  gl.viewport(0,0,cv.width,cv.height);
-  gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
-
-  // camera
-  const fw=[Math.sin(player.yaw),0,Math.cos(player.yaw)];
-  const views=[{d:3.6,h:2.3,ahead:3.5},{d:8,h:0,ahead:4},{d:5,h:24,ahead:0.1}];
-  const v=views[S.cam]||views[1];
-  let eye,target;
-  if(S.cam===1){ const d=v.d; eye=[player.x-fw[0]*d*Math.cos(camPitch),0.5+d*Math.sin(camPitch)*1.6,player.z-fw[2]*d*Math.cos(camPitch)]; }
-  else eye=[player.x-fw[0]*v.d,v.h,player.z-fw[2]*v.d];
-  target=[player.x+fw[0]*v.ahead,0.4,player.z+fw[2]*v.ahead];
-  if(shake>0){const s=shake*0.4;eye=add3(eye,[(Math.random()-.5)*s,(Math.random()-.5)*s,(Math.random()-.5)*s]);}
-  camEye=eye;
-  const proj=M.persp(S.cam===0?1.15:1.0,w/h,0.1,260), view=M.look(eye,target,[0,1,0]);
-  VP=M.mul(proj,view);
-
-  if(cutDirty){for(let k=0;k<N*N;k++)cutBytes[k]=H[k]*255;
-    gl.bindTexture(gl.TEXTURE_2D,cutTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RED,gl.UNSIGNED_BYTE,cutBytes);cutDirty=false;}
-  const p=pal();
-
-  // world
-  useMesh(P_MESH,VP); drawMesh(world,ID,[1,1,1],1,1); drawMesh(path,ID,[1,1,1],1,1);
-  // lawn floor
-  gl.useProgram(P_GROUND.p); const ug=P_GROUND.u;
-  gl.uniformMatrix4fv(ug.uVP,false,VP); gl.uniform1f(ug.uF,F); gl.uniform3fv(ug.uBase,hex(p.base));
-  gl.uniform3fv(ug.uC1,hex(p.c1)); gl.uniform3fv(ug.uC2,hex(p.c2)); gl.uniform3fv(ug.uCam,eye); gl.uniform3fv(ug.uFogC,FOGC);
-  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,cutTex); gl.uniform1i(ug.uCut,0);
-  gl.bindVertexArray(groundVAO); gl.drawArrays(gl.TRIANGLES,0,6);
-  // grass
-  gl.useProgram(P_GRASS.p); const ugr=P_GRASS.u;
-  gl.uniformMatrix4fv(ugr.uVP,false,VP); gl.uniform1i(ugr.uCut,0); gl.uniform1f(ugr.uTime,time);
-  gl.uniform1f(ugr.uF,F); gl.uniform1f(ugr.uC,C); gl.uniform3fv(ugr.uPush,[player.x,0,player.z]); gl.uniform3fv(ugr.uCam,eye);
-  gl.uniform3fv(ugr.uBase,hex(p.base)); gl.uniform3fv(ugr.uTip,hex(p.tip)); gl.uniform3fv(ugr.uStub,hex(p.stub)); gl.uniform3fv(ugr.uFogC,FOGC);
-  gl.bindVertexArray(bladeVAO); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,7,bladeCount);
-
-  // trimmer
-  useMesh(P_MESH,VP);
-  const r=cutRadius(), s=r/0.95, bob=Math.sin(player.bob)*0.04;
-  const base=M.chain(M.T(player.x,bob,player.z),M.RY(player.yaw),M.S(s,1,s));
-  drawMesh(M_TRIM,base);
-  drawMesh(M_LINE,M.chain(base,M.T(0,.2,0),M.RY(player.spin),M.S(1/1.9*1.9,1,1)),[.95,.95,.9],1,0,.6);
-  // robots
-  for(const h of helpers){
-    const b=M.chain(M.T(h.x,h.y,h.z),M.RY(h.yaw));
-    drawMesh(M_ROBOT,b,h.col);
-    drawMesh(M_RBLADE,M.chain(b,M.T(0,.12,0),M.RY(h.spin)),[1,1,1],1,0,1);
-  }
-  // see-through stuff
-  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
-  drawMesh(M_DISK,M.chain(M.T(player.x,0.03,player.z),M.S(r*1.05,1,r*1.05)),[0,0,0],0.22);
-  if(player.cutting) drawMesh(M_DISK,M.chain(M.T(player.x,.2,player.z),M.S(r,1,r)),[1,1,1],0.13,0,1);
-  for(const h of helpers) drawMesh(M_DISK,M.chain(M.T(h.x,0.03,h.z),M.S(.8,1,.8)),[0,0,0],0.25);
-  for(const e of effects){
-    if(e.type==='blast'||e.type==='nuke'){
-      const k=e.t/(e.type==='nuke'?2:.9), rr=e.r*(0.25+k*0.95);
-      drawMesh(M_DISK,M.chain(M.T(e.x,.15,e.z),M.S(rr,1,rr)),e.type==='nuke'?[1,.85,.3]:[1,1,1],0.55*(1-k),0,1);
-      drawMesh(M_BALL,M.chain(M.T(e.x,0,e.z),M.S(rr*.5,rr*.5*(1-k)+.1,rr*.5)),e.type==='nuke'?[1,.6,.2]:[1,1,.9],0.35*(1-k),0,1);
-    } else if(e.type==='grow'){
-      const k=e.t/.9; drawMesh(M_DISK,M.chain(M.T(e.x,.1,e.z),M.S(e.r*(1-k*.5),1,e.r*(1-k*.5))),[.2,.6,.1],0.4*(1-k),0,1);
-    } else if(e.type==='tornado'){
-      for(let k=0;k<6;k++){ const rr=e.r*(0.35+k*0.22);
-        drawMesh(M_CYL,M.chain(M.T(e.x+Math.sin(e.t*3+k)*0.25*k,k*1.3,e.z+Math.cos(e.t*3+k)*0.25*k),M.RY(e.t*9+k),M.S(rr,1.3,rr)),[.62,.66,.7],0.3-k*0.03,0,.2); }
-    }
-  }
-  gl.depthMask(true); gl.disable(gl.BLEND);
-
-  // clippings
-  if(nParts){
-    for(let i=0;i<nParts;i++){partDraw[i*4]=parts[i*7];partDraw[i*4+1]=parts[i*7+1];partDraw[i*4+2]=parts[i*7+2];partDraw[i*4+3]=parts[i*7+6];}
-    gl.useProgram(P_PART.p); gl.uniformMatrix4fv(P_PART.u.uVP,false,VP); gl.uniform1f(P_PART.u.uPx,cv.height*0.07); gl.uniform3fv(P_PART.u.uCol,hex(p.tip));
-    gl.bindVertexArray(partVAO); gl.bindBuffer(gl.ARRAY_BUFFER,partBuf); gl.bufferSubData(gl.ARRAY_BUFFER,0,partDraw,0,nParts*4);
-    gl.drawArrays(gl.POINTS,0,nParts);
-  }
-  gl.bindVertexArray(null);
-  drawLabels();
-}
-
-/* names over robots, coins on screen */
-const labelBox=document.getElementById('labels'); const labelPool=[];
-function project(x,y,z){const v=VP, cx=v[0]*x+v[4]*y+v[8]*z+v[12], cy=v[1]*x+v[5]*y+v[9]*z+v[13], cw=v[3]*x+v[7]*y+v[11]*z+v[15];
-  if(cw<=0.1) return null; return [(cx/cw*.5+.5)*W,(1-(cy/cw*.5+.5))*Hh,cw];}
-function drawLabels(){
-  const list=[];
-  for(const h of helpers) list.push({x:h.x,y:h.y+1.8,z:h.z,txt:h.name,cls:'nm'});
-  for(const e of effects) if(e.type==='tornado') list.push({x:e.x,y:8.5,z:e.z,txt:e.name,cls:'nm'});
-  for(const l of labels3d) list.push({x:l.x,y:l.y+(1.8-l.life),z:l.z,txt:l.txt,cls:'nm'});
-  let n=0;
-  for(const l of list){const p=project(l.x,l.y,l.z); if(!p) continue;
-    let el=labelPool[n]; if(!el){el=document.createElement('div');labelBox.appendChild(el);labelPool[n]=el;}
-    el.className=l.cls; el.textContent=l.txt; el.style.display='block';
-    el.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-100%) scale(${Math.max(.6,Math.min(1.3,9/p[2]))})`; n++;}
-  for(const f of floaters){
-    let el=labelPool[n]; if(!el){el=document.createElement('div');labelBox.appendChild(el);labelPool[n]=el;}
-    el.className='cn'; el.textContent='$'; el.style.display='block'; el.style.transform=`translate(${f.x}px,${f.y}px)`; n++;}
-  for(let i=n;i<labelPool.length;i++) labelPool[i].style.display='none';
-}
-
-let hudT=0,saveT=0,lastTime=performance.now();
-function hud(dt){
-  hudT+=dt;saveT+=dt; if(saveT>5){saveT=0;save();}
-  if(hudT<.1) return; hudT=0;
-  const per={low:3,medium:6,high:11}[S.quality]||6, pct=100*(1-tall/(N*N));
-  document.getElementById('mv').textContent='$'+fmt(G.money);
-  document.getElementById('gl').textContent=fmt(tall*per*6.5);
-  document.getElementById('bi').style.width=pct+'%';
-  document.getElementById('lv').textContent='LEVEL '+G.level;
-  document.getElementById('cutw').textContent=`Trimmer ${(cutRadius()*0.9).toFixed(1)} m wide`;
-  document.getElementById('psub').textContent=`Level ${G.level} · ${Math.floor(pct)}% cut · $${fmt(G.money)}`;
-}
-function loop(t){
-  const dt=Math.min(.05,(t-lastTime)/1000);lastTime=t;
-  if(!paused) update(dt); else time+=dt;
-  draw(); hud(dt); requestAnimationFrame(loop);
-}
-
-/* ---------- shop ---------- */
-const SHOP=[
-  {k:'width',name:'Wider trimmer',desc:'Cut a bigger circle',base:15,grow:1.6,max:15},
-  {k:'speed',name:'Faster legs',desc:'Move quicker',base:12,grow:1.5,max:12},
-  {k:'value',name:'Golden grass',desc:'Every blade pays more',base:25,grow:1.7,max:15},
-  {k:'helpers',name:'Long robots',desc:'Viewer robot mowers last 5s longer',base:40,grow:1.8,max:10}
-];
-const price=it=>Math.round(it.base*Math.pow(it.grow,G[it.k]));
-function renderShop(){
-  document.getElementById('shopmoney').textContent='You have $'+fmt(G.money);
-  const el=document.getElementById('shoplist');el.innerHTML='';
-  for(const it of SHOP){const lvl=G[it.k],maxed=lvl>=it.max,p=price(it);
-    const row=document.createElement('div');row.className='shopitem';
-    row.innerHTML=`<div><b>${it.name}</b> <span style="opacity:.7">lv ${lvl}/${it.max}</span><div style="opacity:.8">${it.desc}</div></div>`;
-    const b=document.createElement('button');b.className='sb'+(maxed||G.money<p?' gray':'');b.textContent=maxed?'MAX':'$'+fmt(p);
-    b.onclick=()=>{if(maxed||G.money<p)return;G.money-=p;G[it.k]++;sfx('buy');save();renderShop();};
-    row.appendChild(b);el.appendChild(row);}
-}
-
-/* ---------- settings ---------- */
-function renderSettings(){
-  const $=id=>document.getElementById(id);
-  $('s_ws').value=S.ws;$('s_likes').value=S.likes;$('s_chat').checked=S.chat;$('s_auto').checked=S.auto;$('s_bot').checked=S.bot;$('s_snd').checked=S.snd;
-  $('s_q').value=S.quality; $('s_cam').value=S.cam;
-  const opts=sel=>Object.entries(ACTIONS).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
-  let h='<tr><th>Gift worth at least</th><th>Does this</th></tr>';
-  S.tiers.forEach((t,i)=>{h+=`<tr><td><input type="number" min="1" value="${t.min}" data-tmin="${i}" style="width:90px"> coins</td><td><select data-tact="${i}">${opts(t.act)}</select></td></tr>`;});
-  h+=`<tr><td>New follow</td><td><select data-other="follow">${opts(S.follow)}</select></td></tr><tr><td>Share</td><td><select data-other="share">${opts(S.share)}</select></td></tr>`;
-  $('gifttable').innerHTML=h;
-  $('gifttable').querySelectorAll('[data-tmin]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tmin].min=+e.value||1;save();});
-  $('gifttable').querySelectorAll('[data-tact]').forEach(e=>e.onchange=()=>{S.tiers[e.dataset.tact].act=e.value;save();});
-  $('gifttable').querySelectorAll('[data-other]').forEach(e=>e.onchange=()=>{S[e.dataset.other]=e.value;save();});
-}
-function bindSettings(){
-  const $=id=>document.getElementById(id);
-  $('s_ws').onchange=()=>{S.ws=$('s_ws').value.trim();save();};
-  $('s_conn').onclick=()=>{S.ws=$('s_ws').value.trim();save();connect();};
-  $('s_likes').onchange=()=>{S.likes=Math.max(1,+$('s_likes').value||100);save();};
-  for(const k of ['chat','auto','bot','snd']) $('s_'+k).onchange=()=>{S[k]=$('s_'+k).checked;save();};
-  $('s_q').onchange=()=>{S.quality=$('s_q').value;buildBlades();save();};
-  $('s_cam').onchange=()=>{S.cam=+$('s_cam').value;save();};
-  const tests=[
-    ['Rose (1 coin)',{event:'gift',data:{nickname:'TestViewer',giftName:'Rose',diamondCount:1,repeatCount:1,giftType:1,repeatEnd:true}}],
-    ['5 Roses',{event:'gift',data:{nickname:'RoseFan',giftName:'Rose',diamondCount:1,repeatCount:5,giftType:1,repeatEnd:true}}],
-    ['Gift 10 coins',{event:'gift',data:{nickname:'BigFan',giftName:'Gift',diamondCount:10,repeatCount:1}}],
-    ['Gift 30 coins',{event:'gift',data:{nickname:'Storm',giftName:'Gift',diamondCount:30,repeatCount:1}}],
-    ['Gift 100 coins',{event:'gift',data:{nickname:'BossViewer',giftName:'Gift',diamondCount:100,repeatCount:1}}],
-    ['Gift 1000 coins',{event:'gift',data:{nickname:'Rich',giftName:'Gift',diamondCount:1000,repeatCount:1}}],
-    ['100 likes',{event:'like',data:{nickname:'Liker',likeCount:100}}],
-    ['Follow',{event:'follow',data:{nickname:'NewFollower'}}],
-    ['Share',{event:'share',data:{nickname:'Sharer'}}],
-    ['Chat !cut',{event:'chat',data:{nickname:'Chatter',comment:'!cut'}}]
-  ];
-  for(const [label,msg] of tests){const b=document.createElement('button');b.className='sb';b.textContent=label;
-    b.onclick=()=>handleLive(JSON.parse(JSON.stringify(msg)));$('testbtns').appendChild(b);}
-}
-
-/* ---------- menus ---------- */
-function show(id){
-  document.querySelectorAll('.menu').forEach(m=>m.classList.toggle('on',m.id===id));
-  paused=!!id;
-  if(id&&document.pointerLockElement) try{document.exitPointerLock();}catch(e){}
-  if(id==='m_shop') renderShop();
-  if(id==='m_set') renderSettings();
-}
-let resetArm=0;
-function confirmReset(){
-  const b=document.querySelector('[data-go=reset] .tt');
-  if(Date.now()-resetArm<4000){resetArm=0;b.textContent='NEW GAME';return true;}
-  resetArm=Date.now();b.textContent='CLICK AGAIN TO RESET';setTimeout(()=>b.textContent='NEW GAME',4000);return false;
-}
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
-  const g=b.dataset.go;
-  if(g==='play') show(null);
-  else if(g==='reset'){ if(confirmReset()){G={money:0,level:1,width:0,speed:0,value:0,helpers:0};newField();save();show(null);} }
-  else show(g);
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-go],[data-game],[data-play],[data-newwin],[data-copy]'); if(!t) return;
+  if(t.dataset.play){ play(t.dataset.play); return; }
+  if(t.dataset.newwin){ window.open(gameURL(byId(t.dataset.newwin)),'_blank'); return; }
+  if(t.dataset.copy){ const u=gameURL(byId(t.dataset.copy),'?autoupdate');
+    (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied. Paste it into an OBS browser source.'),()=>prompt('Copy this link:',u)); return; }
+  if(t.dataset.game){ go('game-'+t.dataset.game); return; }
+  if(t.dataset.go){ go(t.dataset.go); }
 });
+$('pexit').onclick=stop;
+$('pfull').onclick=()=>{ const w=$('playwrap'); (document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>{}); };
+$('pnew').onclick=()=>{ const g=byId(playing); if(g){ window.open(gameURL(g),'_blank'); stop(); } };
+$('q').addEventListener('input',e=>{ const q=e.target.value.trim(); if(q){ view.innerHTML=library(q); document.querySelectorAll('.nv').forEach(b=>b.classList.remove('on')); } else route(); });
+addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('q').focus(); } });
+addEventListener('hashchange',()=>{ $('q').value=''; route(); });
 
-/* ---------- input ---------- */
-let locked=false;
-cv.addEventListener('mousedown',e=>{
-  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); }catch(_){}
-  if(e.button===0){ mouseDown=true;
-    if(!document.pointerLockElement){ try{ const r=cv.requestPointerLock(); if(r&&r.catch) r.catch(()=>{}); }catch(_){} } }
-  if(e.button===2){ dragging=true; lastMX=e.clientX; }
-});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('mouseup',e=>{ if(e.button===0) mouseDown=false; if(e.button===2) dragging=false; });
-addEventListener('mousemove',e=>{
-  if(paused) return;
-  if(document.pointerLockElement===cv){ player.yaw-=e.movementX*0.0028; camPitch=Math.max(0.12,Math.min(1.25,camPitch+e.movementY*0.002)); }
-  else if(dragging){ player.yaw-=(e.clientX-lastMX)*0.005; lastMX=e.clientX; }
-});
-document.addEventListener('pointerlockchange',()=>{
-  const now=document.pointerLockElement===cv;
-  if(locked&&!now&&!paused) show('m_pause');
-  locked=now;
-});
-addEventListener('wheel',e=>{ camPitch=Math.max(0.12,Math.min(1.25,camPitch+e.deltaY*0.0008)); },{passive:true});
-let touchX=null;
-cv.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;keys.KeyW=true;},{passive:true});
-cv.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;player.yaw-=(x-touchX)*0.006;touchX=x;e.preventDefault();},{passive:false});
-cv.addEventListener('touchend',()=>{keys.KeyW=false;});
-addEventListener('keydown',e=>{
-  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
-  keys[e.code]=true;
-  const open=document.querySelector('.menu.on');
-  if(e.code==='Escape') show(open?null:'m_pause');
-  if(e.code==='KeyB') show(open&&open.id==='m_shop'?null:'m_shop');
-  if(e.code==='KeyT') show('m_set');
-  if(e.code==='KeyC'){ S.cam=(S.cam+1)%3; save(); }
-  const map={Digit1:'helper',Digit2:'blast',Digit3:'tornado',Digit4:'nuke',Digit5:'grow',Digit6:'cash',
-             Numpad1:'helper',Numpad2:'blast',Numpad3:'tornado',Numpad4:'nuke',Numpad5:'grow',Numpad6:'cash'};
-  if(map[e.code]) doAction(map[e.code],'TikFinity');
-});
-addEventListener('keyup',e=>keys[e.code]=false);
-addEventListener('blur',()=>{keys={};mouseDown=false;});
-addEventListener('beforeunload',save);
+/* is TikFinity running? */
+function checkTF(){
+  if(playing) return;
+  let ws; try{ ws=new WebSocket('ws://localhost:21213/'); }catch(e){ return; }
+  const set=(ok)=>{ $('tf').classList.toggle('ok',ok); $('tft').textContent=ok?'TikFinity is running':'TikFinity not running'; };
+  const to=setTimeout(()=>{ try{ws.close();}catch(e){} set(false); },3000);
+  ws.onopen=()=>{ clearTimeout(to); set(true); ws.close(); };
+  ws.onerror=()=>{ clearTimeout(to); set(false); };
+}
 
-/* ---------- update checker (works on GitHub Pages) ---------- */
+/* updates: when version.json changes, offer a reload */
+let firstVer=null;
 async function checkUpdate(){
-  try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return;
-    const v=await r.json();
-    if(v.version&&v.version!==VERSION){ const u=document.getElementById('upd'); u.style.display='block';
-      u.textContent=`Update ${v.version} ready! Click to load it`+(v.notes?` (${v.notes})`:'');
-      u.onclick=()=>{save();location.reload();};
-      if(new URLSearchParams(location.search).has('autoupdate')){save();setTimeout(()=>location.reload(),3000);} }
+  try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
+    if(!firstVer){ firstVer=v.version; $('ver').textContent='Ivan Only v'+v.version; return; }
+    if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
+      u.onclick=()=>{ if(playing){ try{ $('playwrap').querySelector('iframe').contentWindow.save(); }catch(e){} } location.reload(); }; }
   }catch(e){}
 }
 
-/* ---------- start ---------- */
-document.getElementById('ver').textContent='v'+VERSION;
-buildWorld(); buildModels(); buildBlades(); newField();
-bindSettings(); connect();
-checkUpdate(); setInterval(checkUpdate,120000);
-requestAnimationFrame(loop);
+sideList(); route(); checkTF(); setInterval(checkTF,10000); checkUpdate(); setInterval(checkUpdate,120000);
+}
 </script>
 </body>
 </html>
