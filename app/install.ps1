@@ -50,8 +50,8 @@ try {
   Copy-Item (Join-Path $root 'app\shell\main.js') $appDir -Force
   Copy-Item (Join-Path $root 'app\shell\package.json') $appDir -Force
   Copy-Item $icon (Join-Path $appDir 'icon.ico') -Force
-  @{ home = $home2 } | ConvertTo-Json | Set-Content -Encoding UTF8 (Join-Path $appDir 'config.json')
-  $target = $exe; $targetArgs = ''
+  [IO.File]::WriteAllText((Join-Path $appDir 'config.json'), (@{ home = $home2 } | ConvertTo-Json))
+  $target = $exe; $targetArgs = "--home=`"$home2`""
   $ok = $true
 } catch {
   Write-Host ''
@@ -78,6 +78,7 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFold
 Write-Host ''
 Write-Host 'Done! IVAN LAUNCHER is on your desktop and in your Start menu.' -ForegroundColor Green
 Write-Host 'Do not move this folder, or run the installer again if you do.'
+Write-Host 'Running the installer again is quick, it only downloads the engine the first time.'
 Write-Host 'To pin it: right click the IVAN LAUNCHER icon on your desktop, then "Show more options", then "Pin to taskbar".'
 Write-Host ''
-if ($targetArgs) { Start-Process -FilePath $target -ArgumentList $targetArgs } else { Start-Process -FilePath $target }
+Start-Process -FilePath $target -ArgumentList $targetArgs
