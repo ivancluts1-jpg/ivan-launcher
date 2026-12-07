@@ -37,6 +37,20 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:cro
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner .a{font-size:64px;color:#ffe36e}
 #banner .b{font-size:24px;font-weight:900}
+#reset{position:absolute;left:50%;top:170px;transform:translateX(-50%) scale(.6);opacity:0;transition:all .25s;background:#2a0d0dee;border:4px solid #ff5d5d;border-radius:22px;padding:14px 30px 18px;text-align:center;min-width:360px;box-shadow:0 10px 40px #000a}
+#reset.on{opacity:1;transform:translateX(-50%) scale(1)}
+#reset .t{font-size:26px;color:#ffd0d0}
+#reset .n{font-size:84px;line-height:1;color:#fff;text-shadow:0 4px 0 #6a1010}
+#reset .bar{height:10px;border-radius:6px;background:#0006;overflow:hidden;margin:6px 0 10px}
+#reset .bar i{display:block;height:100%;background:#ff5d5d;width:100%}
+#reset .how{font:900 18px Nunito,sans-serif;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+#reset .how img{width:34px;height:34px;object-fit:contain}
+#reset .how b{color:#a6f04a}
+#reset.saved{background:#0d2a12ee;border-color:#a6f04a}
+#reset.saved .n{text-shadow:0 4px 0 #1d4a12;color:#a6f04a}
+#fx{position:absolute;left:24px;top:122px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+#fx span{font:900 15px Nunito,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
+#fx .shield{border-color:#6ac7ff;color:#bfe6ff}#fx .speed{border-color:#ffe36e;color:#ffe36e}#fx .giant{border-color:#a6f04a;color:#c8ff7a}#fx .freeze{border-color:#9ad8ff;color:#d8f1ff}
 #conn{position:absolute;left:24px;top:80px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
 #conn i{width:9px;height:9px;border-radius:50%;background:#e44}
 #conn.ok i{background:#5f5;box-shadow:0 0 8px #5f5}
@@ -79,6 +93,8 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   <div id="lvl" class="big"><span id="lv">LEVEL 1</span><small id="cutw">Trimmer 1.0 m wide</small></div>
   <div id="feed"></div>
   <div id="banner"><div class="a big" id="ba"></div><div class="b" id="bb"></div></div>
+  <div id="reset"><div class="t big" id="rt">FIELD RESET IN</div><div class="n big" id="rn">10</div><div class="bar"><i id="rb"></i></div><div class="how" id="rh"></div></div>
+  <div id="fx"></div>
   <div id="upd">New update ready! Click to load it</div>
 </div>
 
@@ -142,6 +158,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   <button class="btn go" data-go="m_pause"><span class="ic">←</span><span><div class="tt">BACK</div><div class="ds">To the menu</div></span></button>
 </div>
 
+<script src="../../gifts.js"></script>
 <script src="../../games.js"></script>
 <script>
 'use strict';
@@ -437,8 +454,10 @@ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.
 let mouseDown=false,keys={},paused=false,levelDone=false,botTarget=null,likeBank=0,shake=0,camPitch=0.42,dragging=false,lastMX=0;
 let camEye=[0,5,20], VP=null, W=0, Hh=0, DPR=1, time=0;
 
-function cutRadius(){return 0.9+G.width*0.22;}
-function moveSpeed(){return 6+G.speed*0.9;}
+function cutRadius(){return (0.9+G.width*0.22)*(timers.giant>0?2.4:1);}
+function moveSpeed(){return (6+G.speed*0.9)*(timers.speed>0?2:1)*(timers.freeze>0?0.35:1);}
+const timers={shield:0,speed:0,giant:0,freeze:0};
+let resetPending=null;
 function bladeValue(){return 0.02*(1+G.value*0.5)*(1+(G.level-1)*0.15);}
 function cellOf(x,z){return [Math.floor((x+F)/C),Math.floor((z+F)/C)];}
 function cellPos(i,j){return [-F+(i+.5)*C,-F+(j+.5)*C];}
@@ -513,9 +532,22 @@ function doAction(act,user,pic,count=1){
       for(let k=0;k<Math.min(count,6);k++){ const s=spotNearPlayer(9);
         effects.push({type:'tornado',x:s.x,z:s.z,t:0,life:9,vx:(Math.random()-.5)*8,vz:(Math.random()-.5)*8,r:2.6,name}); }
       banner('TORNADO!',`from ${name}`); feed(pic,`<b>${esc(name)}</b> sent a TORNADO!`); sfx('wind'); break;
-    case 'reset':
-      newField(); effects.push({type:'grow',x:player.x,z:player.z,t:0,r:30}); shake=0.8;
-      banner('FIELD RESET!',`${name} grew ALL the grass back`); feed(pic,`<b>${esc(name)}</b> reset the whole field!`); sfx('grow'); break;
+    case 'reset': {
+      if(timers.shield>0){ banner('SHIELD!',`It blocked ${name}'s reset`); feed(pic,`<b>${esc(name)}</b> tried to reset, but the shield blocked it`); sfx('buy'); break; }
+      if(resetPending){ feed(pic,`<b>${esc(name)}</b> wants a reset too`); break; }
+      const secs=Math.max(5,Math.min(120,n<5?15:n));
+      resetPending={left:secs,total:secs,name}; showReset(); sfx('wind');
+      feed(pic,`<b>${esc(name)}</b> started a FIELD RESET!`); break; }
+    case 'save': {
+      const secs=Math.max(5,Math.min(600,n<5?30:n));
+      if(resetPending){ resetPending=null; timers.shield=Math.max(timers.shield,10); savedReset(name); feed(pic,`<b>${esc(name)}</b> SAVED the field!`); sfx('level'); }
+      else { timers.shield=Math.max(timers.shield,secs); banner('SHIELD UP!',`${name} blocked resets for ${secs}s`); feed(pic,`<b>${esc(name)}</b> put up a shield`); sfx('buy'); }
+      break; }
+    case 'speed': case 'giant': case 'freeze': {
+      const secs=Math.max(3,Math.min(120,n<3?10:n));
+      timers[act]=Math.max(timers[act],0)+secs;
+      const t={speed:['SPEED BOOST!','zoom zoom'],giant:['GIANT TRIMMER!','cut it all'],freeze:['FROZEN!','your trimmer stopped']}[act];
+      banner(t[0],`${t[1]} for ${secs}s, from ${name}`); feed(pic,`<b>${esc(name)}</b> sent ${t[0].toLowerCase().replace('!','')}`); sfx(act==='freeze'?'grow':'helper'); break; }
     case 'nuke':
       for(let k=0;k<Math.min(count,3);k++) setTimeout(()=>{ const a=player.yaw+(k?(Math.random()-.5)*2:0), cx=player.x+Math.sin(a)*8, cz=player.z+Math.cos(a)*8;
         effects.push({type:'nuke',x:cx,z:cz,t:0,r:22}); cutCircle(cx,cz,22); shake=1.6; flash(); sfx('nuke'); },k*1200);
@@ -551,6 +583,20 @@ function connect(){
   ws.onmessage=m=>{try{handleLive(JSON.parse(m.data));}catch(e){console.warn(e);}};
 }
 function setConn(ok,t){document.getElementById('conn').classList.toggle('ok',ok);document.getElementById('ct').textContent=t;}
+function doFullReset(name){
+  newField(); levelDone=false; effects.push({type:'grow',x:player.x,z:player.z,t:0,r:30}); shake=0.8; flash();
+  banner('FIELD RESET!',`${name} grew ALL the grass back`); feed('',`<b>${esc(name)}</b> reset the whole field!`); sfx('grow');
+}
+function saveGiftsHTML(){
+  const R=rules().filter(r=>r.action==='save');
+  if(!R.length) return 'Nobody can save it!';
+  const list=R.slice(0,3).map(r=>{ if(r.type!=='gift') return `<b>${esc({follow:'a follow',share:'a share',subscribe:'a sub',like:'likes',chat:r.command||'chat'}[r.type]||r.type)}</b>`;
+    const img=window.giftPicture?giftPicture(r.name):''; return `${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:''}<b>${esc(r.name)}</b>`; });
+  return 'Send '+list.join(' or ')+' to SAVE it!';
+}
+function showReset(){ const el=document.getElementById('reset'); el.classList.remove('saved'); document.getElementById('rt').textContent=`${resetPending.name.toUpperCase()} STARTED A RESET`; document.getElementById('rh').innerHTML=saveGiftsHTML(); el.classList.add('on'); }
+function savedReset(name){ const el=document.getElementById('reset'); el.classList.add('saved'); document.getElementById('rt').textContent='SAVED!'; document.getElementById('rn').textContent='✓';
+  document.getElementById('rh').innerHTML=`<b>${esc(name)}</b> saved the field`; document.getElementById('rb').style.width='0%'; setTimeout(()=>el.classList.remove('on'),2500); }
 function handleLive(msg){
   const ev=msg.event||msg.type, d=msg.data||msg, name=d.nickname||d.uniqueId||'viewer', pic=d.profilePictureUrl||'';
   const R=rules();
@@ -583,7 +629,7 @@ function handleLive(msg){
 addEventListener('message',e=>{
   const m=e.data; if(!m||m.ivanonly!==1) return;
   if(m.cmd==='event'&&m.msg) handleLive(m.msg);
-  if(m.cmd==='startover'){ G.level=1; newField(); levelDone=false; save(); banner('NEW FIELD','Starting over from level 1'); }
+  if(m.cmd==='startover'){ resetPending=null; document.getElementById('reset').classList.remove('on'); G.level=1; newField(); levelDone=false; save(); banner('NEW FIELD','Starting over from level 1'); }
   if(m.cmd==='ping'&&e.source) try{ e.source.postMessage({ivanonly:1,cmd:'pong',id:GAME_ID},'*'); }catch(_){}
 });
 try{ if(window.opener) window.opener.postMessage({ivanonly:1,cmd:'pong',id:GAME_ID},'*'); }catch(_){}
@@ -642,7 +688,7 @@ function update(dt){
   if(mf||ms){const l=Math.hypot(mf,ms),sp=moveSpeed()*dt/l;
     player.x+=(fw[0]*mf+rt[0]*ms)*sp; player.z+=(fw[1]*mf+rt[1]*ms)*sp; player.bob+=dt*9;}
   const lim=F+2.5; player.x=Math.max(-lim,Math.min(lim,player.x)); player.z=Math.max(-lim,Math.min(lim,player.z));
-  player.cutting=S.auto||S.bot||mouseDown||keys.KeyF;
+  player.cutting=(S.auto||S.bot||mouseDown||keys.KeyF)&&!(timers.freeze>0);
   player.spin+=dt*(player.cutting?45:2);
   const r=cutRadius(), hx=player.x+fw[0]*0.1, hz=player.z+fw[1]*0.1;
   if(player.cutting) cutCircle(hx,hz,r);
@@ -683,6 +729,13 @@ function update(dt){
   for(const l of labels3d) l.life-=dt; labels3d=labels3d.filter(l=>l.life>0);
   for(const f of floaters){f.life-=dt;f.y+=f.vy*dt;} floaters=floaters.filter(f=>f.life>0);
   shake=Math.max(0,shake-dt*2);
+  for(const k in timers) if(timers[k]>0) timers[k]=Math.max(0,timers[k]-dt);
+  if(resetPending){
+    resetPending.left-=dt;
+    document.getElementById('rn').textContent=Math.ceil(resetPending.left);
+    document.getElementById('rb').style.width=(100*resetPending.left/resetPending.total)+'%';
+    if(resetPending.left<=0){ const nm=resetPending.name; resetPending=null; document.getElementById('reset').classList.remove('on'); doFullReset(nm); }
+  }
 
   if(!levelDone&&tall/(N*N)<0.005){
     levelDone=true; const bonus=Math.round(50*G.level); G.money+=bonus; sfx('level');
@@ -804,9 +857,10 @@ function drawLabels(){
 }
 
 let hudT=0,saveT=0,lastTime=performance.now();
+function fxPills(){ const L={shield:'SHIELD',speed:'SPEED',giant:'GIANT',freeze:'FROZEN'}; document.getElementById('fx').innerHTML=Object.keys(L).filter(k=>timers[k]>0).map(k=>`<span class="${k}">${L[k]} ${Math.ceil(timers[k])}s</span>`).join(''); }
 function hud(dt){
   hudT+=dt;saveT+=dt; if(saveT>5){saveT=0;save();}
-  if(hudT<.1) return; hudT=0;
+  if(hudT<.1) return; hudT=0; fxPills();
   const per={low:3,medium:6,high:11}[S.quality]||6, pct=100*(1-tall/(N*N));
   document.getElementById('mv').textContent='$'+fmt(G.money);
   document.getElementById('gl').textContent=fmt(tall*per*6.5);
@@ -854,7 +908,7 @@ function bindSettings(){
   $('s_q').onchange=()=>{S.quality=$('s_q').value;buildBlades();save();};
   $('s_cam').onchange=()=>{S.cam=+$('s_cam').value;save();};
   const tests=[];
-  for(const r of rules().filter(r=>r.type==='gift').slice(0,6)) tests.push([r.name,{event:'gift',data:{nickname:'TestViewer',giftName:r.name,giftId:r.giftId,diamondCount:r.coins||1,repeatCount:1}}]);
+  for(const r of rules().filter(r=>r.type==='gift')) tests.push([r.name,{event:'gift',data:{nickname:'TestViewer',giftName:r.name,giftId:r.giftId,diamondCount:r.coins||1,repeatCount:1}}]);
   tests.push(['Other gift (50 coins)',{event:'gift',data:{nickname:'Mystery',giftName:'Some Gift',diamondCount:50,repeatCount:1}}],
     ['100 likes',{event:'like',data:{nickname:'Liker',likeCount:100}}],['Follow',{event:'follow',data:{nickname:'NewFollower'}}],
     ['Share',{event:'share',data:{nickname:'Sharer'}}],['Subscribe',{event:'subscribe',data:{nickname:'Subber'}}],['Chat !cut',{event:'chat',data:{nickname:'Chatter',comment:'!cut'}}]);

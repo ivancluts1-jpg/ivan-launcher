@@ -214,6 +214,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 <div id="toast"></div>
 <div id="pick"><div class="pb2"><header><div><b class="big" style="font-size:24px">Add a gift</b><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <input id="pq" placeholder="Search gifts, or type a new gift name" autocomplete="off"></header><div id="plist"></div></div></div>
+<script src="gifts.js"></script>
 <script src="games.js"></script>
 <script>
 {
@@ -231,8 +232,7 @@ saveSet();
 let seen=LS.get('ivanonly.gifts.seen',{});   // gifts that came in from TikFinity
 
 /* common TikTok gifts. TikTok can change prices; real prices come from TikFinity. */
-const GIMG='https://cdn.tik.tools/gifts/';
-const COMMON=[['Rose',1,'933c865825b77305956e3e0a'],['TikTok',1,'6706c217e91aee89727e9128'],['GG',1,'6a70b1667a644ca96ed49b14'],['Ice Cream Cone',1,'22a29147f2391021931a74e6'],['Heart Me',1,'833d802f1fbe03cdfbc23e06'],['Thumbs Up',1,'5b31c55db80bbb0b049b1db6'],['Finger Heart',5,'3358993316faa3b1bb8afafe'],['Rosa',10,'78eeb0532240146079c98ba5'],['Perfume',20,'f26f6828ad61f9e606817c91'],['Doughnut',30,'cb24779798b255c3e47ddeac'],['Paper Crane',99,'33ebfac3531f2a3d5544abfc'],['Hat and Mustache',99,'61bd4167b99905a2ee47ba5a'],['Hand Heart',100,'5bc43af05eb4feb4fbc6f57d'],['Confetti',100,'a856d6da7857172047dadc6f'],['Sunglasses',199,'1135f3ce8883c6e9ad12e387'],['Corgi',299,'19a71d0f2b326be049fff90e'],['Prince',500,'5a442c66c8a1ebe3a09ccbe3'],['Money Gun',500,'94b64e273a8ca5576db6bd4b'],['Swan',699,'cb4f3f8e8dea7f9f26ee5e9d'],['Train',899,'eb269abc99e078ea8d20459f'],['Galaxy',1000,'7845303b005d5c3953aa0c63'],['Gerry the Giraffe',1000,'42aaf8bb48b4b26b072b4599'],['Fireworks',1088,'2e0d39b661589547c818259e'],['Interstellar',10000,'7c821f1cfe7b7e4e9ef941bb'],['Lion',29999,'acd831210a9a1ed5ade671bb'],['TikTok Universe',44999,'8aa0babc31d440f9f090cd3b']];
+const GIMG=window.GIFT_IMG, COMMON=window.GIFT_LIST||[];
 
 let playing=null, gameWin=null, running=null, liveFeed=[], tfOK=false;
 const PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
@@ -306,7 +306,7 @@ function ruleRow(g,r,i){
   let extra='';
   if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
-  const amt=(r.action==='none'||r.action==='reset'||r.action==='auto')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
+  const amt=(r.action==='none'||r.action==='auto')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
   return `<div class="rule">${icon}<div class="rt"><b>${title}</b><span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
    <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
    <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
@@ -323,7 +323,7 @@ function statusHTML(g){
    <div class="bigst big">${on?'Game is running':'Ready to play'}</div><p style="color:var(--dim);font-size:14px">${esc(g.about||'')}</p>
    <ol class="how"><li><span>Open TikFinity on your PC and connect it to <b>@${esc(SET.username)}</b>. Keep it open while you play.</span></li>
    <li><span>Press <b>Play</b>. The game opens in its own window so you can capture it in TikTok LIVE Studio or OBS.</span></li>
-   <li><span>Set what each gift does on the left. Press the little play button on a row to test it in the game.</span></li>
+   <li><span>Set what each gift does on the left. Put <b>SAVE</b> on at least one gift so viewers can stop a RESET. Press the little play button on a row to test it in the game.</span></li>
    <li><span>Go live. Gifts, likes, follows and chat go from TikFinity straight into the game.</span></li></ol>`;
 }
 function connHTML(){
@@ -510,6 +510,7 @@ view.addEventListener('change',e=>{
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
+  if(f==='action'){ const start={reset:15,save:30,speed:10,giant:15,freeze:8,cash:25}; r.amount=start[r.action]||1; }
   saveRules(curGame,R); if(f==='action') redrawRules();
 });
 $('pexit').onclick=stop;
@@ -583,6 +584,13 @@ async function checkUpdate(){
   }catch(e){}
 }
 
+// give older saved lists the new SAVE gift once
+for(const g of GAMES){
+  const R=LS.get('ivanonly.rules.'+g.id,null); if(!Array.isArray(R)||LS.get('ivanonly.added.save.'+g.id,false)) continue;
+  if(g.actions&&g.actions.save&&!R.some(r=>r.action==='save')&&!R.some(r=>String(r.name).toLowerCase()==='watermelon love')){
+    const i=R.findIndex(r=>r.type==='othergift'); R.splice(i<0?R.length:i,0,{type:'gift',name:'Watermelon Love',coins:1000,action:'save',amount:30}); LS.set('ivanonly.rules.'+g.id,R); }
+  LS.set('ivanonly.added.save.'+g.id,true);
+}
 route(); setTF(false); liveConnect(); checkUpdate(); setInterval(checkUpdate,120000);
 }
 </script>

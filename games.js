@@ -36,7 +36,11 @@ window.GAMES = [
       tornado: { label: 'TORNADO',     desc: 'A tornado spins around the lawn cutting grass. The number is how many tornados (up to 6).' },
       nuke:    { label: 'LAWN NUKE',   desc: 'Wipes out a giant circle of grass. The number is how many nukes (up to 3).' },
       grow:    { label: 'GROW GRASS',  desc: 'Grass grows back near you so viewers can fight you. The number is how many patches.' },
-      reset:   { label: 'RESET FIELD', desc: 'Grows the WHOLE field back. Viewers love this one. The number does nothing.' },
+      reset:   { label: 'RESET FIELD', desc: 'Starts a countdown, then grows the WHOLE field back. Viewers can send a SAVE gift to stop it. The number is how many seconds the countdown lasts.' },
+      save:    { label: 'SAVE',        desc: 'Stops a reset that is counting down. If no reset is coming, it puts up a shield that blocks resets. The number is how many seconds the shield lasts.' },
+      speed:   { label: 'SPEED BOOST', desc: 'You run super fast. The number is how many seconds.' },
+      giant:   { label: 'GIANT TRIMMER', desc: 'Your trimmer gets huge and cuts a giant circle. The number is how many seconds.' },
+      freeze:  { label: 'FREEZE',      desc: 'Your trimmer stops and you walk slow, so viewers can fight you. The number is how many seconds.' },
       cash:    { label: 'CASH',        desc: 'Gives you money to spend in the shop. The number is how many dollars.' },
       auto:    { label: 'AUTO BY COINS', desc: 'Picks for you: cheap gifts send robots, bigger gifts blast, tornado, nuke, then cash.' },
       none:    { label: 'NOTHING',     desc: 'This does nothing.' }
@@ -49,10 +53,14 @@ window.GAMES = [
       { type: 'chat', command: '!cut', action: 'blast', amount: 1 },
       { type: 'gift', name: 'Rose', coins: 1, action: 'helper', amount: 1 },
       { type: 'gift', name: 'Finger Heart', coins: 5, action: 'blast', amount: 1 },
+      { type: 'gift', name: 'Heart', coins: 10, action: 'speed', amount: 10 },
       { type: 'gift', name: 'Doughnut', coins: 30, action: 'tornado', amount: 1 },
       { type: 'gift', name: 'Paper Crane', coins: 99, action: 'grow', amount: 3 },
+      { type: 'gift', name: 'Cap', coins: 99, action: 'freeze', amount: 8 },
       { type: 'gift', name: 'Hand Heart', coins: 100, action: 'nuke', amount: 1 },
-      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 1 },
+      { type: 'gift', name: 'Corgi', coins: 299, action: 'giant', amount: 15 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 15 },
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 30 },
       { type: 'othergift', action: 'auto', amount: 1 }
     ]
   }
