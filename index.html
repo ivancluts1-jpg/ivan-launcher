@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ivan Only</title>
+<title>IVAN LAUNCHER</title>
 <link rel="icon" href="app/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b100e">
@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .big{font-family:'Lilita One',Impact,sans-serif;font-weight:400;letter-spacing:.3px}
 /* sidebar */
 #side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
-#logo{padding:20px 20px 14px;font-size:30px;line-height:1;color:var(--lime);display:flex;align-items:center;gap:10px;cursor:pointer}
+#logo{padding:20px 18px 14px;font-size:25px;line-height:1;color:var(--lime);display:flex;align-items:center;gap:10px;cursor:pointer}
 #logo i{width:34px;height:34px;border-radius:10px;background:var(--lime);display:grid;place-items:center;color:#0b100e;font-style:normal;font-size:20px;transform:rotate(-6deg)}
 nav{padding:6px 10px}
 .nv{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border-radius:10px;color:var(--dim);font-weight:500;text-align:left}
@@ -192,7 +192,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 </head>
 <body>
 <aside id="side">
-  <div id="logo" class="big" data-go="home"><i>IO</i><span>IVAN ONLY</span></div>
+  <div id="logo" class="big" data-go="home"><i>IL</i><span>IVAN LAUNCHER</span></div>
   <nav>
     <button class="nv" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
     <button class="nv" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Library</span><span class="ct" id="libct"></span></button>
@@ -202,7 +202,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
   <div id="glist"></div>
   <div id="sidefoot">
     <button id="tf" data-go="help" title="TikFinity help"><i></i><span id="tft">TikFinity not running</span></button>
-    <div id="me"><span class="av"></span><div><b>Ivan</b><small id="ver">Ivan Only</small></div></div>
+    <div id="me"><span class="av"></span><div><b>Ivan</b><small id="ver">IVAN LAUNCHER</small></div></div>
   </div>
 </aside>
 <main id="main">
@@ -417,12 +417,12 @@ function playHere(id,already){
   const f=document.createElement('iframe'); f.src=g.path; f.allow='fullscreen; autoplay; pointer-lock; gamepad'; f.title=g.name;
   const w=$('playwrap'); w.querySelector('iframe')?.remove(); w.prepend(f); w.classList.add('on');
   f.addEventListener('load',()=>{ try{f.contentWindow.focus();}catch(e){} f.focus(); });
-  playing=id; gameWin=null; document.title=g.name+' · Ivan Only';
+  playing=id; gameWin=null; document.title=g.name+' · IVAN LAUNCHER';
 }
 function stop(){
   const w=$('playwrap'), f=w.querySelector('iframe');
   if(f){ try{ f.contentWindow.save&&f.contentWindow.save(); }catch(e){} f.remove(); }
-  w.classList.remove('on'); playing=null; running=null; document.title='Ivan Only';
+  w.classList.remove('on'); playing=null; running=null; document.title='IVAN LAUNCHER';
   if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
   route();
 }
@@ -541,13 +541,13 @@ function liveConnect(){
   ws.onmessage=m=>{ let msg; try{ msg=JSON.parse(m.data); }catch(e){ return; } onLive(msg); };
 }
 function helpHTML(){
-  return `<h1 class="big">TikFinity help</h1><div class="sub">${tfOK?'TikFinity is connected. You are good to go.':'Ivan Only can not see TikFinity yet. Check these one by one.'}</div>
+  return `<h1 class="big">TikFinity help</h1><div class="sub">${tfOK?'TikFinity is connected. You are good to go.':'IVAN LAUNCHER can not see TikFinity yet. Check these one by one.'}</div>
   <div class="steps">
-   ${IS_PREVIEW?`<div class="step" style="border-color:var(--red)"><span class="n big" style="background:var(--red)">!</span><div><b>You are on the preview page</b><p>This copy of Ivan Only runs inside Claude, and Claude does not let it talk to apps on your PC. Open the <b>Ivan Only app</b> from your desktop or taskbar instead. That copy can talk to TikFinity. (To make the app, extract <b>ivan-only.zip</b> and double click <b>Install Ivan Only.bat</b>.)</p></div></div>`:''}
+   ${IS_PREVIEW?`<div class="step" style="border-color:var(--red)"><span class="n big" style="background:var(--red)">!</span><div><b>You are on the preview page</b><p>This copy of IVAN LAUNCHER runs inside Claude, and Claude does not let it talk to apps on your PC. Open the <b>IVAN LAUNCHER app</b> from your desktop or taskbar instead. That copy can talk to TikFinity. (To make the app, extract <b>ivan-launcher.zip</b> and double click <b>Install IVAN LAUNCHER.bat</b>.)</p></div></div>`:''}
    <div class="step"><span class="n big">1</span><div><b>Use the TikFinity desktop app</b><p>The TikFinity website in a browser tab can not send events to other apps. Download and open the <b>TikFinity desktop app</b> for Windows.</p></div></div>
    <div class="step"><span class="n big">2</span><div><b>Connect TikFinity to @${esc(SET.username)}</b><p>In TikFinity, type your username and press Connect. Going live helps, because TikFinity only gets events while you are live.</p></div></div>
    <div class="step"><span class="n big">3</span><div><b>Let Chrome reach TikFinity</b><p>If Chrome asked to let the site see devices on your local network, click <b>Allow</b>. If you clicked Block by mistake, click the button on the left side of the address bar, open <b>Site settings</b>, and set <b>Local network access</b> to Allow. Then reload.</p></div></div>
-   <div class="step"><span class="n big">4</span><div><b>Check the address</b><p>Ivan Only tries <b>${addrs().map(esc).join('</b> and <b>')}</b>. Last try: <b>${esc(lastTry)}</b>. If you changed the port in TikFinity, put the new one in the TikFinity box on a game page.</p></div></div>
+   <div class="step"><span class="n big">4</span><div><b>Check the address</b><p>IVAN LAUNCHER tries <b>${addrs().map(esc).join('</b> and <b>')}</b>. Last try: <b>${esc(lastTry)}</b>. If you changed the port in TikFinity, put the new one in the TikFinity box on a game page.</p></div></div>
   </div><button class="play" style="margin-top:18px" id="retry">Try again</button>`;
 }
 function onLive(msg){
@@ -577,7 +577,7 @@ function onLive(msg){
 let firstVer=null;
 async function checkUpdate(){
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
-    if(!firstVer){ firstVer=v.version; $('ver').textContent='Ivan Only v'+v.version; return; }
+    if(!firstVer){ firstVer=v.version; $('ver').textContent='IVAN LAUNCHER v'+v.version; return; }
     if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
       u.onclick=()=>location.reload(); }
   }catch(e){}

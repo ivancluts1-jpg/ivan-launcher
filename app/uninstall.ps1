@@ -1,4 +1,7 @@
 foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
-  $f = Join-Path $p 'Ivan Only.lnk'; if (Test-Path $f) { Remove-Item $f }
+  foreach ($n in @('IVAN LAUNCHER.lnk','Ivan Only.lnk')) { $f = Join-Path $p $n; if (Test-Path $f) { Remove-Item $f -Force } }
 }
-Write-Host 'Ivan Only icons removed. Your games and saves are still in the folder.'
+Get-Process -Name 'IVAN LAUNCHER' -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sleep -Milliseconds 500
+$d = Join-Path $env:LOCALAPPDATA 'IvanLauncher'; if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+Write-Host 'IVAN LAUNCHER app removed. Your games and saves are still in the folder.'

@@ -1,23 +1,24 @@
-# Ivan Only
+# IVAN LAUNCHER
 
 Your own game website for TikTok LIVE. It has a sidebar of games, and every game has a Play button.
 
 ## Install the app (one time)
-1. Extract `ivan-only.zip` and put the `ivan-only` folder somewhere it can stay, like Documents.
-2. Double click `Install Ivan Only.bat`.
+1. Extract `ivan-launcher.zip` and put the folder somewhere it can stay, like Documents.
+2. Double click `Install IVAN LAUNCHER.bat`.
 3. Press Enter (or paste your GitHub Pages link so pushed updates show up by themselves).
-4. Ivan Only opens in its own window, and its icon is on your desktop and in the Start menu.
-5. Right click the Ivan Only icon on your taskbar and pick "Pin to taskbar".
-To remove the icons, run `app/Uninstall Ivan Only.bat`.
+4. It downloads the app engine (about 110 MB, one time only) and makes the app.
+5. IVAN LAUNCHER opens in its own window. Its icon is on your desktop and in the Start menu.
+6. To pin it: right click the desktop icon, pick "Show more options", then "Pin to taskbar".
+To remove the app, run `app/Uninstall IVAN LAUNCHER.bat`. Your games and saves stay in the folder.
 
 ## Folders
-* `index.html` the Ivan Only website (the launcher)
+* `index.html` the IVAN LAUNCHER website (the launcher)
 * `games.js` the list of games. Add new games here.
 * `games/` one folder per game. Each has an `index.html` and a `cover.jpg`.
 * `version.json` the version number. The push script changes it.
 * `push-update.bat` pushes your changes online in one click.
-* `Install Ivan Only.bat` makes the desktop app and icons.
-* `app/` the app icon and installer files.
+* `Install IVAN LAUNCHER.bat` makes the desktop app and icons.
+* `app/` the app icon, the app shell and installer files.
 
 ## Add a new game
 1. Make a folder in `games`, like `games/my-new-game`.
@@ -28,12 +29,12 @@ To remove the icons, run `app/Uninstall Ivan Only.bat`.
 
 ## Hook games to TikFinity
 1. Open the TikFinity desktop app and connect it to your TikTok, @ivanstreamz.
-2. Open Ivan Only. The bottom of the sidebar turns green and says "TikFinity connected".
+2. Open IVAN LAUNCHER. The bottom of the sidebar turns green and says "TikFinity connected".
 3. Games connect to TikFinity by themselves at `ws://localhost:21213/`.
 4. If Chrome asks to let the site see devices on your local network, click Allow.
 
 ## Gifts and events
-Open a game in Ivan Only to see its Gifts and events list. Pick what each gift does, change the number,
+Open a game in IVAN LAUNCHER to see its Gifts and events list. Pick what each gift does, change the number,
 or press Add to add more. Every gift that comes in on your live through TikFinity gets learned with its
 real picture and price, so it shows up when you press Add > A gift.
 Press Play first, then the little play button on a row tests it in the game.
