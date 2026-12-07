@@ -27,6 +27,10 @@ To remove the app, run `app/Uninstall IVAN LAUNCHER.bat`. Your games and saves s
    (The "Add a game" page on the website shows the same steps.)
 4. Double click `push-update.bat`.
 
+## RESET and SAVE in every game
+Every game uses `shared/save-reset.js`. A RESET gift starts a 60 second SAVE?! countdown with the SAVE gift's picture.
+A SAVE gift stops it. Viewers can go back and forth as much as they want.
+
 ## Hook games to TikFinity
 1. Open the TikFinity desktop app and connect it to your TikTok, @ivanstreamz.
 2. Open IVAN LAUNCHER. The bottom of the sidebar turns green and says "TikFinity connected".

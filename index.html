@@ -376,10 +376,20 @@ function addPage(){
   cover: 'games/my-new-game/cover.jpg',
   about: 'What the game is about.',
   controls: [['W A S D', 'Move']],
-  actions: { boom: { label: 'BOOM', desc: 'Makes a boom.' }, none: { label: 'NOTHING', desc: '' } },
-  rules: [ { type: 'gift', name: 'Rose', coins: 1, action: 'boom', amount: 1 } ]
+  actions: {
+    boom:  { label: 'BOOM', desc: 'Makes a boom.' },
+    reset: { label: 'RESET', desc: 'Countdown, then the game starts over. The number is seconds.' },
+    save:  { label: 'SAVE', desc: 'Stops a reset that is counting down.' },
+    none:  { label: 'NOTHING', desc: '' }
+  },
+  rules: [
+    { type: 'gift', name: 'Rose', coins: 1, action: 'boom', amount: 1 },
+    { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
+    { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
+  ]
 }</pre></div></div>
-    <div class="step"><span class="n big">4</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
+    <div class="step"><span class="n big">4</span><div><b>Every game gets RESET and SAVE</b><p>Put <b>&lt;script src="../../shared/save-reset.js"&gt;&lt;/script&gt;</b> in the game. When a RESET gift comes in, call <b>IvanReset.reset(name)</b>. When a SAVE gift comes in, call <b>IvanReset.save(name)</b>. The SAVE?! popup with the gift picture and the 60 second timer shows up by itself. Lawn Rush shows how.</p></div></div>
+    <div class="step"><span class="n big">5</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
   </div>`;
 }
 

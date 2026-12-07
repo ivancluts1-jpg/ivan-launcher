@@ -8,6 +8,8 @@
    The "actions" are the things your game can do for gifts.
    The "rules" are what each gift or event does at the start.
    You change rules on the website, you do not need to edit them here.
+   Every game should have 'reset' and 'save' actions and use shared/save-reset.js,
+   so viewers get the SAVE?! popup with a 60 second timer.
    ========================================================= */
 window.GAMES = [
   {
