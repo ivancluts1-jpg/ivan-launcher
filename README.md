@@ -2,10 +2,13 @@
 
 Your own game website for TikTok LIVE. It has a sidebar of games, and every game has a Play button.
 
-## Open it
-* Best way on your PC: double click `start-ivan-only.bat`. It opens Ivan Only at http://localhost:8777.
-  Keep the black window open while you stream.
-* You can also just double click `index.html`, or use your GitHub Pages link (see below).
+## Install the app (one time)
+1. Extract `ivan-only.zip` and put the `ivan-only` folder somewhere it can stay, like Documents.
+2. Double click `Install Ivan Only.bat`.
+3. Press Enter (or paste your GitHub Pages link so pushed updates show up by themselves).
+4. Ivan Only opens in its own window, and its icon is on your desktop and in the Start menu.
+5. Right click the Ivan Only icon on your taskbar and pick "Pin to taskbar".
+To remove the icons, run `app/Uninstall Ivan Only.bat`.
 
 ## Folders
 * `index.html` the Ivan Only website (the launcher)
@@ -13,6 +16,8 @@ Your own game website for TikTok LIVE. It has a sidebar of games, and every game
 * `games/` one folder per game. Each has an `index.html` and a `cover.jpg`.
 * `version.json` the version number. The push script changes it.
 * `push-update.bat` pushes your changes online in one click.
+* `Install Ivan Only.bat` makes the desktop app and icons.
+* `app/` the app icon and installer files.
 
 ## Add a new game
 1. Make a folder in `games`, like `games/my-new-game`.
