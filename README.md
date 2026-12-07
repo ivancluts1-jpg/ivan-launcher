@@ -53,7 +53,7 @@ or use a window capture of Chrome.
 
 ## Updates inside the app
 1. Put this folder on GitHub (see "Put it online" above).
-2. In IVAN LAUNCHER open Settings and type your repo, like `yourname/ivan-launcher`.
+2. In IVAN LAUNCHER open Settings and type your repo, like `ivancluts1-jpg/ivan-launcher` (already filled in).
 3. Every time a new version is pushed, a green "Update and restart" button shows up.
    Click it and the app downloads the new files and restarts by itself.
 
