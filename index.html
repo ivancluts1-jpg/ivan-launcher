@@ -307,7 +307,7 @@ function ruleRow(g,r,i){
   let extra='';
   if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
-  const amt=(r.action==='none'||r.action==='auto')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
+  const amt=(r.action==='none'||r.action==='auto'||r.action==='save')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
   return `<div class="rule">${icon}<div class="rt"><b>${title}</b><span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
    <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
    <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>

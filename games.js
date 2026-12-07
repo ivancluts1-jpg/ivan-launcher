@@ -37,7 +37,7 @@ window.GAMES = [
       nuke:    { label: 'LAWN NUKE',   desc: 'Wipes out a giant circle of grass. The number is how many nukes (up to 3).' },
       grow:    { label: 'GROW GRASS',  desc: 'Grass grows back near you so viewers can fight you. The number is how many patches.' },
       reset:   { label: 'RESET FIELD', desc: 'Starts a countdown, then grows the WHOLE field back. Viewers can send a SAVE gift to stop it. The number is how many seconds the countdown lasts.' },
-      save:    { label: 'SAVE',        desc: 'Stops a reset that is counting down. If no reset is coming, it puts up a shield that blocks resets. The number is how many seconds the shield lasts.' },
+      save:    { label: 'SAVE',        desc: 'Stops a reset that is counting down. Viewers can go back and forth: reset, save, reset, save. The number does nothing.' },
       speed:   { label: 'SPEED BOOST', desc: 'You run super fast. The number is how many seconds.' },
       giant:   { label: 'GIANT TRIMMER', desc: 'Your trimmer gets huge and cuts a giant circle. The number is how many seconds.' },
       freeze:  { label: 'FREEZE',      desc: 'Your trimmer stops and you walk slow, so viewers can fight you. The number is how many seconds.' },
