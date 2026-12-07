@@ -1,6 +1,9 @@
 # Ivan Only
 
-A grass cutting game for TikTok LIVE that works with TikFinity.
+A 3D grass cutting game for TikTok LIVE that works with TikFinity.
+
+Controls: click the game to grab the mouse, WASD to walk, mouse to turn, C to change camera, B shop, Esc menu, T test gifts.
+If it runs slow, open Settings and set Graphics to Low.
 
 ## Play it
 Open `index.html` in Chrome, or open your GitHub Pages link (see below).
