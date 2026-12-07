@@ -38,7 +38,7 @@ nav{padding:6px 10px}
 .gi span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
 .gi .dot{width:7px;height:7px;border-radius:50%;background:var(--lime);margin-left:auto;flex:none;box-shadow:0 0 8px var(--lime)}
 #sidefoot{border-top:1px solid var(--line);padding:12px 14px;display:grid;gap:10px}
-#tf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);background:var(--card);border-radius:10px;padding:8px 12px}
+#tf{width:100%;text-align:left;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim);background:var(--card);border-radius:10px;padding:8px 12px}
 #tf i{width:8px;height:8px;border-radius:50%;background:#556;flex:none}
 #tf.ok i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 #tf.ok{color:var(--ink)}
@@ -198,7 +198,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
   <div class="lab">GAMES</div>
   <div id="glist"></div>
   <div id="sidefoot">
-    <div id="tf"><i></i><span id="tft">TikFinity not running</span></div>
+    <button id="tf" data-go="help" title="TikFinity help"><i></i><span id="tft">TikFinity not running</span></button>
     <div id="me"><span class="av"></span><div><b>Ivan</b><small id="ver">Ivan Only</small></div></div>
   </div>
 </aside>
@@ -222,16 +222,14 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}
 
 let store=Object.assign({recent:[],plays:{},last:{}},LS.get('ivanonly.launcher',{}));
 const keep=()=>LS.set('ivanonly.launcher',store);
-let SET=Object.assign({ws:'ws://localhost:21213/',username:'ivanstreamz'},LS.get('ivanonly.settings',{}));
+let SET=Object.assign({ws:'ws://127.0.0.1:21213/',username:'ivanstreamz'},LS.get('ivanonly.settings',{}));
 const saveSet=()=>LS.set('ivanonly.settings',SET);
 saveSet();
 let seen=LS.get('ivanonly.gifts.seen',{});   // gifts that came in from TikFinity
 
 /* common TikTok gifts. TikTok can change prices; real prices come from TikFinity. */
-const COMMON=[['Rose',1],['TikTok',1],['GG',1],['Ice Cream Cone',1],['Heart Me',1],['Thumbs Up',1],['Finger Heart',5],['Rosa',10],['Friendship Necklace',10],
- ['Perfume',20],['Doughnut',30],['Paper Crane',99],['Hat and Mustache',99],['Hand Hearts',100],['Confetti',100],['Sunglasses',199],['Corgi',299],
- ['Prince',500],['Money Gun',500],['Swan',699],['Train',899],['Galaxy',1000],['Gerry the Giraffe',1000],['Fireworks',1088],['Interstellar',10000],
- ['Lion',29999],['TikTok Universe',44999]];
+const GIMG='https://cdn.tik.tools/gifts/';
+const COMMON=[['Rose',1,'933c865825b77305956e3e0a'],['TikTok',1,'6706c217e91aee89727e9128'],['GG',1,'6a70b1667a644ca96ed49b14'],['Ice Cream Cone',1,'22a29147f2391021931a74e6'],['Heart Me',1,'833d802f1fbe03cdfbc23e06'],['Thumbs Up',1,'5b31c55db80bbb0b049b1db6'],['Finger Heart',5,'3358993316faa3b1bb8afafe'],['Rosa',10,'78eeb0532240146079c98ba5'],['Perfume',20,'f26f6828ad61f9e606817c91'],['Doughnut',30,'cb24779798b255c3e47ddeac'],['Paper Crane',99,'33ebfac3531f2a3d5544abfc'],['Hat and Mustache',99,'61bd4167b99905a2ee47ba5a'],['Hand Heart',100,'5bc43af05eb4feb4fbc6f57d'],['Confetti',100,'a856d6da7857172047dadc6f'],['Sunglasses',199,'1135f3ce8883c6e9ad12e387'],['Corgi',299,'19a71d0f2b326be049fff90e'],['Prince',500,'5a442c66c8a1ebe3a09ccbe3'],['Money Gun',500,'94b64e273a8ca5576db6bd4b'],['Swan',699,'cb4f3f8e8dea7f9f26ee5e9d'],['Train',899,'eb269abc99e078ea8d20459f'],['Galaxy',1000,'7845303b005d5c3953aa0c63'],['Gerry the Giraffe',1000,'42aaf8bb48b4b26b072b4599'],['Fireworks',1088,'2e0d39b661589547c818259e'],['Interstellar',10000,'7c821f1cfe7b7e4e9ef941bb'],['Lion',29999,'acd831210a9a1ed5ade671bb'],['TikTok Universe',44999,'8aa0babc31d440f9f090cd3b']];
 
 let playing=null, gameWin=null, running=null, liveFeed=[], tfOK=false;
 const PLAY_ICON='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>';
@@ -261,8 +259,9 @@ const rulesOf=g=>{ const r=LS.get('ivanonly.rules.'+g.id,null); return Array.isA
 function saveRules(g,r){ LS.set('ivanonly.rules.'+g.id,r); post({cmd:'rules'}); }
 const autoAct=(g,c)=>{ const a=g.actions||{}; const pick=c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'blast':'helper'; return a[pick]?pick:Object.keys(a)[0]||'none'; };
 function seenGift(name){ const n=String(name||'').toLowerCase(); return Object.values(seen).find(s=>String(s.name).toLowerCase()===n); }
+function commonImg(name){ const n=String(name||'').toLowerCase(), c=COMMON.find(x=>x[0].toLowerCase()===n); return c?GIMG+c[2]+'.png':''; }
 function giftIcon(name,img){
-  const s=img?{img}:seenGift(name);
+  const s={img:img||seenGift(name)?.img||commonImg(name)};
   const ini=esc(String(name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase());
   return s&&s.img?`<span class="ico"><img src="${esc(s.img)}" alt="" onerror="this.replaceWith(document.createTextNode('${ini}'))"></span>`:`<span class="ico">${ini}</span>`;
 }
@@ -386,6 +385,7 @@ function route(){
   const h=location.hash.slice(1)||'home'; let html, on=h; curGame=null;
   if(h==='library') html=library();
   else if(h==='add') html=addPage();
+  else if(h==='help') html=helpHTML();
   else if(h.startsWith('game-')&&byId(h.slice(5))){ curGame=byId(h.slice(5)); html=gamePage(curGame); }
   else { html=home(); on='home'; }
   view.innerHTML=html; view.scrollTop=0;
@@ -439,7 +439,7 @@ function renderPick(){
   const q=$('pq').value.trim().toLowerCase(), have=new Set(rulesOf(curGame).filter(r=>r.type==='gift').map(r=>String(r.name).toLowerCase()));
   const live=Object.values(seen).sort((a,b)=>(a.coins||0)-(b.coins||0));
   const liveNames=new Set(live.map(x=>String(x.name).toLowerCase()));
-  const common=COMMON.filter(([n])=>!liveNames.has(n.toLowerCase())).map(([name,coins])=>({name,coins}));
+  const common=COMMON.filter(([n])=>!liveNames.has(n.toLowerCase())).map(([name,coins,h])=>({name,coins,img:GIMG+h+'.png'}));
   const opt=x=>{ const a=have.has(String(x.name).toLowerCase());
     return `<button class="gopt ${a?'added':''}" data-pickname="${esc(x.name)}" data-coins="${x.coins||1}" data-gid="${esc(x.id||'')}">${giftIcon(x.name,x.img)}<span>${esc(x.name)}</span><small>${a?'Added':fmt(x.coins||1)+' coins'}</small></button>`; };
   const f=l=>l.filter(x=>String(x.name).toLowerCase().includes(q));
@@ -464,7 +464,8 @@ $('pick').addEventListener('click',e=>{
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
   if(!e.target.closest('.addbtn')) $('addm')?.classList.remove('on');
-  const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb'); if(!t) return;
+  const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
+  if(t.id==='retry'){ tries=0; liveConnect(); toast('Trying again...'); return; }
   if(t.id==='addb'){ $('addm').classList.toggle('on'); return; }
   if(t.dataset.play){ play(t.dataset.play); return; }
   if(t.dataset.here){ playHere(t.dataset.here); return; }
@@ -502,7 +503,7 @@ document.addEventListener('click',e=>{
 view.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='f_user'){ SET.username=el.value.trim().replace(/^@/,'')||'ivanstreamz'; saveSet(); refreshLive(); return; }
-  if(el.id==='f_ws'){ SET.ws=el.value.trim()||'ws://localhost:21213/'; saveSet(); liveConnect(); return; }
+  if(el.id==='f_ws'){ SET.ws=el.value.trim()||'ws://127.0.0.1:21213/'; saveSet(); liveConnect(); return; }
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
@@ -519,16 +520,32 @@ addEventListener('hashchange',()=>{ $('q').value=''; route(); });
 let ws=null, wsTimer=null;
 function setTF(ok){
   tfOK=ok; $('tf').classList.toggle('ok',ok);
-  $('tft').textContent=ok?`TikFinity connected · @${SET.username}`:'TikFinity not running';
+  $('tft').textContent=ok?`TikFinity connected · @${SET.username}`:(IS_PREVIEW?'Preview cannot reach TikFinity':'TikFinity not found. Click for help');
+  if(location.hash==='#help') route();
   const p=$('tfpill'); if(p){ p.classList.toggle('ok',ok); p.textContent=ok?'Connected':'Not connected'; }
 }
+const IS_PREVIEW=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)&&location.protocol!=='file:'&&!/github\.io$/.test(location.hostname);
+let tries=0, lastTry='';
+function addrs(){ const a=SET.ws, b=/127\.0\.0\.1/.test(a)?a.replace('127.0.0.1','localhost'):a.replace('localhost','127.0.0.1'); return a===b?[a]:[a,b]; }
 function liveConnect(){
   clearTimeout(wsTimer); try{ if(ws){ ws.onclose=null; ws.close(); } }catch(e){}
-  try{ ws=new WebSocket(SET.ws); }catch(e){ setTF(false); return; }
-  ws.onopen=()=>setTF(true);
-  ws.onclose=()=>{ setTF(false); wsTimer=setTimeout(liveConnect,5000); };
+  const list=addrs(), url=list[tries%list.length]; tries++; lastTry=url;
+  try{ ws=new WebSocket(url); }catch(e){ setTF(false); wsTimer=setTimeout(liveConnect,3000); return; }
+  let opened=false;
+  ws.onopen=()=>{ opened=true; tries=0; if(url!==SET.ws){ SET.ws=url; saveSet(); } setTF(true); };
+  ws.onclose=()=>{ setTF(false); wsTimer=setTimeout(liveConnect,opened?3000:(tries%list.length?300:4000)); };
   ws.onerror=()=>{};
   ws.onmessage=m=>{ let msg; try{ msg=JSON.parse(m.data); }catch(e){ return; } onLive(msg); };
+}
+function helpHTML(){
+  return `<h1 class="big">TikFinity help</h1><div class="sub">${tfOK?'TikFinity is connected. You are good to go.':'Ivan Only can not see TikFinity yet. Check these one by one.'}</div>
+  <div class="steps">
+   ${IS_PREVIEW?`<div class="step" style="border-color:var(--red)"><span class="n big" style="background:var(--red)">!</span><div><b>You are on the preview page</b><p>This copy of Ivan Only runs inside Claude, and Claude does not let it talk to apps on your PC. Unzip <b>ivan-only.zip</b> and double click <b>start-ivan-only.bat</b>. That copy can talk to TikFinity.</p></div></div>`:''}
+   <div class="step"><span class="n big">1</span><div><b>Use the TikFinity desktop app</b><p>The TikFinity website in a browser tab can not send events to other apps. Download and open the <b>TikFinity desktop app</b> for Windows.</p></div></div>
+   <div class="step"><span class="n big">2</span><div><b>Connect TikFinity to @${esc(SET.username)}</b><p>In TikFinity, type your username and press Connect. Going live helps, because TikFinity only gets events while you are live.</p></div></div>
+   <div class="step"><span class="n big">3</span><div><b>Let Chrome reach TikFinity</b><p>If Chrome asked to let the site see devices on your local network, click <b>Allow</b>. If you clicked Block by mistake, click the button on the left side of the address bar, open <b>Site settings</b>, and set <b>Local network access</b> to Allow. Then reload.</p></div></div>
+   <div class="step"><span class="n big">4</span><div><b>Check the address</b><p>Ivan Only tries <b>${addrs().map(esc).join('</b> and <b>')}</b>. Last try: <b>${esc(lastTry)}</b>. If you changed the port in TikFinity, put the new one in the TikFinity box on a game page.</p></div></div>
+  </div><button class="play" style="margin-top:18px" id="retry">Try again</button>`;
 }
 function onLive(msg){
   const ev=msg.event||msg.type, d=msg.data||{}, who=esc(d.nickname||d.uniqueId||'Someone');
@@ -563,7 +580,7 @@ async function checkUpdate(){
   }catch(e){}
 }
 
-route(); liveConnect(); checkUpdate(); setInterval(checkUpdate,120000);
+route(); setTF(false); liveConnect(); checkUpdate(); setInterval(checkUpdate,120000);
 }
 </script>
 </body>

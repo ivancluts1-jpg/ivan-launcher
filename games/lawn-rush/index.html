@@ -156,7 +156,7 @@ const ACTIONS = {
   nuke:'Lawn NUKE', grow:'Grow grass back', cash:'Cash rain'
 };
 const DEFAULTS = {
-  ws:'ws://localhost:21213/', likes:100, chat:true, auto:true, bot:false, snd:true,
+  ws:'ws://127.0.0.1:21213/', likes:100, chat:true, auto:true, bot:false, snd:true,
   quality:'medium', cam:1,
   tiers:[{min:1,act:'helper'},{min:5,act:'blast'},{min:30,act:'tornado'},{min:100,act:'nuke'},{min:1000,act:'cash'}],
   follow:'helper', share:'cash'
@@ -536,13 +536,17 @@ function autoAct(c){return c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'bl
 /* ---------- TikFinity connection ---------- */
 let ws=null,wsTimer=null;
 const giftStreaks={};
+let wsTries=0;
 function connect(){
   clearTimeout(wsTimer);
   try{if(ws){ws.onclose=null;ws.close();}}catch(e){}
+  const a=shared().ws||S.ws, b=/127\.0\.0\.1/.test(a)?a.replace('127.0.0.1','localhost'):a.replace('localhost','127.0.0.1'), list=a===b?[a]:[a,b];
+  const url=list[wsTries%list.length]; wsTries++;
   setConn(false,'TikFinity: connecting...');
-  try{ws=new WebSocket(shared().ws||S.ws);}catch(e){setConn(false,'TikFinity: bad address');return;}
-  ws.onopen=()=>setConn(true,'TikFinity: connected');
-  ws.onclose=()=>{setConn(false,'TikFinity: not connected (retrying)');wsTimer=setTimeout(connect,4000);};
+  try{ws=new WebSocket(url);}catch(e){setConn(false,'TikFinity: bad address');wsTimer=setTimeout(connect,3000);return;}
+  let opened=false;
+  ws.onopen=()=>{opened=true;wsTries=0;setConn(true,'TikFinity: connected');};
+  ws.onclose=()=>{setConn(false,'TikFinity: not connected (retrying)');wsTimer=setTimeout(connect,opened?3000:(wsTries%list.length?300:4000));};
   ws.onerror=()=>{};
   ws.onmessage=m=>{try{handleLive(JSON.parse(m.data));}catch(e){console.warn(e);}};
 }

@@ -51,7 +51,7 @@ window.GAMES = [
       { type: 'gift', name: 'Finger Heart', coins: 5, action: 'blast', amount: 1 },
       { type: 'gift', name: 'Doughnut', coins: 30, action: 'tornado', amount: 1 },
       { type: 'gift', name: 'Paper Crane', coins: 99, action: 'grow', amount: 3 },
-      { type: 'gift', name: 'Hand Hearts', coins: 100, action: 'nuke', amount: 1 },
+      { type: 'gift', name: 'Hand Heart', coins: 100, action: 'nuke', amount: 1 },
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 1 },
       { type: 'othergift', action: 'auto', amount: 1 }
     ]
