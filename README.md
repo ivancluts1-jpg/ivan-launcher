@@ -51,6 +51,12 @@ or use a window capture of Chrome.
 3. On GitHub go to Settings > Pages, pick branch `main`, folder `/ (root)`, Save.
 4. Your site is at `https://YOUR_NAME.github.io/ivan-only/`
 
+## Updates inside the app
+1. Put this folder on GitHub (see "Put it online" above).
+2. In IVAN LAUNCHER open Settings and type your repo, like `yourname/ivan-launcher`.
+3. Every time a new version is pushed, a green "Update and restart" button shows up.
+   Click it and the app downloads the new files and restarts by itself.
+
 ## Push updates
-Double click `push-update.bat`, type a version number and a note. The site updates in about 1 minute,
-and the website shows an "Update ready" button.
+Double click `push-update.bat`, type a version number and a note. The app shows the update in about 10 minutes
+(or right away if you press "Check for updates" in Settings).

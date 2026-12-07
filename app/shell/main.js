@@ -1,5 +1,7 @@
 // IVAN LAUNCHER desktop app. This opens your launcher in its own window.
-const { app, BrowserWindow, shell } = require('electron');
+const { app, BrowserWindow, shell, ipcMain } = require('electron');
+const os = require('os');
+const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -26,7 +28,7 @@ function create() {
   main = new BrowserWindow({
     width: 1440, height: 900, minWidth: 900, minHeight: 600,
     backgroundColor: '#0b100e', title: 'IVAN LAUNCHER', icon: ICON, autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true }
+    webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
   main.removeMenu();
   const page = /^https?:/.test(home) ? home : path.join(home, 'index.html');
@@ -65,5 +67,67 @@ function showError(msg) {
   main.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
 }
 
-app.whenReady().then(create);
+/* ---------- updates from GitHub ---------- */
+const isLocal = home && !/^https?:/.test(home);
+const updFile = isLocal ? path.join(home, 'update.json') : '';
+function readJSON(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch (e) { return d; } }
+function updConf() { const c = readJSON(updFile, {}) || {}; return { repo: String(c.repo || '').trim(), branch: String(c.branch || 'main').trim() }; }
+function localVersion() { return (readJSON(path.join(home, 'version.json'), {}) || {}).version || '0.0.0'; }
+function newer(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
+async function check() {
+  const current = isLocal ? localVersion() : 'web';
+  if (!isLocal) return { current, available: false, note: 'This app opens your website, so updates show up by themselves.' };
+  const { repo, branch } = updConf();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { current, available: false, repo, note: 'No update place set yet.' };
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/version.json?t=${Date.now()}`, { cache: 'no-store' });
+    if (!r.ok) return { current, available: false, repo, error: 'Could not reach GitHub (' + r.status + ')' };
+    const v = await r.json();
+    return { current, latest: v.version, notes: v.notes || '', available: newer(v.version, current), repo };
+  } catch (e) { return { current, available: false, repo, error: 'Could not reach GitHub' }; }
+}
+const UPDATE_PS = `param($repo,$branch,$dest,$appDir)
+$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
+[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
+$t=Join-Path $env:TEMP 'ivanlauncher-update'
+if(Test-Path $t){Remove-Item $t -Recurse -Force}
+New-Item -ItemType Directory $t | Out-Null
+Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/$repo/zip/refs/heads/$branch" -OutFile "$t\\u.zip"
+Expand-Archive "$t\\u.zip" "$t\\x" -Force
+$src=(Get-ChildItem "$t\\x" -Directory | Select-Object -First 1).FullName
+robocopy "$src" "$dest" /E /NFL /NDL /NJH /NJS /NP | Out-Null
+if($LASTEXITCODE -ge 8){ throw "copy failed $LASTEXITCODE" }
+foreach($f in 'main.js','preload.js','package.json'){ $p=Join-Path $src "app\\shell\\$f"; if(Test-Path $p){ Copy-Item $p $appDir -Force } }
+Remove-Item $t -Recurse -Force
+exit 0
+`;
+function install() {
+  return new Promise((resolve) => {
+    const { repo, branch } = updConf();
+    if (!isLocal || !repo) return resolve({ ok: false, error: 'No update place set yet.' });
+    const ps = path.join(os.tmpdir(), 'ivan-launcher-update.ps1');
+    fs.writeFileSync(ps, UPDATE_PS);
+    execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-repo', repo, '-branch', branch, '-dest', home, '-appDir', __dirname],
+      { windowsHide: true, timeout: 180000 }, (err, _out, errOut) => {
+        if (err) return resolve({ ok: false, error: String(errOut || err.message).slice(0, 300) });
+        resolve({ ok: true });
+        setTimeout(() => { app.relaunch(); app.exit(0); }, 300);
+      });
+  });
+}
+ipcMain.handle('upd:check', () => check());
+ipcMain.handle('upd:install', () => install());
+ipcMain.handle('upd:setRepo', (_e, repo) => {
+  if (!isLocal) return false;
+  const r = String(repo || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+  fs.writeFileSync(updFile, JSON.stringify({ repo: r, branch: updConf().branch || 'main' }, null, 2)); return true;
+});
+ipcMain.handle('app:restart', () => { app.relaunch(); app.exit(0); });
+async function autoCheck() {
+  const info = await check();
+  if (info.available && main) main.webContents.send('upd:available', info);
+}
+
+app.whenReady().then(() => { create(); setTimeout(autoCheck, 6000); setInterval(autoCheck, 10 * 60 * 1000); });
 app.on('window-all-closed', () => app.quit());

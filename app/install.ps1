@@ -49,6 +49,7 @@ try {
   New-Item -ItemType Directory -Force -Path $appDir | Out-Null
   Copy-Item (Join-Path $root 'app\shell\main.js') $appDir -Force
   Copy-Item (Join-Path $root 'app\shell\package.json') $appDir -Force
+  Copy-Item (Join-Path $root 'app\shell\preload.js') $appDir -Force
   Copy-Item $icon (Join-Path $appDir 'icon.ico') -Force
   [IO.File]::WriteAllText((Join-Path $appDir 'config.json'), (@{ home = $home2 } | ConvertTo-Json))
   $target = $exe; $targetArgs = "--home=`"$home2`""

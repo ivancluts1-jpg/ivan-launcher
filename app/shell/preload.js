@@ -1,0 +1,10 @@
+// lets the launcher page ask the app to check for updates and restart
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('ivanApp', {
+  isApp: true,
+  check: () => ipcRenderer.invoke('upd:check'),
+  install: () => ipcRenderer.invoke('upd:install'),
+  setRepo: (repo) => ipcRenderer.invoke('upd:setRepo', repo),
+  restart: () => ipcRenderer.invoke('app:restart'),
+  onUpdate: (cb) => ipcRenderer.on('upd:available', (_e, info) => cb(info))
+});

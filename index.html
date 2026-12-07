@@ -196,6 +196,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
   <nav>
     <button class="nv" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
     <button class="nv" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Library</span><span class="ct" id="libct"></span></button>
+    <button class="nv" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span><span class="ct" id="updDot"></span></button>
     <button class="nv" data-go="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Add a game</span></button>
   </nav>
   <div class="lab">GAMES</div>
@@ -389,6 +390,7 @@ function route(){
   if(h==='library') html=library();
   else if(h==='add') html=addPage();
   else if(h==='help') html=helpHTML();
+  else if(h==='settings'){ html=settingsHTML(); setTimeout(fillSettings,0); }
   else if(h.startsWith('game-')&&byId(h.slice(5))){ curGame=byId(h.slice(5)); html=gamePage(curGame); }
   else { html=home(); on='home'; }
   view.innerHTML=html; view.scrollTop=0;
@@ -510,7 +512,7 @@ view.addEventListener('change',e=>{
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
-  if(f==='action'){ const start={reset:15,save:30,speed:10,giant:15,freeze:8,cash:25}; r.amount=start[r.action]||1; }
+  if(f==='action'){ const start={reset:60,save:30,speed:10,giant:15,freeze:8,cash:25}; r.amount=start[r.action]||1; }
   saveRules(curGame,R); if(f==='action') redrawRules();
 });
 $('pexit').onclick=stop;
@@ -574,9 +576,59 @@ function onLive(msg){
   if($('feedlist')) $('feedlist').innerHTML=feedHTML();
 }
 
-/* ---------- updates ---------- */
+/* ---------- app updates (inside the IVAN LAUNCHER app) ---------- */
+const APP=window.ivanApp||null; let updInfo=null, updating=false;
+function settingsHTML(){
+  return `<h1 class="big">Settings</h1><div class="sub">Updates and app stuff.</div>
+  <div class="gp" style="grid-template-columns:minmax(0,1fr)"><div class="box" style="max-width:760px">
+    <div class="st"><h4 class="big">${ICONS.reset} App updates</h4><span class="pill" id="updPill">Checking</span></div>
+    ${APP?`<p style="color:var(--dim);font-size:14px;margin-top:6px">When a new version is pushed to GitHub, a button shows up here and at the top of the app. Click it and the app updates and restarts by itself.</p>
+    <div class="field"><label for="f_repo">Where updates come from (GitHub, like yourname/ivan-launcher)</label><input id="f_repo" placeholder="yourname/ivan-launcher"></div>
+    <div class="stats" id="updStats"></div>
+    <div class="btns" style="margin-top:14px"><button class="smallbtn" id="updCheck" style="margin:0">Check for updates</button><button class="play" id="updGo" style="display:none">Update and restart</button><button class="smallbtn" id="appRestart" style="margin:0">Restart app</button></div>
+    <p id="updMsg" style="color:var(--dim);font-size:14px;margin-top:10px"></p>`
+    :`<p style="color:var(--dim);font-size:14px;margin-top:6px">You are using IVAN LAUNCHER in a browser. Reload the page to get the newest version. The desktop app can update itself with one click.</p>`}
+  </div></div>`;
+}
+async function fillSettings(){
+  if(!APP||!$('updPill')) return;
+  const info=await APP.check(); updInfo=info; showUpd();
+  if($('f_repo')&&info.repo!==undefined&&document.activeElement!==$('f_repo')) $('f_repo').value=info.repo||'';
+}
+function showUpd(){
+  const i=updInfo||{};
+  $('updDot').textContent=i.available?'NEW':'';
+  $('ver').textContent='IVAN LAUNCHER v'+(i.current||'');
+  if(i.available&&!updating){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${i.latest} is ready${i.notes?': '+i.notes:''}. Click to update and restart`; u.onclick=doUpdate; }
+  if(!$('updPill')) return;
+  $('updPill').textContent=i.available?'Update ready':i.error?'Problem':i.repo?'Up to date':'Not set up';
+  $('updPill').classList.toggle('ok',!!i.available||(!i.error&&!!i.repo));
+  $('updStats').innerHTML=`<div><b>${esc(i.current||'?')}</b>Your version</div><div><b>${esc(i.latest||'?')}</b>Newest version</div>`;
+  $('updGo').style.display=i.available?'inline-flex':'none';
+  $('updMsg').textContent=i.error||i.note||(i.available?(i.notes||''):'You have the newest version.');
+}
+async function doUpdate(){
+  if(!APP||updating) return; updating=true;
+  const u=$('upd'); u.style.display='block'; u.textContent='Updating... the app will restart by itself'; u.onclick=null;
+  if($('updMsg')) $('updMsg').textContent='Downloading the update...';
+  const r=await APP.install();
+  if(!r.ok){ updating=false; u.textContent='Update did not work. Click to try again'; u.onclick=doUpdate; if($('updMsg')) $('updMsg').textContent=r.error||'Something went wrong.'; toast('Update did not work'); }
+}
+if(APP){
+  APP.onUpdate(info=>{ updInfo=info; showUpd(); });
+  APP.check().then(i=>{ updInfo=i; showUpd(); });
+  view.addEventListener('click',async e=>{
+    if(e.target.id==='updCheck'){ $('updMsg').textContent='Checking...'; await fillSettings(); }
+    if(e.target.id==='updGo') doUpdate();
+    if(e.target.id==='appRestart') APP.restart();
+  });
+  view.addEventListener('change',async e=>{ if(e.target.id==='f_repo'){ await APP.setRepo(e.target.value); toast('Saved'); fillSettings(); } });
+}
+
+/* ---------- updates (browser) ---------- */
 let firstVer=null;
 async function checkUpdate(){
+  if(APP) return;
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
     if(!firstVer){ firstVer=v.version; $('ver').textContent='IVAN LAUNCHER v'+v.version; return; }
     if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
@@ -590,6 +642,11 @@ for(const g of GAMES){
   if(g.actions&&g.actions.save&&!R.some(r=>r.action==='save')&&!R.some(r=>String(r.name).toLowerCase()==='watermelon love')){
     const i=R.findIndex(r=>r.type==='othergift'); R.splice(i<0?R.length:i,0,{type:'gift',name:'Watermelon Love',coins:1000,action:'save',amount:30}); LS.set('ivanonly.rules.'+g.id,R); }
   LS.set('ivanonly.added.save.'+g.id,true);
+}
+// resets now count down 60 seconds
+for(const g of GAMES){
+  const R=LS.get('ivanonly.rules.'+g.id,null); if(!Array.isArray(R)||LS.get('ivanonly.reset60.'+g.id,false)) continue;
+  R.forEach(r=>{ if(r.action==='reset') r.amount=60; }); LS.set('ivanonly.rules.'+g.id,R); LS.set('ivanonly.reset60.'+g.id,true);
 }
 route(); setTF(false); liveConnect(); checkUpdate(); setInterval(checkUpdate,120000);
 }

@@ -59,7 +59,7 @@ window.GAMES = [
       { type: 'gift', name: 'Cap', coins: 99, action: 'freeze', amount: 8 },
       { type: 'gift', name: 'Hand Heart', coins: 100, action: 'nuke', amount: 1 },
       { type: 'gift', name: 'Corgi', coins: 299, action: 'giant', amount: 15 },
-      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 15 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
       { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 30 },
       { type: 'othergift', action: 'auto', amount: 1 }
     ]

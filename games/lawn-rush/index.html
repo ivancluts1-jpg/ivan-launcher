@@ -37,17 +37,23 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:cro
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner .a{font-size:64px;color:#ffe36e}
 #banner .b{font-size:24px;font-weight:900}
-#reset{position:absolute;left:50%;top:170px;transform:translateX(-50%) scale(.6);opacity:0;transition:all .25s;background:#2a0d0dee;border:4px solid #ff5d5d;border-radius:22px;padding:14px 30px 18px;text-align:center;min-width:360px;box-shadow:0 10px 40px #000a}
-#reset.on{opacity:1;transform:translateX(-50%) scale(1)}
-#reset .t{font-size:26px;color:#ffd0d0}
-#reset .n{font-size:84px;line-height:1;color:#fff;text-shadow:0 4px 0 #6a1010}
-#reset .bar{height:10px;border-radius:6px;background:#0006;overflow:hidden;margin:6px 0 10px}
+#reset{position:absolute;left:50%;top:150px;transform:translateX(-50%) scale(.6);opacity:0;transition:all .25s;background:#2a0d0df2;border:5px solid #ff5d5d;border-radius:26px;padding:16px 34px 20px;text-align:center;width:min(520px,90vw);box-shadow:0 10px 50px #000c;pointer-events:none}
+#reset.on{opacity:1;transform:translateX(-50%) scale(1);animation:shakebox 1s ease-in-out infinite}
+@keyframes shakebox{0%,100%{rotate:0deg}25%{rotate:-1.2deg}75%{rotate:1.2deg}}
+#reset .t{font-size:20px;color:#ffc4c4;letter-spacing:1px}
+#reset .save{display:flex;align-items:center;justify-content:center;gap:16px;margin:6px 0 2px}
+#reset .save img{width:110px;height:110px;object-fit:contain;filter:drop-shadow(0 6px 10px #000a);animation:bob 0.8s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-4px) scale(1)}to{transform:translateY(4px) scale(1.08)}}
+#reset .big2{font-size:84px;line-height:1;color:#ffe36e;text-shadow:0 5px 0 #6a1010}
+#reset .gname{font:900 22px Nunito,sans-serif;color:#a6f04a;margin-bottom:6px}
+#reset .row2{display:flex;align-items:center;gap:12px}
+#reset .n{font-size:44px;line-height:1;color:#fff;min-width:64px;text-shadow:0 3px 0 #6a1010}
+#reset .bar{flex:1;height:14px;border-radius:8px;background:#0006;overflow:hidden}
 #reset .bar i{display:block;height:100%;background:#ff5d5d;width:100%}
-#reset .how{font:900 18px Nunito,sans-serif;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
-#reset .how img{width:34px;height:34px;object-fit:contain}
-#reset .how b{color:#a6f04a}
-#reset.saved{background:#0d2a12ee;border-color:#a6f04a}
-#reset.saved .n{text-shadow:0 4px 0 #1d4a12;color:#a6f04a}
+#reset .how{font:900 17px Nunito,sans-serif;margin-top:8px;color:#fff}
+#reset.saved{background:#0d2a12f2;border-color:#a6f04a;animation:none}
+#reset.saved .big2{color:#a6f04a;text-shadow:0 5px 0 #1d4a12}
+#reset.saved .n{color:#a6f04a;text-shadow:none}
 #fx{position:absolute;left:24px;top:122px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #fx span{font:900 15px Nunito,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
 #fx .shield{border-color:#6ac7ff;color:#bfe6ff}#fx .speed{border-color:#ffe36e;color:#ffe36e}#fx .giant{border-color:#a6f04a;color:#c8ff7a}#fx .freeze{border-color:#9ad8ff;color:#d8f1ff}
@@ -93,7 +99,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   <div id="lvl" class="big"><span id="lv">LEVEL 1</span><small id="cutw">Trimmer 1.0 m wide</small></div>
   <div id="feed"></div>
   <div id="banner"><div class="a big" id="ba"></div><div class="b" id="bb"></div></div>
-  <div id="reset"><div class="t big" id="rt">FIELD RESET IN</div><div class="n big" id="rn">10</div><div class="bar"><i id="rb"></i></div><div class="how" id="rh"></div></div>
+  <div id="reset"><div class="t big" id="rt">RESET INCOMING</div><div class="save" id="rimg"></div><div class="big2 big" id="rbig">SAVE?!</div><div class="gname" id="rg"></div><div class="row2"><div class="n big" id="rn">60</div><div class="bar"><i id="rb"></i></div></div><div class="how" id="rh"></div></div>
   <div id="fx"></div>
   <div id="upd">New update ready! Click to load it</div>
 </div>
@@ -535,7 +541,7 @@ function doAction(act,user,pic,count=1){
     case 'reset': {
       if(timers.shield>0){ banner('SHIELD!',`It blocked ${name}'s reset`); feed(pic,`<b>${esc(name)}</b> tried to reset, but the shield blocked it`); sfx('buy'); break; }
       if(resetPending){ feed(pic,`<b>${esc(name)}</b> wants a reset too`); break; }
-      const secs=Math.max(5,Math.min(120,n<5?15:n));
+      const secs=Math.max(5,Math.min(300,n<5?60:n));
       resetPending={left:secs,total:secs,name}; showReset(); sfx('wind');
       feed(pic,`<b>${esc(name)}</b> started a FIELD RESET!`); break; }
     case 'save': {
@@ -587,16 +593,26 @@ function doFullReset(name){
   newField(); levelDone=false; effects.push({type:'grow',x:player.x,z:player.z,t:0,r:30}); shake=0.8; flash();
   banner('FIELD RESET!',`${name} grew ALL the grass back`); feed('',`<b>${esc(name)}</b> reset the whole field!`); sfx('grow');
 }
-function saveGiftsHTML(){
-  const R=rules().filter(r=>r.action==='save');
-  if(!R.length) return 'Nobody can save it!';
-  const list=R.slice(0,3).map(r=>{ if(r.type!=='gift') return `<b>${esc({follow:'a follow',share:'a share',subscribe:'a sub',like:'likes',chat:r.command||'chat'}[r.type]||r.type)}</b>`;
-    const img=window.giftPicture?giftPicture(r.name):''; return `${img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:''}<b>${esc(r.name)}</b>`; });
-  return 'Send '+list.join(' or ')+' to SAVE it!';
+function saveGifts(){ return rules().filter(r=>r.action==='save'); }
+function showReset(){
+  const el=document.getElementById('reset'), R=saveGifts(), g=R.find(r=>r.type==='gift');
+  el.classList.remove('saved');
+  document.getElementById('rt').textContent=`${resetPending.name.toUpperCase()} SENT A FIELD RESET`;
+  document.getElementById('rbig').textContent='SAVE?!';
+  const img=g&&window.giftPicture?giftPicture(g.name):'';
+  document.getElementById('rimg').innerHTML=img?`<img src="${esc(img)}" alt="" onerror="this.remove()">`:'';
+  const names=R.slice(0,3).map(r=>r.type==='gift'?r.name:({follow:'a follow',share:'a share',subscribe:'a sub',like:'likes',chat:r.command||'chat'}[r.type]||r.type));
+  document.getElementById('rg').textContent=names.length?'Send '+names.join(' or '):'Nobody can save it!';
+  document.getElementById('rh').textContent='to SAVE the field before it grows back!';
+  el.classList.add('on');
 }
-function showReset(){ const el=document.getElementById('reset'); el.classList.remove('saved'); document.getElementById('rt').textContent=`${resetPending.name.toUpperCase()} STARTED A RESET`; document.getElementById('rh').innerHTML=saveGiftsHTML(); el.classList.add('on'); }
-function savedReset(name){ const el=document.getElementById('reset'); el.classList.add('saved'); document.getElementById('rt').textContent='SAVED!'; document.getElementById('rn').textContent='✓';
-  document.getElementById('rh').innerHTML=`<b>${esc(name)}</b> saved the field`; document.getElementById('rb').style.width='0%'; setTimeout(()=>el.classList.remove('on'),2500); }
+function savedReset(name){
+  const el=document.getElementById('reset'); el.classList.add('saved');
+  document.getElementById('rt').textContent='THE FIELD IS SAFE'; document.getElementById('rbig').textContent='SAVED!';
+  document.getElementById('rg').textContent=`${name} saved it`; document.getElementById('rh').textContent='';
+  document.getElementById('rn').textContent='\u2713'; document.getElementById('rb').style.width='0%';
+  setTimeout(()=>el.classList.remove('on'),3000);
+}
 function handleLive(msg){
   const ev=msg.event||msg.type, d=msg.data||msg, name=d.nickname||d.uniqueId||'viewer', pic=d.profilePictureUrl||'';
   const R=rules();
