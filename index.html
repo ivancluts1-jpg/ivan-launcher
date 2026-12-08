@@ -522,7 +522,7 @@ view.addEventListener('change',e=>{
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
-  if(f==='action'){ const start={reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10}; r.amount=start[r.action]||1; }
+  if(f==='action'){ const start={reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1}; r.amount=start[r.action]||1; }
   saveRules(curGame,R); if(f==='action') redrawRules();
 });
 $('pexit').onclick=stop;
