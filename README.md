@@ -27,6 +27,11 @@ To remove the app, run `app/Uninstall IVAN LAUNCHER.bat`. Your games and saves s
    (The "Add a game" page on the website shows the same steps.)
 4. Double click `push-update.bat`.
 
+## How every game should look
+Every IVAN LAUNCHER game is made realistic like Bomb Dash: 3D with real sunlight and shadows, a sky with clouds,
+smooth rounded shapes, glow effects, a lively crowd or world, fireworks and confetti for big moments,
+a smooth camera, and the SAVE?! popup for RESET and SAVE. Bomb Dash (games/bomb-dash) is the example to copy from.
+
 ## RESET and SAVE in every game
 Every game uses `shared/save-reset.js`. A RESET gift starts a 60 second SAVE?! countdown with the SAVE gift's picture.
 A SAVE gift stops it. Viewers can go back and forth as much as they want.

@@ -136,7 +136,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
     <h2>Keys</h2>
     <p>Click the game to grab the mouse. W A S D runs. Space jumps. Shift runs faster. The mouse looks around. Esc opens this menu. T opens settings and test gifts.</p>
     <h2>The bomb</h2>
-    <p>You are holding a bomb that blows up after 20 seconds. Reach the next green checkpoint to level up and the timer goes back to 20. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If the bomb falls in the water or blows up, you go back to your last checkpoint. If you fall in the water, you go back too, but the bomb keeps ticking.</p>
+    <p>You are holding a bomb that blows up after 20 seconds. Reach the next green checkpoint to level up and the timer goes back to 20. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If the bomb falls in the water, it pops back onto the course so you can grab it. If you beat a level with more than 20 seconds, you keep your extra time. If the bomb blows up or you fall in the water, you go back to your last checkpoint with a fresh 20 seconds.</p>
     <h2>Live viewers</h2>
     <p>Gifts can add time, take time away, level you up or down, SMACK you with a giant glove, knock the bomb out of your hands, blow it up, give you speed or moon jumps, or freeze you. A RESET gift starts a 60 second countdown that sends you back to level 1, unless someone sends the SAVE gift.</p>
   </div>
@@ -696,59 +696,59 @@ let lastType='';
 function genPart(type,z,R,k,plat){
   if(type==='gaps'){
     const n=4+Math.floor(k*2);
-    for(let j=0;j<n;j++){ const s=2.8-k*0.8; z+=1.3+k*1.2+R()*0.4+s/2;
-      plat((R()-.5)*3*(0.4+k),(R()-.5)*0.9*k,z,s,s); z+=s/2; }
-    z+=1.4+k*0.6;
+    for(let j=0;j<n;j++){ const sz=3.3-k*0.7; z+=1.0+k*0.9+R()*0.3+sz/2;
+      plat((R()-.5)*2.4*(0.3+k),(R()-.5)*0.6*k,z,sz,sz); z+=sz/2; }
+    z+=1.2+k*0.5;
   } else if(type==='sweeper'){
-    const L=k>0.45?21:15, n=k>0.45?2:1; z+=1;
+    const L=k>0.5?20:15, n=k>0.5?2:1; z+=1;
     plat(0,0,z+L/2,10,L);
-    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(1.1+k*1.5)*(R()<.5?-1:1);
-      objs.push({kind:'bar',px:0,py:0.55,pz,half:4.9,w,ph:R()*6}); }
-    z+=L+1.3;
+    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(0.85+k*0.9)*(R()<.5?-1:1);
+      objs.push({kind:'bar',px:0,py:0.5,pz,half:4.9,w,ph:R()*6}); }
+    z+=L+1.2;
   } else if(type==='balls'){
-    const n=3+Math.floor(k*2), Rr=1.3;
-    z+=Rr+0.9;
-    for(let j=0;j<n;j++){ if(j) z+=2.9+k*0.7+R()*0.2; objs.push({kind:'ball',cx:(R()-.5)*1.6*k,cy:-0.6,cz:z,R:Rr,slide:3+k*6}); }
-    z+=Rr+1.2+k*0.4;
+    const n=3+Math.floor(k*2), Rr=1.4;
+    z+=Rr+0.8;
+    for(let j=0;j<n;j++){ if(j) z+=2.75+k*0.45+R()*0.15; objs.push({kind:'ball',cx:(R()-.5)*1.2*k,cy:-0.6,cz:z,R:Rr,slide:1.8+k*3}); }
+    z+=Rr+1.1+k*0.3;
   } else if(type==='hammers'){
-    const L=13+k*5, w=2.4-k*0.7; z+=1;
+    const L=14+k*4, w=2.9-k*0.5; z+=1;
     plat(0,0,z+L/2,w,L);
-    const n=2+Math.floor(k*3);
+    const n=2+Math.floor(k*2);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.7)/(n+0.4);
-      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.75,amp:1.05,w:1.6+k*1.4,ph:j*1.4+R()});
+      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.7,amp:0.95,w:1.25+k*0.9,ph:j*1.4+R()});
       addBox({cx:-3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:0,cy:6.6,cz:pz,sx:7.2,sy:0.4,sz:0.4,color:COLORS.white,deco:true}); }
-    z+=L+1.3;
+    z+=L+1.2;
   } else if(type==='pushers'){
-    const L=15+k*5, n=3+Math.floor(k*2); z+=1;
-    plat(0,0,z+L/2,3.4,L);
+    const L=15+k*4, n=3+Math.floor(k*1.5); z+=1;
+    plat(0,0,z+L/2,4.2,L);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.6)/(n+0.2), side=j%2?1:-1;
-      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,1.4+k*1.5,R()*6),pusher:true});
+      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,1.0+k*1.0,R()*6),pusher:true});
       addBox({cx:side*5.6,cy:0.8,cz:pz,sx:0.6,sy:2.4,sz:2.4,color:COLORS.dark,deco:true}); }
-    z+=L+1.3;
+    z+=L+1.2;
   } else if(type==='movers'){
     const n=3+Math.floor(k*2);
-    for(let j=0;j<n;j++){ z+=1.2+k*0.6+1.4; plat(0,0,z,2.8,2.8,mover('x',2.2+k*1.3,0.85+k*0.9,j*1.2+R()*0.5)); z+=1.4; }
-    z+=1.5;
+    for(let j=0;j<n;j++){ z+=1.0+k*0.4+1.6; plat(0,0,z,3.2,3.2,mover('x',1.6+k*0.9,0.65+k*0.6,j*1.2+R()*0.5)); z+=1.6; }
+    z+=1.3;
   } else if(type==='disk'){
-    const Rd=5.4, w=(0.45+k*0.6)*(R()<.5?-1:1); z+=Rd+0.9;
+    const Rd=5.6, w=(0.35+k*0.4)*(R()<.5?-1:1); z+=Rd+0.8;
     objs.push({kind:'disk',cx:0,cz:z,R:Rd,top:0,w});
-    if(k>0.15) objs.push({kind:'bar',px:0,py:0.55,pz:z,half:Rd-0.3,w:-w*2.2,ph:0,onDisk:true});
-    z+=Rd+1.1;
+    if(k>0.4) objs.push({kind:'bar',px:0,py:0.5,pz:z,half:Rd-0.3,w:-w*2,ph:0,onDisk:true});
+    z+=Rd+1.0;
   }
   return z;
 }
 // a level = 3 obstacle parts with little rest platforms between them (about 15 seconds)
 function genSection(i){
-  const R=rng(1000+i*7919), k=Math.min(1,i/42);
+  const R=rng(1000+i*7919), k=Math.min(0.8,i/60);
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
   const EARLY=[['gaps','sweeper','balls'],['movers','gaps','hammers'],['sweeper','disk','pushers']];
   let list=i<EARLY.length?EARLY[i]:[];
   while(list.length<3){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
   lastType=list[2];
   let z=cursorZ;
-  list.forEach((t,j)=>{ z=genPart(t,z,R,k,plat); if(j<2){ plat(0,0,z+1.6,3.4,3.2); z+=3.2; } });
+  list.forEach((t,j)=>{ z=genPart(t,z,R,k,plat); if(j<2){ plat(0,0,z+3.5,4,7); z+=7; } });
   placePad(z,i+1===LEVELS);
   sections++;
 }
@@ -761,17 +761,17 @@ let cp=0, won=false, holding=true, fuse=FUSE, time=0, paused=false, started=fals
 const timers={speed:0,moon:0,freeze:0};
 const B={x:0,y:0,z:0,vx:0,vy:0,vz:0,spin:0,ground:null};
 let camRoll=0, camDip=0, camDipV=0, bobAmp=0, swayS=[0,0], holdDrop=0, gloves=[];
-function respawn(keepFuse){
+function respawn(keepFuse,keepExtra){
   ensureCourse(cp); const p=pads[cp];
   P.x=p.x; P.y=p.top+0.01; P.z=p.z-0.6; P.vx=P.vy=P.vz=0; P.yaw=0; P.pitch=-0.08; P.alive=true; P.ground=null;
-  if(!keepFuse) fuse=FUSE;
+  if(!keepFuse) fuse=keepExtra?Math.max(fuse,FUSE):FUSE;
   holding=true; won=cp>=LEVELS;
   G.level=cp+1; save();
 }
-function setLevel(n,resetFuse){
+function setLevel(n,resetFuse,keepExtra){
   cp=Math.max(0,Math.min(LEVELS,n)); ensureCourse(cp);
   if(cp+1>G.best) G.best=cp+1;
-  respawn(!resetFuse);
+  respawn(!resetFuse,keepExtra);
 }
 
 /* ---------- object state at time t ---------- */
@@ -848,15 +848,15 @@ function stepPlayer(dt){
 }
 function reachCheckpoint(i){
   if(!holding) return;
-  const n=i-cp; cp=i; fuse=FUSE; G.level=cp+1; if(G.level>G.best) G.best=G.level; save(); ensureCourse(cp);
+  const n=i-cp; cp=i; const extra=fuse>FUSE; fuse=Math.max(fuse,FUSE); G.level=cp+1; if(G.level>G.best) G.best=G.level; save(); ensureCourse(cp);
   { const pd=pads[cp]; confetti(pd.x,1,pd.z,cp>=LEVELS?400:120); cheer(cp>=LEVELS?2:1); fireworks(pd.x,pd.z+14,cp>=LEVELS?12:3); }
   if(cp>=LEVELS){ won=true; banner('YOU WIN!',`You beat all ${LEVELS} levels`); sfx('level'); setTimeout(()=>sfx('level'),300);
     return; }
-  banner(`LEVEL ${G.level}!`, n>1?`Skipped ${n-1} level${n>2?'s':''}. Bomb reset to ${FUSE}s`:`Bomb reset to ${FUSE} seconds`); sfx('level');
+  banner(`LEVEL ${G.level}!`, extra?`You kept your ${fuse.toFixed(1)} seconds`:`Bomb back to ${FUSE} seconds`); sfx('level');
 }
 function dropBomb(toss){
   if(!holding||!P.alive||won) return;
-  holding=false; const e=eyePos(), f=fwdVec();
+  holding=false; B.safe=P.ground&&P.ground.kind==='box'&&!P.ground.move&&!P.ground.pusher?{x:P.x,z:P.z,o:null}:P.ground?{o:P.ground}:{x:pads[cp].x,z:pads[cp].z,o:null}; const e=eyePos(), f=fwdVec();
   B.x=e[0]+f[0]*0.9; B.y=e[1]-0.6; B.z=e[2]+f[2]*0.9; B.spin=0; B.ground=null; B.cd=1.0;
   const side=(Math.random()-.5)*2.5;
   const fl=Math.hypot(f[0],f[2])||1; B.vx=P.vx*0.8+f[0]/fl*(toss?5:3)+Math.cos(P.yaw)*side; B.vz=P.vz*0.8+f[2]/fl*(toss?5:3)-Math.sin(P.yaw)*side; B.vy=4.5+Math.random()*2;
@@ -883,9 +883,15 @@ function stepBomb(dt){
         if(B.y-rb<=sy&&B.y-rb>=sy-0.6){ B.y=sy+rb; B.vy=Math.abs(B.vy)>2.5?-B.vy*0.4:0; if(d>1e-3){ B.vx+=dx/d*o.slide*dt*4; B.vz+=dz/d*o.slide*dt*4; } B.ground=o; } } }
     else if(o.kind==='disk'){ const d=Math.hypot(B.x-o.cx,B.z-o.cz); if(d<o.R&&B.y-rb<=o.top+0.02&&B.y-rb>=o.top-0.5&&B.vy<=0){ B.y=o.top+rb; B.vy=Math.abs(B.vy)>2.5?-B.vy*0.35:0; B.vx*=1-Math.min(1,3*dt); B.vz*=1-Math.min(1,3*dt); B.ground=o; } }
   }
-  if(B.y<WATER_Y&&P.alive){ // bomb lost in the water
+  if(B.ground){ const g=B.ground; if(g.kind==='box'&&!g.move&&!g.pusher) B.safe={x:B.x,z:B.z,o:null}; else B.safe={o:g}; }
+  if(B.y<WATER_Y&&P.alive){ // bomb fell in the water: it pops back onto the course
     for(let k=0;k<50;k++) spawn(waterP,B.x,WATER_Y,B.z,(Math.random()-.5)*4,4+Math.random()*5,(Math.random()-.5)*4,1);
-    sfx('splash'); P.alive=false; P.deadT=2; P.after='boom'; banner('BOMB IN THE WATER!','Back to your checkpoint'); return; }
+    sfx('splash');
+    let tx,tz; const sf=B.safe;
+    if(sf&&sf.o){ if(sf.o.kind==='box'){ const p2=boxPos(sf.o,time); tx=p2[0]; tz=p2[2]; } else { tx=sf.o.cx!==undefined?sf.o.cx:P.x; tz=sf.o.cz!==undefined?sf.o.cz:P.z; } }
+    else if(sf){ tx=sf.x; tz=sf.z; } else { tx=P.x; tz=P.z; }
+    B.x=tx; B.z=tz; B.y=6; B.vx=B.vz=0; B.vy=0; B.ground=null; B.cd=0.3;
+    banner('IT CAME BACK!','The bomb popped out of the water. Grab it!'); return; }
   B.cd=Math.max(0,(B.cd||0)-dt);
   if(P.alive&&B.cd<=0&&Math.hypot(P.x-B.x,P.z-B.z)<1.2&&Math.abs(B.y-(P.y+0.6))<1.4){ holding=true; banner('GOT IT!','Keep going'); sfx('pick'); }
 }
@@ -955,7 +961,7 @@ function doAction(act,user,pic,count=1){
   switch(act){
     case 'addtime': { const s=Math.min(60,n); fuse=Math.min(99,fuse+s); banner(`+${s}s`,`${name} gave you more time`); feed(pic,`<b>${esc(name)}</b> added ${s} seconds`); sfx('level'); break; }
     case 'removetime': { const s=Math.min(60,n); fuse=Math.max(0.5,fuse-s); banner(`-${s}s`,`${name} took your time`); feed(pic,`<b>${esc(name)}</b> took away ${s} seconds`); sfx('bonk'); break; }
-    case 'levelup': { const k=Math.min(10,n); if(won){ feed(pic,`<b>${esc(name)}</b> tried to level you up`); break; } setLevel(cp+k,true); if(won){ banner('YOU WIN!',`${name} sent you to the finish`); break; } banner(`LEVEL UP!`,`${name} sent you to level ${G.level}`); feed(pic,`<b>${esc(name)}</b> leveled you up ${k>1?k+' times':''}`); sfx('level'); break; }
+    case 'levelup': { const k=Math.min(10,n); if(won){ feed(pic,`<b>${esc(name)}</b> tried to level you up`); break; } setLevel(cp+k,true,true); if(won){ banner('YOU WIN!',`${name} sent you to the finish`); break; } banner(`LEVEL UP!`,`${name} sent you to level ${G.level}`); feed(pic,`<b>${esc(name)}</b> leveled you up ${k>1?k+' times':''}`); sfx('level'); break; }
     case 'leveldown': { const k=Math.min(10,n); if(cp===0){ feed(pic,`<b>${esc(name)}</b> tried to level you down`); break; }
       setLevel(cp-k,false); banner(`LEVEL DOWN!`,`${name} sent you back to level ${G.level}`); feed(pic,`<b>${esc(name)}</b> leveled you down`); sfx('bonk'); break; }
     case 'drop': if(holding&&P.alive&&!won){ dropBomb(true); feed(pic,`<b>${esc(name)}</b> knocked the bomb out of your hands!`); } else feed(pic,`<b>${esc(name)}</b> tried to make you drop it`); break;
@@ -1079,7 +1085,7 @@ function update(dt){
     if(fuse<=0){ fuse=0; explode(); }
   } else {
     P.deadT-=dt;
-    if(P.deadT<=0){ respawn(P.after==='splash'); if(P.after==='splash'&&fuse<3) fuse=3; }
+    if(P.deadT<=0) respawn(false);
   }
   stepP(fireP,dt,-1.5,2.2); stepP(waterP,dt,18); stepP(confP,dt,5,2.5); stepP(sparkP,dt,5,1.3); stepP(flashP,dt,0,0); stepRockets(dt); crowdFlashes();
   const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0); camRoll+=((P.alive&&P.ground?-strafe*0.022:0)-camRoll)*Math.min(1,dt*7);
