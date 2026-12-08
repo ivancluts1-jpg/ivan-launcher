@@ -307,7 +307,7 @@ function ruleRow(g,r,i){
   let extra='';
   if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
-  const amt=(r.action==='none'||r.action==='auto'||r.action==='save')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
+  const amt=(r.action==='none'||r.action==='auto'||r.action==='save'||r.action==='explode')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
   return `<div class="rule">${icon}<div class="rt"><b>${title}</b><span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
    <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
    <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
@@ -352,7 +352,7 @@ function gamePage(g){
       <div class="box" id="statusbox">${statusHTML(g)}</div>
       <div class="box">${connHTML()}</div>
       <div class="box"><div class="st"><h4 class="big">${ICONS.reset} Start over</h4></div>
-        <p style="color:var(--dim);font-size:14px">Start the field over from level 1. You keep your cash and upgrades.</p>
+        <p style="color:var(--dim);font-size:14px">${esc(g.startOverText||'Start the game over from level 1.')}</p>
         <button class="smallbtn" data-startover="${esc(g.id)}">Start over</button></div>
       <div class="box"><h4 class="big">Controls</h4>${rows(g.controls)}
         <div class="stats"><div><b>${store.plays[g.id]||0}</b>Times played</div><div><b>${ago(store.last[g.id])}</b>Last played</div></div></div>
@@ -522,7 +522,7 @@ view.addEventListener('change',e=>{
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
-  if(f==='action'){ const start={reset:60,save:30,speed:10,giant:15,freeze:8,cash:25}; r.amount=start[r.action]||1; }
+  if(f==='action'){ const start={reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10}; r.amount=start[r.action]||1; }
   saveRules(curGame,R); if(f==='action') redrawRules();
 });
 $('pexit').onclick=stop;

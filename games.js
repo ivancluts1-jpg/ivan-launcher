@@ -22,6 +22,7 @@ window.GAMES = [
     path: 'games/lawn-rush/index.html',
     cover: 'games/lawn-rush/cover.jpg',
     saveKey: 'ivanonly.save.v1',
+    startOverText: 'Start the field over from level 1. You keep your cash and upgrades.',
     about: 'Cut a giant 3D lawn with your trimmer. Viewers send robot mowers, tornados and nukes to help, or grow the grass back to fight you.',
     controls: [
       ['Click', 'Grab the mouse'],
@@ -63,6 +64,59 @@ window.GAMES = [
       { type: 'gift', name: 'Corgi', coins: 299, action: 'giant', amount: 15 },
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
       { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 30 },
+      { type: 'othergift', action: 'auto', amount: 1 }
+    ]
+  },
+  {
+    id: 'bomb-dash',
+    name: 'Bomb Dash',
+    genre: 'Obstacle course',
+    tags: ['3D', 'First person', 'TikFinity', 'Gifts'],
+    status: 'Ready',
+    added: '2026-12-07',
+    path: 'games/bomb-dash/index.html',
+    cover: 'games/bomb-dash/cover.jpg',
+    saveKey: 'ivanonly.bombdash.v1',
+    startOverText: 'Go back to level 1. Your best level stays.',
+    about: 'Run a crazy obstacle course over the water in first person while holding a bomb. It blows up after 20 seconds, and every checkpoint resets the timer. Viewers add time, take time, and level you up or down.',
+    controls: [
+      ['Click', 'Grab the mouse'],
+      ['W A S D', 'Run'],
+      ['Space', 'Jump'],
+      ['Shift', 'Run faster'],
+      ['Mouse', 'Look around'],
+      ['Esc', 'Menu'],
+      ['T', 'Settings and test gifts']
+    ],
+    actions: {
+      addtime:    { label: 'ADD TIME',    desc: 'Adds seconds to the bomb timer. The number is how many seconds.' },
+      removetime: { label: 'TAKE TIME',   desc: 'Takes seconds off the bomb timer. The number is how many seconds.' },
+      levelup:    { label: 'LEVEL UP',    desc: 'Jumps you ahead to the next checkpoint and resets the bomb. The number is how many levels.' },
+      leveldown:  { label: 'LEVEL DOWN',  desc: 'Sends you back a checkpoint. The bomb keeps ticking. The number is how many levels.' },
+      explode:    { label: 'BLOW UP',     desc: 'The bomb blows up right away and you go back to your checkpoint.' },
+      speed:      { label: 'SPEED BOOST', desc: 'You run super fast. The number is how many seconds.' },
+      moon:       { label: 'MOON JUMP',   desc: 'Super high floaty jumps. The number is how many seconds.' },
+      freeze:     { label: 'FREEZE',      desc: 'You can not move. The number is how many seconds.' },
+      reset:      { label: 'RESET',       desc: 'Starts a SAVE?! countdown, then sends you back to level 1. The number is how many seconds the countdown lasts.' },
+      save:       { label: 'SAVE',        desc: 'Stops a reset that is counting down. Viewers can go back and forth: reset, save, reset, save.' },
+      auto:       { label: 'AUTO BY COINS', desc: 'Picks for you: cheap gifts add time, bigger ones take time, then level down, then level up.' },
+      none:       { label: 'NOTHING',     desc: 'This does nothing.' }
+    },
+    rules: [
+      { type: 'follow', action: 'addtime', amount: 3 },
+      { type: 'subscribe', action: 'levelup', amount: 1 },
+      { type: 'share', action: 'addtime', amount: 5 },
+      { type: 'like', every: 100, action: 'removetime', amount: 2 },
+      { type: 'gift', name: 'Rose', coins: 1, action: 'addtime', amount: 2 },
+      { type: 'gift', name: 'Finger Heart', coins: 5, action: 'removetime', amount: 3 },
+      { type: 'gift', name: 'Heart', coins: 10, action: 'speed', amount: 8 },
+      { type: 'gift', name: 'Doughnut', coins: 30, action: 'moon', amount: 10 },
+      { type: 'gift', name: 'Cap', coins: 99, action: 'freeze', amount: 5 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'leveldown', amount: 1 },
+      { type: 'gift', name: 'Hand Heart', coins: 100, action: 'levelup', amount: 1 },
+      { type: 'gift', name: 'Corgi', coins: 299, action: 'explode', amount: 1 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 },
       { type: 'othergift', action: 'auto', amount: 1 }
     ]
   }
