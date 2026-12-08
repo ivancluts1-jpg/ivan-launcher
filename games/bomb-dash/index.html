@@ -46,6 +46,8 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #smack .n{font-size:36px;color:#fff;-webkit-text-stroke:1px #1a0000;text-shadow:0 3px 0 #1a0000;margin-top:-18px}
 #smack.on{animation:smackpop 1s ease-out forwards}
 @keyframes smackpop{0%{transform:translate(-50%,-50%) scale(.2) rotate(calc(var(--r) - 18deg));opacity:1}14%{transform:translate(-50%,-50%) scale(1.18) rotate(var(--r))}24%{transform:translate(-50%,-50%) scale(1) rotate(var(--r))}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1.04) rotate(var(--r));opacity:0}}
+#speed{position:absolute;inset:-20%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,transparent 0deg 3.2deg,rgba(255,255,255,.55) 3.4deg 3.6deg,transparent 3.8deg 7deg);-webkit-mask-image:radial-gradient(circle,transparent 38%,#000 75%);mask-image:radial-gradient(circle,transparent 38%,#000 75%);animation:spin 3s linear infinite;transition:opacity .25s}
+@keyframes spin{to{transform:rotate(360deg)}}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.28) 100%)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels div{position:absolute;left:0;top:0;will-change:transform;font:400 26px 'Lilita One',Impact,sans-serif;color:#fff;background:#13a34acc;border:3px solid #fff;border-radius:14px;padding:2px 14px;white-space:nowrap;text-shadow:0 2px 0 #0a4a20}
@@ -80,6 +82,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <canvas id="c"></canvas>
 <div id="labels"></div>
 <div id="vig"></div>
+<div id="speed"></div>
 <div id="water"></div>
 <div id="flash"></div>
 <div id="smack"><div class="w">SMACK!</div><div class="n"></div></div>
@@ -187,7 +190,7 @@ function rng(seed){let s=(seed*2654435761)>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;
 
 /* ---------- WebGL ---------- */
 const cv=document.getElementById('c');
-const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
 if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:900 24px Nunito;background:#123">This game needs WebGL2.</div>');throw new Error('no webgl2');}
 const HASH='float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
 function prog(vs,fs){
@@ -300,6 +303,63 @@ in float vL; in vec3 vC; uniform vec3 uB; uniform float uFade,uSq; out vec4 o;
 void main(){vec2 q=gl_PointCoord-0.5; if(uSq<0.5&&dot(q,q)>0.25) discard; if(uSq>0.5&&abs(q.y)>0.22) discard;
   float a=uSq>0.5?1.0:smoothstep(0.25,0.12,dot(q,q));
   o=vec4(mix(uB,vC,clamp(vL*uFade+1.0-uFade,0.0,1.0)),a*clamp(vL*3.0,0.0,1.0));}`);
+
+/* screen effects: glow (bloom), colors, soft lens edges */
+const QUAD_VS=`layout(location=0) in vec2 aP; out vec2 vU; void main(){vU=aP*0.5+0.5;gl_Position=vec4(aP,0.0,1.0);}`;
+const P_BRIGHT=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uT; out vec4 o;
+void main(){ vec3 c=texture(uT,vU).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(0.86,1.0,l),1.0); }`);
+const P_BLUR=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uT; uniform vec2 uDir; out vec4 o;
+void main(){ vec3 c=texture(uT,vU).rgb*0.227;
+  c+=(texture(uT,vU+uDir*1.385).rgb+texture(uT,vU-uDir*1.385).rgb)*0.316;
+  c+=(texture(uT,vU+uDir*3.231).rgb+texture(uT,vU-uDir*3.231).rgb)*0.070; o=vec4(c,1.0); }`);
+const P_POST=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uS,uB; uniform float uTime,uHurt; out vec4 o;
+${HASH}
+void main(){ vec2 d=vU-0.5; float r=dot(d,d); float ca=0.0012+r*0.006;
+  vec3 c=vec3(texture(uS,vU+d*ca).r,texture(uS,vU).g,texture(uS,vU-d*ca).b);
+  c+=texture(uB,vU).rgb*0.75;
+  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.12); c=(c-0.5)*1.06+0.5;
+  c*=1.0-r*0.6; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
+  c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.018;
+  o=vec4(c,1.0); }`);
+const post={w:0,h:0};
+function makeTexFB(w,h){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+  for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  return {t,f,w,h}; }
+function ensurePost(w,h){
+  if(post.w===w&&post.h===h) return;
+  for(const k of ['scene','b1','b2']) if(post[k]){ gl.deleteTexture(post[k].t); gl.deleteFramebuffer(post[k].f); }
+  if(post.ms){ gl.deleteFramebuffer(post.ms); gl.deleteRenderbuffer(post.rc); gl.deleteRenderbuffer(post.rd); }
+  const samples=Math.min(4,gl.getParameter(gl.MAX_SAMPLES));
+  post.ms=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms);
+  post.rc=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,post.rc); gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.RGBA8,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,post.rc);
+  post.rd=gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER,post.rd); gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.DEPTH_COMPONENT24,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,post.rd);
+  post.scene=makeTexFB(w,h); post.b1=makeTexFB(Math.max(1,w>>2),Math.max(1,h>>2)); post.b2=makeTexFB(Math.max(1,w>>2),Math.max(1,h>>2));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); post.w=w; post.h=h;
+}
+function fsq(){ gl.bindVertexArray(skyVAO); gl.drawArrays(gl.TRIANGLES,0,3); }
+function runPost(hurt){
+  const w=post.w,h=post.h;
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,post.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,post.scene.f);
+  gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,post.b1.f); gl.viewport(0,0,post.b1.w,post.b1.h);
+  gl.useProgram(P_BRIGHT.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,post.scene.t); gl.uniform1i(P_BRIGHT.u.uT,0); fsq();
+  gl.useProgram(P_BLUR.p); gl.uniform1i(P_BLUR.u.uT,0);
+  for(let i=0;i<3;i++){
+    gl.bindFramebuffer(gl.FRAMEBUFFER,post.b2.f); gl.bindTexture(gl.TEXTURE_2D,post.b1.t); gl.uniform2f(P_BLUR.u.uDir,(1+i)/post.b1.w,0); fsq();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,post.b1.f); gl.bindTexture(gl.TEXTURE_2D,post.b2.t); gl.uniform2f(P_BLUR.u.uDir,0,(1+i)/post.b1.h); fsq(); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,w,h);
+  gl.useProgram(P_POST.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,post.scene.t); gl.uniform1i(P_POST.u.uS,0);
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D,post.b1.t); gl.uniform1i(P_POST.u.uB,2); gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1f(P_POST.u.uTime,time); gl.uniform1f(P_POST.u.uHurt,hurt); fsq();
+  gl.enable(gl.DEPTH_TEST);
+}
+const postOn=()=>S.quality!=='low';
 
 /* shadow map */
 const SHADOW=2048, shadowTex=gl.createTexture(), shadowFB=gl.createFramebuffer();
@@ -538,6 +598,34 @@ function shadeHex(h,k){ const c=hex(h).map(v=>Math.max(0,Math.min(255,Math.round
 drawBoards(); try{ document.fonts.load('76px "Luckiest Guy"').then(drawBoards).catch(()=>{}); }catch(e){}
 const M_BOARDFRAME=(()=>{ const a=[]; rbox(a,0,0,0,6.4,1.15,0.25,0.08,hex('#1a1d24')); rbox(a,0,-0.95,0,0.25,1,0.2,0.05,hex('#8a93a0')); return mesh(a); })();
 
+/* giant screens in the stands that show the bomb timer */
+const M_SCREEN=(()=>{ const a=[]; rbox(a,0,0,0,15.2,8.4,0.6,0.25,hex('#15181f'),2); rbox(a,0,-7.5,0.6,0.8,7,0.8,0.1,hex('#8a93a0'),1); rbox(a,0,4.6,0,15.6,0.6,0.8,0.25,hex('#e5372c'),2); return mesh(a); })();
+const jumboCv=document.createElement('canvas'); jumboCv.width=640; jumboCv.height=352; const jx=jumboCv.getContext('2d');
+const jumboTex=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,jumboTex);
+for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
+for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+let jumboKey='';
+function drawJumbo(){
+  const t=won?'WIN!':Math.max(0,fuse).toFixed(1), low=fuse<5&&!won, key=t+low+holding+cp+(Math.floor(time*3)%2);
+  if(key===jumboKey) return; jumboKey=key;
+  const g=jx.createLinearGradient(0,0,0,352); g.addColorStop(0,low?'#3a0806':'#071a3a'); g.addColorStop(1,low?'#1a0202':'#020814');
+  jx.fillStyle=g; jx.fillRect(0,0,640,352);
+  jx.textAlign='center'; jx.textBaseline='middle';
+  jx.font='44px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#ffe14a'; jx.fillText(holding?"DON'T DROP IT":'HE DROPPED IT!',320,52);
+  jx.font='150px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle=low&&Math.floor(time*6)%2?'#ff3b2a':'#ffffff'; jx.fillText(t,320,178);
+  jx.font='40px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#7fe9ff'; jx.fillText(`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`,320,288);
+  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('@IVANSTREAMZ  ·  IVAN LAUNCHER',320,330);
+  jx.fillStyle='#ffffff10'; for(let y=0;y<352;y+=4) jx.fillRect(0,y,640,1);
+  gl.bindTexture(gl.TEXTURE_2D,jumboTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jumboCv);
+}
+/* a blimp floating over the stadium */
+const M_BLIMP=(()=>{ const a=[]; ball(a,0,0,0,1,hex('#f2f4f7'),16,24,true,2.6,2.6,9); ball(a,0,0,0,1.01,hex('#e5372c'),16,24,true,2.62,0.5,8.6);
+  for(const [x,y] of [[0,1],[0,-1],[1,0],[-1,0]]) rbox(a,x*1.6,y*1.6,-7.4,x?3.2:0.25,y?3.2:0.25,2.6,0.12,hex('#e5372c'),1);
+  rbox(a,0,-2.9,0.5,1.3,0.9,3.4,0.4,hex('#2a2f3a'),2); return mesh(a); })();
+/* white foam rings where things go into the water */
+const M_RING=(()=>{ const a=[]; const n=32; for(let i=0;i<n;i++){ const a0=i/n*6.283,a1=(i+1)/n*6.283;
+  const p=(an,r)=>[Math.cos(an)*r,0,Math.sin(an)*r]; quad(a,p(a0,1),p(a1,1),p(a1,1.6),p(a0,1.6),[0,1,0],[1,1,1]); } return mesh(a); })();
+
 /* the crowd: lots of little people that bounce and wave */
 const PERSON=(()=>{ const a=[]; const skin=hex('#e3ae86'), pants=hex('#2e3a55'), FLAG=[1,0,1], ARM=[1,0,0.5];
   rbox(a,0,0.42,0,0.36,0.62,0.24,0.08,pants,1); rbox(a,0,0.98,0,0.44,0.56,0.26,0.1,FLAG,1);
@@ -672,7 +760,7 @@ const R_P=0.34, H_P=1.7;
 let cp=0, won=false, holding=true, fuse=FUSE, time=0, paused=false, started=false, keys={}, lastBeep=99, shake=0, sway=[0,0];
 const timers={speed:0,moon:0,freeze:0};
 const B={x:0,y:0,z:0,vx:0,vy:0,vz:0,spin:0,ground:null};
-let camDip=0, camDipV=0, bobAmp=0, swayS=[0,0], holdDrop=0, gloves=[];
+let camRoll=0, camDip=0, camDipV=0, bobAmp=0, swayS=[0,0], holdDrop=0, gloves=[];
 function respawn(keepFuse){
   ensureCourse(cp); const p=pads[cp];
   P.x=p.x; P.y=p.top+0.01; P.z=p.z-0.6; P.vx=P.vy=P.vz=0; P.yaw=0; P.pitch=-0.08; P.alive=true; P.ground=null;
@@ -761,7 +849,7 @@ function stepPlayer(dt){
 function reachCheckpoint(i){
   if(!holding) return;
   const n=i-cp; cp=i; fuse=FUSE; G.level=cp+1; if(G.level>G.best) G.best=G.level; save(); ensureCourse(cp);
-  { const pd=pads[cp]; confetti(pd.x,1,pd.z,cp>=LEVELS?400:120); cheer(cp>=LEVELS?2:1); }
+  { const pd=pads[cp]; confetti(pd.x,1,pd.z,cp>=LEVELS?400:120); cheer(cp>=LEVELS?2:1); fireworks(pd.x,pd.z+14,cp>=LEVELS?12:3); }
   if(cp>=LEVELS){ won=true; banner('YOU WIN!',`You beat all ${LEVELS} levels`); sfx('level'); setTimeout(()=>sfx('level'),300);
     return; }
   banner(`LEVEL ${G.level}!`, n>1?`Skipped ${n-1} level${n>2?'s':''}. Bomb reset to ${FUSE}s`:`Bomb reset to ${FUSE} seconds`); sfx('level');
@@ -847,6 +935,18 @@ function spawn(s,x,y,z,vx,vy,vz,life,col){ if(s.n>=3000) return; const c=col||s.
   s.d.set([x,y,z,vx,vy,vz,life,life,c[0],c[1],c[2]],s.n*11); s.n++; }
 function stepP(s,dt,g,drag=1.5){ for(let i=0;i<s.n;i++){ const o=i*11; s.d[o+6]-=dt; if(s.d[o+6]<=0){ s.d.copyWithin(o,(s.n-1)*11,s.n*11); s.n--; i--; continue; }
   s.d[o+4]-=g*dt; s.d[o+3]*=1-dt*drag; s.d[o+5]*=1-dt*drag; s.d[o]+=s.d[o+3]*dt; s.d[o+1]+=s.d[o+4]*dt; s.d[o+2]+=s.d[o+5]*dt; } }
+const sparkP=makeP(['#ff3b30','#ffcc00','#34c759','#0a84ff','#bf5af2','#ffffff','#ff9f0a','#5ef2ff'].map(c=>hex(c).map(v=>v*1.6)),[0,0,0],1,false);
+const flashP=makeP([[3,3,3]],[0,0,0],0,false);
+let rockets=[];
+function fireworks(x,z,n){ for(let i=0;i<n;i++) setTimeout(()=>{ rockets.push({x:x+(Math.random()-.5)*10,y:2,z:z+(Math.random()-.5)*6,vy:22+Math.random()*6,t:0,life:0.9+Math.random()*0.4,c:sparkP.cols[(Math.random()*sparkP.cols.length)|0]}); sfx('launch'); },i*220); }
+function stepRockets(dt){
+  for(const r of rockets){ r.t+=dt; r.y+=r.vy*dt; r.vy-=9*dt; if(Math.random()<0.8) spawn(fireP,r.x,r.y,r.z,(Math.random()-.5),-2,(Math.random()-.5),0.3);
+    if(r.t>=r.life){ r.dead=true; for(let k=0;k<110;k++){ const a=Math.random()*6.283,b=Math.acos(Math.random()*2-1),sp=9+Math.random()*4;
+      spawn(sparkP,r.x,r.y,r.z,Math.cos(a)*Math.sin(b)*sp,Math.cos(b)*sp,Math.sin(a)*Math.sin(b)*sp,1.2+Math.random()*0.8,Math.random()<0.7?r.c:null); } sfx('pop'); } }
+  rockets=rockets.filter(r=>!r.dead);
+}
+function crowdFlashes(){ if(S.quality==='low') return; for(let k=0;k<(hypeT>0?6:2);k++){ const s2=Math.random()<.5?-1:1, row=(Math.random()*7)|0;
+  spawn(flashP,s2*(36.2+row*1.7),WATER_Y+2.4+row*1.2+1.5,P.z-10+Math.random()*140,0,0,0,0.07); } }
 function confetti(x,y,z,n){ for(let k=0;k<n;k++){ const a=Math.random()*6.283; spawn(confP,x+(Math.random()-.5)*6,y,z,Math.cos(a)*4,7+Math.random()*7,Math.sin(a)*4,2+Math.random()*1.5); } }
 
 /* ---------- live actions ---------- */
@@ -957,7 +1057,7 @@ function sfx(kind){
       g.gain.value=kind==='boom'?0.9:0.4; s.connect(f); f.connect(g); g.connect(AC.destination); s.start(); return; }
     const o=AC.createOscillator(),g=AC.createGain();o.connect(g);g.connect(AC.destination);
     const s={beep:[1500,1500,.06,'square',.06],beep2:[2100,2100,.05,'square',.08],jump:[300,520,.12,'triangle',.08],land:[140,90,.06,'sine',.08],
-      bonk:[220,90,.18,'sawtooth',.1],drop:[600,150,.35,'square',.1],whoosh:[180,900,.3,'sine',.06],pick:[600,1200,.15,'triangle',.12],boing:[180,600,.25,'sine',.12],level:[500,1300,.4,'triangle',.12]}[kind]||[440,440,.1,'sine',.05];
+      bonk:[220,90,.18,'sawtooth',.1],drop:[600,150,.35,'square',.1],whoosh:[180,900,.3,'sine',.06],launch:[300,1400,.5,'sine',.03],pop:[700,120,.25,'square',.06],pick:[600,1200,.15,'triangle',.12],boing:[180,600,.25,'sine',.12],level:[500,1300,.4,'triangle',.12]}[kind]||[440,440,.1,'sine',.05];
     o.type=s[3];o.frequency.setValueAtTime(s[0],t);o.frequency.exponentialRampToValueAtTime(s[1],t+s[2]);
     g.gain.setValueAtTime(s[4],t);g.gain.exponentialRampToValueAtTime(.001,t+s[2]);o.start(t);o.stop(t+s[2]+.05);
   }catch(e){}
@@ -981,7 +1081,8 @@ function update(dt){
     P.deadT-=dt;
     if(P.deadT<=0){ respawn(P.after==='splash'); if(P.after==='splash'&&fuse<3) fuse=3; }
   }
-  stepP(fireP,dt,-1.5,2.2); stepP(waterP,dt,18); stepP(confP,dt,5,2.5);
+  stepP(fireP,dt,-1.5,2.2); stepP(waterP,dt,18); stepP(confP,dt,5,2.5); stepP(sparkP,dt,5,1.3); stepP(flashP,dt,0,0); stepRockets(dt); crowdFlashes();
+  const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0); camRoll+=((P.alive&&P.ground?-strafe*0.022:0)-camRoll)*Math.min(1,dt*7);
   camDipV+=(-camDip*90-camDipV*12)*dt; camDip+=camDipV*dt;
   bobAmp+=((P.ground?Math.min(1,Math.hypot(P.vx,P.vz)/7):0)-bobAmp)*Math.min(1,dt*8);
   swayS[0]+=(sway[0]-swayS[0])*Math.min(1,dt*10); swayS[1]+=(sway[1]-swayS[1])*Math.min(1,dt*10);
@@ -1087,7 +1188,8 @@ function draw(dt){
   fovCur+=(fovT-fovCur)*Math.min(1,dt*6);
   const fov=fovCur*Math.PI/180;
   const proj=M.persp(2*Math.atan(Math.tan(fov/2)/Math.max(1,w/h)),w/h,0.05,500);
-  const view=M.look(eye,add3(eye,f),[0,1,0]); VP=M.mul(proj,view); viewRot=view;
+  const rgt=nrm(cross(f,[0,1,0])), upv=nrm(add3(scl([0,1,0],Math.cos(camRoll)),scl(rgt,Math.sin(camRoll))));
+  const view=M.look(eye,add3(eye,f),upv); VP=M.mul(proj,view); viewRot=view;
   // 1) shadow map
   if(shadowsOn()){
     LVP=lightMatrix(); PASS='depth';
@@ -1098,6 +1200,7 @@ function draw(dt){
     if(!holding&&P.alive) dm(M_BOMB,M.chain(M.T(B.x,B.y,B.z),M.S(2.4,2.4,2.4)));
     gl.bindFramebuffer(gl.FRAMEBUFFER,null); PASS='color';
   }
+  const usePost=postOn(); if(usePost){ ensurePost(cv.width,cv.height); gl.bindFramebuffer(gl.FRAMEBUFFER,post.ms); }
   gl.viewport(0,0,cv.width,cv.height); gl.clearColor(0.6,0.75,0.92,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D,shadowTex); gl.activeTexture(gl.TEXTURE0);
   gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true);
@@ -1132,11 +1235,29 @@ function draw(dt){
   for(const g of gloves){ const p=glovePos(g); const a=Math.atan2(-(P.z-p[2]),P.x-p[0]);
     dm(M_GLOVE,M.chain(M.T(p[0],p[1],p[2]),M.RY(a),M.S(1.1,1.1,1.1)),W1,1,0,0,0.6); }
   drawBoardFaces();
+  // giant screens and the blimp
+  drawJumbo(); useMesh(VP,eye,SUN,1,0);
+  const scr=[]; for(let c=c0;c<c0+nC;c++) for(const sd of [-1,1]) scr.push([sd,c*CHUNK+40+sd*20]);
+  for(const [sd,z] of scr) dm(M_SCREEN,M.chain(M.T(sd*31.5,WATER_Y+19,z),M.RY(-sd*Math.PI/2)),W1,1,0,0,0.3);
+  const bz=P.z+75+Math.sin(time*0.04)*20, bxp=Math.sin(time*0.07)*14;
+  dm(M_BLIMP,M.chain(M.T(bxp,27,bz),M.RY(Math.sin(time*0.07)*0.25),M.S(1.5,1.5,1.5)),W1,1,0,0,0.6);
+  gl.useProgram(P_TEX.p); gl.uniformMatrix4fv(P_TEX.u.uVP,false,VP); gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D,jumboTex); gl.uniform1i(P_TEX.u.uT,0); gl.uniform4f(P_TEX.u.uR,0,0,1,1); gl.bindVertexArray(quadVAO);
+  for(const [sd,z] of scr){ gl.uniformMatrix4fv(P_TEX.u.uM,false,M.chain(M.T(sd*31.18,WATER_Y+19,z),M.RY(-sd*Math.PI/2),M.S(14.2,7.8,1))); gl.drawArrays(gl.TRIANGLES,0,6); }
+  gl.bindTexture(gl.TEXTURE_2D,boardTex); gl.uniform4f(P_TEX.u.uR,0,0,1,1/8);
+  for(const sd of [-1,1]){ const m=M.chain(M.T(bxp,27,bz),M.RY(Math.sin(time*0.07)*0.25),M.S(1.5,1.5,1.5),M.T(sd*2.63,0.2,0),M.RY(sd*Math.PI/2),M.S(9.5,1.2,1)); gl.uniformMatrix4fv(P_TEX.u.uM,false,m); gl.drawArrays(gl.TRIANGLES,0,6); }
+  // foam rings on the water
+  useMesh(VP,eye,SUN,1,0); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+  for(const o of objs){ const oz=nearZ(o); if(oz<P.z-20||oz>P.z+90) continue; let x,z,r;
+    if(o.kind==='box'&&o.pad===undefined&&!o.deco&&!o.pusher&&!o.move){ x=o.cx; z=o.cz; r=0.35; } else if(o.kind==='ball'){ x=o.cx; z=o.cz; r=0.3; } else if(o.kind==='disk'){ x=o.cx; z=o.cz; r=0.85; } else continue;
+    for(let k=0;k<2;k++){ const ph=(time*0.6+k*0.5+oz*0.13)%1, rr=r*(1+ph*1.8);
+      dm(M_RING,M.chain(M.T(x,WATER_Y+0.03,z),M.S(rr,1,rr)),W1,0.5*(1-ph),0,1,0); } }
+  gl.depthMask(true); gl.disable(gl.BLEND);
   // particles
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
   drawParts(waterP,VP,cv.height*0.05,40);
   drawParts(confP,VP,cv.height*0.07,30);
-  gl.blendFunc(gl.SRC_ALPHA,gl.ONE); drawParts(fireP,VP,cv.height*0.12,60);
+  gl.blendFunc(gl.SRC_ALPHA,gl.ONE); drawParts(fireP,VP,cv.height*0.12,60); drawParts(sparkP,VP,cv.height*0.06,24); drawParts(flashP,VP,cv.height*0.6,26);
   gl.depthMask(true); gl.disable(gl.BLEND);
   // 6) arms, hands and bomb
   if(P.alive){
@@ -1163,6 +1284,7 @@ function draw(dt){
     }
   }
   gl.bindVertexArray(null);
+  if(usePost) runPost(fuse<5&&P.alive&&!won?0.35+0.35*Math.sin(time*12):0);
   drawLabels();
 }
 function inv4(m){ const a=m,o=new Array(16);
@@ -1179,9 +1301,6 @@ function project(x,y,z){const v=VP,cx=v[0]*x+v[4]*y+v[8]*z+v[12],cy=v[1]*x+v[5]*
   if(cw<=0.1) return null; return [(cx/cw*.5+.5)*W,(1-(cy/cw*.5+.5))*Hh,cw];}
 function drawLabels(){
   let n=0;
-  for(let i=cp+1;i<Math.min(pads.length,cp+3);i++){ const p=pads[i], q=project(p.x,4.2,p.z); if(!q||q[2]>140) continue;
-    let el=labelPool[n]; if(!el){el=document.createElement('div');labelBox.appendChild(el);labelPool[n]=el;}
-    el.textContent='LEVEL '+(i+1); el.style.display='block'; el.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-100%) scale(${Math.max(.45,Math.min(1.4,12/q[2]))})`; n++; }
   if(!holding&&P.alive){ const q=project(B.x,B.y+1.1,B.z); if(q){ let el=labelPool[n]; if(!el){el=document.createElement('div');labelBox.appendChild(el);labelPool[n]=el;}
     el.textContent='GRAB IT!'; el.style.display='block'; el.style.background='#d62a1ecc'; el.style.transform=`translate(${q[0]}px,${q[1]}px) translate(-50%,-100%)`; n++; } }
   for(let i=0;i<n;i++) if(labelPool[i].textContent!=='GRAB IT!') labelPool[i].style.background='';
@@ -1198,6 +1317,7 @@ function hud(dt){
   document.getElementById('lv').textContent=won?`FINISHED ${LEVELS} / ${LEVELS}`:`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`;
   document.getElementById('best').textContent='Best: level '+Math.min(G.best,LEVELS);
   document.getElementById('drop').classList.toggle('on',!holding&&P.alive);
+  const spd=Math.hypot(P.vx,P.vz); document.getElementById('speed').style.opacity=P.alive?Math.max(0,Math.min(0.45,(spd-7.5)/6)):0;
   document.getElementById('psub').textContent=`Level ${Math.min(cp+1,LEVELS)} of ${LEVELS} · Best level ${Math.min(G.best,LEVELS)}`;
   const L={speed:'SPEED',moon:'MOON JUMP',freeze:'FROZEN'};
   document.getElementById('fx').innerHTML=Object.keys(L).filter(k=>timers[k]>0).map(k=>`<span class="${k}">${L[k]} ${Math.ceil(timers[k])}s</span>`).join('');
