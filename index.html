@@ -324,7 +324,7 @@ h2::after{background:linear-gradient(90deg,#c084fc88,transparent)}
 .brand::after{content:'';position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(100deg,transparent,#ffffff14,transparent);transform:skewX(-20deg);animation:sweep 7s ease-in-out infinite}
 .brand img{animation:float 5s ease-in-out infinite}
 .brand h1{background:linear-gradient(90deg,#fff,#e9d5ff 60%,#c084fc);-webkit-background-clip:text;background-clip:text;color:transparent}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
 .kpi{position:relative;overflow:hidden;background:linear-gradient(160deg,#21163ad0,#140d22d0);border:1px solid var(--line);border-radius:16px;padding:14px 18px;transition:transform .2s,border-color .2s}
 .kpi:hover{transform:translateY(-3px);border-color:#c084fc88}
 .kpi b{display:block;font-family:'Lilita One',Impact,sans-serif;font-weight:400;font-size:34px;line-height:1.1;background:linear-gradient(90deg,#fff,#d8b4fe);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -390,7 +390,7 @@ body.enter #top{animation:topIn .8s .15s cubic-bezier(.2,1,.3,1) backwards}
   <div id="glist"></div>
   <div id="sidefoot">
     <button id="tf" data-go="help" title="TikFinity help"><i></i><span id="tft">TikFinity not running</span></button>
-    <div id="me"><span class="av"></span><div><b id="meName">EMPOWER creator</b><small id="ver">EMPOWER GAMES</small></div></div>
+    <div id="me"><span class="av"></span><div><b id="meName">EMPOWER LIVE</b><small id="ver">Powered by EMPOWER</small></div></div>
   </div>
 </aside>
 <main id="main">
@@ -486,7 +486,7 @@ function giftIcon(name,img){
 
 /* ---------- sidebar, cards, pages ---------- */
 function sideList(){
-  if($('meName')) $('meName').textContent=SET.username?'@'+SET.username:'EMPOWER creator';
+  if($('meName')) $('meName').textContent=SET.username?'@'+SET.username:'EMPOWER LIVE';
   $('libct').textContent=GAMES.length;
   $('glist').innerHTML=GAMES.map(g=>`<button class="gi" data-game="${esc(g.id)}"><img src="${esc(g.cover)}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(g.name)}</span>${running===g.id?'<i class="dot"></i>':''}</button>`).join('')||'<div class="empty">No games yet</div>';
   const h=location.hash.slice(1); document.querySelectorAll('.gi').forEach(b=>b.classList.toggle('on','game-'+b.dataset.game===h));
@@ -495,12 +495,13 @@ function card(g,i){
   return `<button class="card" data-game="${esc(g.id)}" style="--i:${i||0}"><div class="im" style="background-image:url('${esc(g.cover)}')"><span class="pb">${PLAY_ICON.replace('<svg','<svg width="18" height="18"')}</span></div>
   <div class="tx"><div class="nm"><span>${esc(g.name)}</span>${badge(g)}</div><small>${esc(g.genre||'Game')} · ${esc((g.tags||[]).slice(0,2).join(', '))}</small></div></button>`;
 }
-function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
+function greet(){ const h=new Date().getHours(); return h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<22?'Good evening':'Good night'; }
+setInterval(()=>{ const g=document.getElementById('greet'); if(g) g.textContent=greet()+(SET.username?', @'+SET.username:''); },30000);
 function home(){
   const recent=store.recent.map(byId).filter(Boolean), hero=recent[0]||GAMES[0];
-  let h=`<div class="brand"><img src="shared/empower-logo.png" alt="EMPOWER"><div><h1 class="big">${greet()}${SET.username?', @'+esc(SET.username):''}</h1><div class="sub">${GAMES.length} EMPOWER game${GAMES.length===1?'':'s'} ready for your live.</div></div></div>`;
+  let h=`<div class="brand"><img src="shared/empower-logo.png" alt="EMPOWER"><div><h1 class="big" id="greet">${greet()}${SET.username?', @'+esc(SET.username):''}</h1><div class="sub">${GAMES.length} EMPOWER game${GAMES.length===1?'':'s'} ready for your live.</div></div></div>`;
   const totalPlays=Object.values(store.plays).reduce((a,b)=>a+(+b||0),0);
-  h+=`<div class="kpis"><div class="kpi" style="--i:0"><b data-count="${GAMES.length}">0</b><span>Games</span></div><div class="kpi" style="--i:1"><b data-count="${totalPlays}">0</b><span>Times played</span></div><div class="kpi" style="--i:2"><b data-count="${Object.keys(seen).length}">0</b><span>Gifts learned</span></div><div class="kpi live ${tfOK?'ok':''}" id="kpitf" style="--i:3"><b>${tfOK?'LIVE':'OFF'}</b><span>TikFinity</span></div></div>`;
+  h+=`<div class="kpis"><div class="kpi" style="--i:0"><b data-count="${GAMES.length}">0</b><span>Games</span></div><div class="kpi live ${tfOK?'ok':''}" id="kpitf" style="--i:1"><b>${tfOK?'LIVE':'OFF'}</b><span>TikFinity</span></div></div>`;
   if(hero) h+=`<div class="hero"><div class="hbg" style="background-image:url('${esc(hero.cover)}')"></div><div class="in">
     <div class="k">${recent[0]?'JUMP BACK IN':'FEATURED'}</div><h3 class="big">${esc(hero.name)}</h3><p>${esc(hero.about||'')}</p>
     <div class="btns"><button class="play" data-play="${esc(hero.id)}" ${ready(hero)?'':'disabled'}>${PLAY_ICON} Play</button><button class="ghost" data-game="${esc(hero.id)}">Gifts and settings</button></div></div></div>`;
@@ -845,7 +846,7 @@ async function fillSettings(){
 function showUpd(){
   const i=updInfo||{};
   $('updDot').textContent=i.available?'NEW':'';
-  $('ver').textContent='EMPOWER GAMES v'+(i.current||'');
+  $('ver').textContent='Powered by EMPOWER · v'+(i.current||'');
   if(i.available&&!updating){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${i.latest} is ready${i.notes?': '+i.notes:''}. Click to update and restart`; u.onclick=doUpdate; }
   if(!$('updPill')) return;
   $('updPill').textContent=i.available?'Update ready':i.error?'Offline':'Up to date';
@@ -880,7 +881,7 @@ let firstVer=null;
 async function checkUpdate(){
   if(APP) return;
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
-    if(!firstVer){ firstVer=v.version; $('ver').textContent='EMPOWER GAMES v'+v.version; return; }
+    if(!firstVer){ firstVer=v.version; $('ver').textContent='Powered by EMPOWER · v'+v.version; return; }
     if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
       u.onclick=()=>location.reload(); }
   }catch(e){}
