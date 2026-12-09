@@ -51,14 +51,14 @@ For OBS or TikTok LIVE Studio: open a game, click "Copy link for OBS", and add i
 or use a window capture of Chrome.
 
 ## Put it online (one time)
-1. Make a free account on github.com and a Public repo called `ivan-only`.
+1. Make a free account on github.com and a Public repo called `empower-games`.
 2. In this folder run:
    ```
-   git remote add origin https://github.com/YOUR_NAME/ivan-only.git
+   git remote add origin https://github.com/YOUR_NAME/empower-games.git
    git push -u origin main
    ```
 3. On GitHub go to Settings > Pages, pick branch `main`, folder `/ (root)`, Save.
-4. Your site is at `https://YOUR_NAME.github.io/ivan-only/`
+4. Your site is at `https://YOUR_NAME.github.io/empower-games/`
 
 ## Updates inside the app
 1. Put this folder on GitHub (see "Put it online" above).

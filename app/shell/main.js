@@ -1,7 +1,7 @@
 // EMPOWER GAMES desktop app. This opens your launcher in its own window.
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const os = require('os');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
@@ -97,7 +97,7 @@ async function check() {
 const UPDATE_PS = `param($repo,$branch,$dest,$appDir)
 $ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12
-$t=Join-Path $env:TEMP 'ivanlauncher-update'
+$t=Join-Path $env:TEMP 'empower-update'
 if(Test-Path $t){Remove-Item $t -Recurse -Force}
 New-Item -ItemType Directory $t | Out-Null
 Invoke-WebRequest -UseBasicParsing "https://codeload.github.com/$repo/zip/refs/heads/$branch" -OutFile "$t\\u.zip"
@@ -113,7 +113,7 @@ function install() {
   return new Promise((resolve) => {
     const { repo, branch } = updConf();
     if (!isLocal || !repo) return resolve({ ok: false, error: 'No update place set yet.' });
-    const ps = path.join(os.tmpdir(), 'ivan-launcher-update.ps1');
+    const ps = path.join(os.tmpdir(), 'empower-update.ps1');
     fs.writeFileSync(ps, UPDATE_PS);
     execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps, '-repo', repo, '-branch', branch, '-dest', home, '-appDir', __dirname],
       { windowsHide: true, timeout: 180000 }, (err, _out, errOut) => {
@@ -181,11 +181,52 @@ foreach($p in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolder
     if(Test-Path $o){ if(-not (Test-Path $n)){ $a=$sh.CreateShortcut($o); $x=$sh.CreateShortcut($n); $x.TargetPath=$a.TargetPath; $x.Arguments=$a.Arguments; $x.WorkingDirectory=$a.WorkingDirectory; $x.Save() }; Remove-Item $o -Force } }
   if(Test-Path $n){ $x=$sh.CreateShortcut($n); $x.IconLocation='${ico},0'; $x.Description='EMPOWER GAMES for TikTok LIVE'; $x.Save() } }
 $t=Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar'
-Get-ChildItem $t -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if($l.TargetPath -like '*IvanLauncher*'){ $l.IconLocation='${ico},0'; $l.Save() } }
+Get-ChildItem $t -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if(($l.TargetPath -like '*IvanLauncher*') -or ($l.TargetPath -like '*EmpowerGames*')){ $l.IconLocation='${ico},0'; $l.Save() } }
 ie4uinit.exe -show`;
   const f = path.join(os.tmpdir(), 'empower-icons.ps1'); fs.writeFileSync(f, ps);
   execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { windowsHide: true }, () => { try { fs.writeFileSync(flag, '1'); } catch (e) {} });
 }
 
-app.whenReady().then(() => { renameIcons(); create(); setTimeout(autoCheck, 6000); setInterval(autoCheck, 10 * 60 * 1000); });
+/* ---------- old installs: rename IVAN LAUNCHER to EMPOWER GAMES (folder, program, shortcuts) ---------- */
+function migrateName() {
+  if (process.platform !== 'win32' || !isLocal) return false;
+  const exe = process.execPath, base = path.basename(exe);
+  const oldPlace = /\\IvanLauncher\\/i.test(exe), oldExe = /^IVAN LAUNCHER\.exe$/i.test(base);
+  if (!oldPlace && !oldExe) return false;
+  if (!/\\runtime\\/i.test(exe)) return false;                 // only the installed app, never a test copy
+  const tries = path.join(app.getPath('userData'), 'rename-tries.txt');
+  let n = 0; try { n = +fs.readFileSync(tries, 'utf8') || 0; } catch (e) {}
+  if (n >= 2) return false;                                      // tried twice already, just run as is
+  try { fs.writeFileSync(tries, String(n + 1)); } catch (e) {}
+  const q = v => "'" + String(v).replace(/'/g, "''") + "'";
+  const args = process.argv.slice(1).map(a => '"' + a.replace(/"/g, '\\"') + '"').join(' ');
+  const ico = path.join(home, 'app', 'empower.ico');
+  const ps = `$ErrorActionPreference='SilentlyContinue'
+$me=${process.pid}
+for($i=0;$i -lt 60;$i++){ if(-not (Get-Process -Id $me -ErrorAction SilentlyContinue)){break}; Start-Sleep -Milliseconds 250 }
+Get-Process -Name 'IVAN LAUNCHER' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 700
+$oldRoot=Join-Path $env:LOCALAPPDATA 'IvanLauncher'; $newRoot=Join-Path $env:LOCALAPPDATA 'EmpowerGames'
+$root=Split-Path -Parent (Split-Path -Parent ${q(exe)})
+if(($root -ieq $oldRoot) -and -not (Test-Path $newRoot)){ try{ Move-Item -LiteralPath $oldRoot -Destination $newRoot -ErrorAction Stop; $root=$newRoot }catch{} }
+$run=Join-Path $root 'runtime'; $ie=Join-Path $run 'IVAN LAUNCHER.exe'; $ne=Join-Path $run 'EMPOWER GAMES.exe'
+if((Test-Path $ie) -and -not (Test-Path $ne)){ Rename-Item -LiteralPath $ie -NewName 'EMPOWER GAMES.exe' }
+if(-not (Test-Path $ne)){ $ne=$ie }
+$rc=Join-Path $root 'rcedit.exe'
+if(Test-Path $rc){ & $rc $ne --set-icon ${q(ico)} --set-version-string 'ProductName' 'EMPOWER GAMES' --set-version-string 'FileDescription' 'EMPOWER GAMES' --set-version-string 'CompanyName' 'EMPOWER' --set-version-string 'InternalName' 'EMPOWER GAMES' --set-version-string 'OriginalFilename' 'EMPOWER GAMES.exe' }
+$sh=New-Object -ComObject WScript.Shell
+$dirs=@([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'),(Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'))
+foreach($d in $dirs){ if(-not (Test-Path $d)){continue}
+  Get-ChildItem $d -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName)
+    if(($l.TargetPath -like '*IvanLauncher*') -or ($l.TargetPath -like '*IVAN LAUNCHER*')){ $l.TargetPath=$ne; $l.WorkingDirectory=$run; $l.IconLocation=${q(ico)}+',0'; $l.Description='EMPOWER GAMES for TikTok LIVE'; $l.Save()
+      if($_.Name -like 'IVAN LAUNCHER*'){ $nn=Join-Path $d 'EMPOWER GAMES.lnk'; if(Test-Path $nn){ Remove-Item $_.FullName -Force } else { Rename-Item $_.FullName 'EMPOWER GAMES.lnk' } } } } }
+ie4uinit.exe -show
+Start-Process -FilePath $ne -ArgumentList ${q(args)}`;
+  const f = path.join(os.tmpdir(), 'empower-rename.ps1');
+  try { fs.writeFileSync(f, ps); } catch (e) { return false; }
+  try { spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); }
+  catch (e) { return false; }
+  return true;
+}
+
+app.whenReady().then(() => { if (migrateName()) { app.exit(0); return; } renameIcons(); create(); setTimeout(autoCheck, 6000); setInterval(autoCheck, 10 * 60 * 1000); });
 app.on('window-all-closed', () => app.quit());

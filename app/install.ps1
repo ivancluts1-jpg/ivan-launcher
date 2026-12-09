@@ -4,12 +4,14 @@ $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 $root  = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $icon  = Join-Path $root 'app\empower.ico'
-$dest  = Join-Path $env:LOCALAPPDATA 'IvanLauncher'
+$dest  = Join-Path $env:LOCALAPPDATA 'EmpowerGames'
+$oldDest = Join-Path $env:LOCALAPPDATA 'IvanLauncher'
 $run   = Join-Path $dest 'runtime'
 $exe   = Join-Path $run 'EMPOWER GAMES.exe'
 $oldExe = Join-Path $run 'IVAN LAUNCHER.exe'
 Get-Process -Name 'IVAN LAUNCHER','EMPOWER GAMES' -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 400
+if ((Test-Path $oldDest) -and -not (Test-Path $dest)) { try { Move-Item -LiteralPath $oldDest -Destination $dest -ErrorAction Stop } catch {} }
 if ((Test-Path $oldExe) -and -not (Test-Path $exe)) { Rename-Item $oldExe 'EMPOWER GAMES.exe' }
 $ELECTRON = '33.2.1'
 
@@ -22,7 +24,7 @@ Write-Host '  Or paste your GitHub Pages link so updates you push show up by the
 $link = Read-Host 'Link'
 if ([string]::IsNullOrWhiteSpace($link)) { $home2 = $root } else { $home2 = $link.Trim() }
 
-# remove old shortcuts from the Ivan Only days
+# remove old shortcuts from older versions
 foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
   foreach ($n in @('Ivan Only.lnk','IVAN LAUNCHER.lnk')) { $old = Join-Path $p $n; if (Test-Path $old) { Remove-Item $old -Force } }
 }
@@ -47,7 +49,7 @@ try {
     try {
       $rc = Join-Path $dest 'rcedit.exe'
       if (-not (Test-Path $rc)) { Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe' -OutFile $rc }
-      & $rc $exe --set-icon $icon --set-version-string 'ProductName' 'EMPOWER GAMES' --set-version-string 'FileDescription' 'EMPOWER GAMES' --set-version-string 'CompanyName' 'EMPOWER'
+      & $rc $exe --set-icon $icon --set-version-string 'ProductName' 'EMPOWER GAMES' --set-version-string 'FileDescription' 'EMPOWER GAMES' --set-version-string 'CompanyName' 'EMPOWER' --set-version-string 'InternalName' 'EMPOWER GAMES' --set-version-string 'OriginalFilename' 'EMPOWER GAMES.exe'
     } catch { Write-Host 'Could not change the program icon, the shortcut icon will still be right.' }
   }
   # the app files
@@ -84,7 +86,7 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFold
 }
 # keep a taskbar pin working and give it the new logo
 $pins = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
-if (Test-Path $pins) { Get-ChildItem $pins -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if ($l.TargetPath -like '*IvanLauncher*') { $l.TargetPath=$target; $l.Arguments=$targetArgs; $l.IconLocation="$icon,0"; $l.Save() } } }
+if (Test-Path $pins) { Get-ChildItem $pins -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if (($l.TargetPath -like '*IvanLauncher*') -or ($l.TargetPath -like '*EmpowerGames*')) { $l.TargetPath=$target; $l.Arguments=$targetArgs; $l.IconLocation="$icon,0"; $l.Save() } } }
 try { ie4uinit.exe -show } catch {}
 Write-Host ''
 Write-Host 'Done! EMPOWER GAMES is on your desktop and in your Start menu.' -ForegroundColor Magenta

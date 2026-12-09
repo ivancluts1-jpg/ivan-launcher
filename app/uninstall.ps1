@@ -3,5 +3,5 @@ foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFold
 }
 Get-Process -Name 'IVAN LAUNCHER','EMPOWER GAMES' -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 500
-$d = Join-Path $env:LOCALAPPDATA 'IvanLauncher'; if (Test-Path $d) { Remove-Item $d -Recurse -Force }
+foreach ($dn in @('EmpowerGames','IvanLauncher')) { $d = Join-Path $env:LOCALAPPDATA $dn; if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
 Write-Host 'EMPOWER GAMES app removed. Your games and saves are still in the folder.'
