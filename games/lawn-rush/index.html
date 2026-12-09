@@ -578,6 +578,16 @@ function doAction(act,user,pic,count=1){
         const s=spotNearPlayer(9);
         helpers.push({x:s.x,z:s.z,y:9+k*1.5,yaw:Math.random()*6,life:20+G.helpers*5,name,t:null,col:hsl(Math.random()*360,75,55),spin:0}); }
       feed(pic,`<b>${esc(name)}</b> sent ${count>1?count+' robot mowers':'a robot mower'}!`); sfx('helper'); break;
+    case 'remove': case 'add': {
+      // how much grass = percent of the whole field, in a circle in front of you
+      const pct=Math.max(1,Math.min(100,n)), r=Math.sqrt(pct/100*(2*F)*(2*F)/Math.PI);
+      const a=player.yaw, d=Math.min(r*0.6,10), cx=Math.max(-F,Math.min(F,player.x+Math.sin(a)*d)), cz=Math.max(-F,Math.min(F,player.z+Math.cos(a)*d));
+      if(act==='remove'){ effects.push({type:'blast',x:cx,z:cz,t:0,r}); cutCircle(cx,cz,r); shake=Math.min(1.4,0.3+pct/25); sfx(pct>=20?'nuke':'boom'); if(pct>=20) flash();
+        feed(pic,`<b>${esc(name)}</b> removed ${pct}% of the grass!`); }
+      else { growCircle(cx,cz,r); effects.push({type:'grow',x:cx,z:cz,t:0,r}); sfx('grow');
+        feed(pic,`<b>${esc(name)}</b> added ${pct}% more grass!`); }
+      if(pct>=15) banner(act==='remove'?'GRASS REMOVED!':'GRASS ADDED!',`${pct}% of the field, from ${name}`);
+      break; }
     case 'blast':
       for(let k=0;k<count;k++) setTimeout(()=>{ const s=spotNearPlayer(10);
         effects.push({type:'blast',x:s.x,z:s.z,t:0,r:4.5}); cutCircle(s.x,s.z,4.5); shake=0.5; sfx('boom'); },k*200);
@@ -614,7 +624,7 @@ function doAction(act,user,pic,count=1){
       banner(`+$${amt}`,`cash rain from ${name}`); feed(pic,`<b>${esc(name)}</b> made it rain cash!`); sfx('cash'); break; }
   }
 }
-function autoAct(c){return c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'blast':'helper';}
+function autoAct(c){return c>=1000?'cash':c>=5?'remove':'helper';}
 
 /* ---------- TikFinity connection ---------- */
 let ws=null,wsTimer=null;
@@ -650,7 +660,7 @@ function handleLive(msg){
     if(!r) r=R.find(r=>r.type==='othergift');
     if(!r||r.action==='none') return;
     let act=r.action, n=(+r.amount||1)*add;
-    if(act==='auto'){ const c=d.diamondCount||1; act=autoAct(c); n=act==='cash'?c*add*5:add; }
+    if(act==='auto'){ const c=d.diamondCount||1; act=autoAct(c); n=act==='cash'?c*add*5:act==='remove'?Math.min(100,(c>=100?10:2)*add):add; }
     doAction(act,name,pic,n);
   } else if(ev==='like'){
     const r=R.find(r=>r.type==='like'); if(!r||r.action==='none') return;

@@ -35,22 +35,20 @@ window.GAMES = [
     ],
     actions: {
       helper:  { label: 'SEND ROBOT MOWERS', tip: 'Robots drop in and cut grass for you', num: 'robots', desc: 'Robot mowers with the viewer\'s name drop in and cut grass for you. The number is how many robots.' },
-      blast:   { label: 'BLOW UP GRASS', tip: 'Clears a patch of grass near you', num: 'blasts', desc: 'Blows up a patch of grass near you. The number is how many blasts.' },
-      tornado: { label: 'TORNADO', tip: 'A tornado spins around cutting grass', num: 'tornados', desc: 'A tornado spins around the lawn cutting grass. The number is how many tornados (up to 6).' },
-      nuke:    { label: 'GIANT NUKE', tip: 'Clears a huge circle of grass', num: 'nukes', desc: 'Wipes out a giant circle of grass. The number is how many nukes (up to 3).' },
-      grow:    { label: 'GROW GRASS BACK', tip: 'Grass grows back so you have more to cut', num: 'patches', desc: 'Grass grows back near you so viewers can fight you. The number is how many patches.' },
-      reset:   { label: 'RESET THE FIELD', tip: 'Countdown, then ALL the grass grows back', num: 'seconds to save', desc: 'Starts a countdown, then grows the WHOLE field back. Viewers can send a SAVE gift to stop it. The number is how many seconds the countdown lasts.' },
-      save:    { label: 'SAVE', tip: 'Stops a reset countdown', num: '', desc: 'Stops a reset that is counting down. Viewers can go back and forth: reset, save, reset, save. The number does nothing.' },
+      remove:  { label: 'REMOVE GRASS', tip: 'Cuts away grass so you have less to mow', num: '% of the field', desc: 'Grass in front of you disappears. The number is how much, as a percent of the whole field (1 to 100).' },
+      add:     { label: 'ADD GRASS', tip: 'Grass grows back so you have more to mow', num: '% of the field', desc: 'Grass grows back near you. The number is how much, as a percent of the whole field (1 to 100).' },
+      reset:   { label: 'RESET THE FIELD', tip: 'Countdown, then ALL the grass grows back', num: 'seconds to save', desc: 'Starts a SAVE?! countdown, then grows the WHOLE field back. The number is how many seconds the countdown lasts.' },
+      save:    { label: 'SAVE', tip: 'Stops a reset countdown', num: '', desc: 'Stops a reset that is counting down. Viewers can go back and forth: reset, save, reset, save.' },
       speed:   { label: 'RUN FAST', tip: 'You move super fast', num: 'seconds', desc: 'You run super fast. The number is how many seconds.' },
       giant:   { label: 'BIG TRIMMER', tip: 'Your trimmer cuts a giant circle', num: 'seconds', desc: 'Your trimmer gets huge and cuts a giant circle. The number is how many seconds.' },
-      freeze:  { label: 'FREEZE', tip: 'Your trimmer stops for a bit', num: 'seconds', desc: 'Your trimmer stops and you walk slow, so viewers can fight you. The number is how many seconds.' },
+      freeze:  { label: 'FREEZE', tip: 'Your trimmer stops for a bit', num: 'seconds', desc: 'Your trimmer stops and you walk slow. The number is how many seconds.' },
       cash:    { label: 'GIVE MONEY', tip: 'Money to spend in the shop', num: 'dollars', desc: 'Gives you money to spend in the shop. The number is how many dollars.' },
-      auto:    { label: 'AUTO PICK', tip: 'Picks for you based on the gift price', num: '', desc: 'Picks for you: cheap gifts send robots, bigger gifts blast, tornado, nuke, then cash.' },
+      auto:    { label: 'AUTO PICK', tip: 'Picks for you based on the gift price', num: '', desc: 'Picks for you: cheap gifts send robots, bigger gifts remove grass, huge gifts give cash.' },
       none:    { label: 'DO NOTHING', tip: 'This gift does nothing', num: '', desc: 'This does nothing.' }
     },
     rules: [
-      { type: 'gift', name: 'Rose', coins: 1, action: 'helper', amount: 1 },
-      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'grow', amount: 3 },
+      { type: 'gift', name: 'Rose', coins: 1, action: 'remove', amount: 2 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'add', amount: 5 },
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
       { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
     ]

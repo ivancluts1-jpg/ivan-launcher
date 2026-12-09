@@ -508,7 +508,7 @@ const fmt=n=>Number(n||0).toLocaleString('en-US');
 /* ---------- rules (what each gift does) ---------- */
 const rulesOf=g=>{ const r=LS.get('ivanonly.rules.'+g.id,null); return Array.isArray(r)?r:JSON.parse(JSON.stringify(g.rules||[])); };
 function saveRules(g,r){ LS.set('ivanonly.rules.'+g.id,r); post({cmd:'rules'}); }
-const autoAct=(g,c)=>{ const a=g.actions||{}; const pick=c>=1000?'cash':c>=100?'nuke':c>=30?'tornado':c>=5?'blast':'helper'; return a[pick]?pick:Object.keys(a)[0]||'none'; };
+const autoAct=(g,c)=>{ const a=g.actions||{}; for(const pick of (c>=1000?['save','reset','cash','levelup','remove']:c>=100?['levelup','remove','addtime']:c>=5?['leveldown','add','removetime']:['remove','addtime','helper'])) if(a[pick]) return pick; return Object.keys(a).find(k=>k!=='auto'&&k!=='none')||'none'; };
 function seenGift(name){ const n=String(name||'').toLowerCase(); return Object.values(seen).find(s=>String(s.name).toLowerCase()===n); }
 function commonImg(name){ const n=String(name||'').toLowerCase(); const a=ALLMAP.get(n); if(a&&a.img) return a.img; const c=COMMON.find(x=>x[0].toLowerCase()===n); return c?GIMG+c[2]+'.png':''; }
 /* every TikTok gift: the app downloads TikTok's own list (same names TikFinity sends). The built in list is the backup. */
@@ -665,8 +665,9 @@ function addPage(){
   ]
 }</pre></div></div>
     <div class="step"><span class="n big">4</span><div><b>Make it look real</b><p>Every game should look like Bomb Dash: sunlight and shadows, a real sky, smooth shapes, glow, a lively world, and a smooth camera. Copy from <b>games/bomb-dash</b>. If the game shows arms, use <b>shared/arms.js</b> so they look like real human arms, like Bomb Dash and Lawn Rush do.</p></div></div>
-    <div class="step"><span class="n big">5</span><div><b>Every game gets RESET and SAVE</b><p>Put <b>&lt;script src="../../shared/save-reset.js"&gt;&lt;/script&gt;</b> in the game. When a RESET gift comes in, call <b>IvanReset.reset(name)</b>. When a SAVE gift comes in, call <b>IvanReset.save(name)</b>. The SAVE?! popup with the gift picture and the 60 second timer shows up by itself. Lawn Rush shows how.</p></div></div>
-    <div class="step"><span class="n big">6</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
+    <div class="step"><span class="n big">5</span><div><b>Start simple</b><p>The <b>rules</b> list in games.js is what new players start with. Only put 4 gifts there: level up, level down, RESET and SAVE (or the closest ones the game has). Players add the rest themselves. Simple names in the actions, with a short <b>tip</b> and a <b>num</b> that says what the number means.</p></div></div>
+    <div class="step"><span class="n big">6</span><div><b>Every game gets RESET and SAVE</b><p>Put <b>&lt;script src="../../shared/save-reset.js"&gt;&lt;/script&gt;</b> in the game. When a RESET gift comes in, call <b>IvanReset.reset(name)</b>. When a SAVE gift comes in, call <b>IvanReset.save(name)</b>. The SAVE?! popup with the gift picture and the 60 second timer shows up by itself. Lawn Rush shows how.</p></div></div>
+    <div class="step"><span class="n big">7</span><div><b>Push it</b><p>Double click <b>push-update.bat</b>. Your website shows the new game in about a minute.</p></div></div>
   </div>`;
 }
 
@@ -774,7 +775,7 @@ $('pick').addEventListener('click',e=>{
 
 /* ---------- what each gift does: simple menu ---------- */
 let actIdx=null;
-function startAmount(a){ return ({reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1})[a]||1; }
+function startAmount(a){ return ({remove:5,add:5,reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1})[a]||1; }
 function openActMenu(btn,i){
   const r=rulesOf(curGame)[i]; if(!r) return; actIdx=i;
   const A=curGame.actions||{};
@@ -838,7 +839,7 @@ view.addEventListener('change',e=>{
   if(el.dataset.ri===undefined||!curGame) return;
   const R=rulesOf(curGame), r=R[+el.dataset.ri]; if(!r) return;
   const f=el.dataset.f; r[f]=(f==='amount'||f==='every')?Math.max(1,+el.value||1):el.value;
-  if(f==='action'){ const start={reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1}; r.amount=start[r.action]||1; }
+  if(f==='action'){ const start={remove:5,add:5,reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1}; r.amount=start[r.action]||1; }
   saveRules(curGame,R); if(f==='action') redrawRules();
 });
 $('pexit').onclick=stop;
@@ -965,6 +966,9 @@ async function checkUpdate(){
   }catch(e){}
 }
 
+// every game starts from its basic list once (level up, level down, reset, save, or the game's closest ones)
+for(const g of GAMES){ if(LS.get('ivanonly.basic2.'+g.id,false)) continue;
+  try{ localStorage.removeItem('ivanonly.rules.'+g.id); }catch(e){} LS.set('ivanonly.basic2.'+g.id,true); LS.set('ivanonly.added.save.'+g.id,true); LS.set('ivanonly.reset60.'+g.id,true); }
 // give older saved lists the new SAVE gift once
 for(const g of GAMES){
   const R=LS.get('ivanonly.rules.'+g.id,null); if(!Array.isArray(R)||LS.get('ivanonly.added.save.'+g.id,false)) continue;
