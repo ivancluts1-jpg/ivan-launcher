@@ -49,22 +49,10 @@ window.GAMES = [
       none:    { label: 'DO NOTHING', tip: 'This gift does nothing', num: '', desc: 'This does nothing.' }
     },
     rules: [
-      { type: 'follow', action: 'helper', amount: 1 },
-      { type: 'subscribe', action: 'tornado', amount: 1 },
-      { type: 'share', action: 'cash', amount: 25 },
-      { type: 'like', every: 100, action: 'grow', amount: 1 },
-      { type: 'chat', command: '!cut', action: 'blast', amount: 1 },
       { type: 'gift', name: 'Rose', coins: 1, action: 'helper', amount: 1 },
-      { type: 'gift', name: 'Finger Heart', coins: 5, action: 'blast', amount: 1 },
-      { type: 'gift', name: 'Heart', coins: 10, action: 'speed', amount: 10 },
-      { type: 'gift', name: 'Doughnut', coins: 30, action: 'tornado', amount: 1 },
       { type: 'gift', name: 'Paper Crane', coins: 99, action: 'grow', amount: 3 },
-      { type: 'gift', name: 'Cap', coins: 99, action: 'freeze', amount: 8 },
-      { type: 'gift', name: 'Hand Heart', coins: 100, action: 'nuke', amount: 1 },
-      { type: 'gift', name: 'Corgi', coins: 299, action: 'giant', amount: 15 },
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
-      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 30 },
-      { type: 'othergift', action: 'auto', amount: 1 }
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
     ]
   },
   {
@@ -105,24 +93,10 @@ window.GAMES = [
       none:       { label: 'DO NOTHING', tip: 'This gift does nothing', num: '', desc: 'This does nothing.' }
     },
     rules: [
-      { type: 'follow', action: 'addtime', amount: 3 },
-      { type: 'subscribe', action: 'levelup', amount: 1 },
-      { type: 'share', action: 'addtime', amount: 5 },
-      { type: 'like', every: 100, action: 'removetime', amount: 2 },
-      { type: 'gift', name: 'Rose', coins: 1, action: 'addtime', amount: 2 },
-      { type: 'gift', name: 'Finger Heart', coins: 5, action: 'removetime', amount: 3 },
-      { type: 'gift', name: 'Heart', coins: 10, action: 'speed', amount: 8 },
-      { type: 'gift', name: 'Rosa', coins: 10, action: 'smack', amount: 1 },
-      { type: 'gift', name: 'Perfume', coins: 20, action: 'drop', amount: 1 },
-      { type: 'gift', name: 'Sunglasses', coins: 199, action: 'smack', amount: 3 },
-      { type: 'gift', name: 'Doughnut', coins: 30, action: 'moon', amount: 10 },
-      { type: 'gift', name: 'Cap', coins: 99, action: 'freeze', amount: 5 },
-      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'leveldown', amount: 1 },
       { type: 'gift', name: 'Hand Heart', coins: 100, action: 'levelup', amount: 1 },
-      { type: 'gift', name: 'Corgi', coins: 299, action: 'explode', amount: 1 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'leveldown', amount: 1 },
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
-      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 },
-      { type: 'othergift', action: 'auto', amount: 1 }
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
     ]
   }
 
