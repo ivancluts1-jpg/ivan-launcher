@@ -49,6 +49,7 @@ window.giftPicture = function (name) {
   const n = String(name || '').toLowerCase();
   try { const seen = JSON.parse(localStorage.getItem('ivanonly.gifts.seen')) || {};
     const s = Object.values(seen).find(x => String(x.name).toLowerCase() === n); if (s && s.img) return s.img; } catch (e) {}
+  try { const all = JSON.parse(localStorage.getItem('ivanonly.giftpics')) || {}; if (all[n]) return all[n]; } catch (e) {}
   const g = window.GIFT_LIST.find(x => x[0].toLowerCase() === n);
   return g ? window.GIFT_IMG + g[2] + '.png' : '';
 };

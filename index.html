@@ -460,7 +460,14 @@ function commonImg(name){ const n=String(name||'').toLowerCase(); const a=ALLMAP
 /* every TikTok gift: the app downloads TikTok's own list (same names TikFinity sends). The built in list is the backup. */
 let ALLG=COMMON.map(([name,coins,h])=>({id:'',name,coins,img:GIMG+h+'.png'})), ALLMAP=new Map(ALLG.map(g=>[g.name.toLowerCase(),g])), pf='all';
 function setAll(list){ if(!list||list.length<20) return; const m=new Map(); for(const g of [...list,...ALLG]) if(!m.has(g.name.toLowerCase()+'|'+g.coins)) m.set(g.name.toLowerCase()+'|'+g.coins,g);
-  ALLG=[...m.values()].sort((a,b)=>a.coins-b.coins||a.name.localeCompare(b.name)); ALLMAP=new Map(); for(const g of ALLG) if(!ALLMAP.has(g.name.toLowerCase())) ALLMAP.set(g.name.toLowerCase(),g); if($('pick').classList.contains('on')) renderPick(); }
+  ALLG=[...m.values()].sort((a,b)=>a.coins-b.coins||a.name.localeCompare(b.name)); ALLMAP=new Map(); for(const g of ALLG) if(!ALLMAP.has(g.name.toLowerCase())) ALLMAP.set(g.name.toLowerCase(),g); if($('pick').classList.contains('on')) renderPick();
+  // games read these pictures (for the SAVE?! popup and more)
+  const pics={}; for(const [k,g] of ALLMAP) if(g.img) pics[k]=g.img; LS.set('ivanonly.giftpics',pics);
+  // gifts already on a list get their picture saved with them
+  for(const g of GAMES){ const R=LS.get('ivanonly.rules.'+g.id,null); if(!Array.isArray(R)) continue; let ch=false;
+    for(const r of R) if(r.type==='gift'&&!r.img){ const im=commonImg(r.name); if(im){ r.img=im; ch=true; } }
+    if(ch){ LS.set('ivanonly.rules.'+g.id,R); } }
+  post({cmd:'rules'}); }
 if(window.ivanApp&&window.ivanApp.gifts) window.ivanApp.gifts(false).then(r=>setAll(r&&r.gifts)).catch(()=>{});
 function giftIcon(name,img){
   const s={img:img||seenGift(name)?.img||commonImg(name)};
@@ -667,7 +674,7 @@ function renderPick(){
   const [lo,hi]=pf==='all'?[0,1e9]:pf.split('-').map((v,i)=>v===''?(i?1e9:0):+v), inP=x=>(x.coins||1)>=lo&&(x.coins||1)<=(hi||lo);
   const live=Object.values(seen).sort((a,b)=>(a.coins||0)-(b.coins||0));
   const opt=x=>{ const a=have.has(String(x.name).toLowerCase());
-    return `<button class="gopt ${a?'added':''}" data-pickname="${esc(x.name)}" data-coins="${x.coins||1}" data-gid="${esc(x.id||'')}">${giftIcon(x.name,x.img)}<span>${esc(x.name)}</span><small>${a?'Added':fmt(x.coins||1)+' coin'+((x.coins||1)==1?'':'s')}</small></button>`; };
+    return `<button class="gopt ${a?'added':''}" data-pickname="${esc(x.name)}" data-coins="${x.coins||1}" data-gid="${esc(x.id||'')}" data-img="${esc(x.img||'')}">${giftIcon(x.name,x.img)}<span>${esc(x.name)}</span><small>${a?'Added':fmt(x.coins||1)+' coin'+((x.coins||1)==1?'':'s')}</small></button>`; };
   const f=l=>l.filter(x=>String(x.name).toLowerCase().includes(q)&&inP(x));
   const L=f(live), A=f(ALLG);
   $('pcount').textContent=`${fmt(ALLG.length)} TikTok gifts`;
@@ -686,7 +693,7 @@ $('pick').addEventListener('click',e=>{
   const R=rulesOf(curGame), name=b.dataset.pickname;
   if(R.some(r=>r.type==='gift'&&String(r.name).toLowerCase()===name.toLowerCase())){ toast(name+' is already on the list'); return; }
   const coins=+b.dataset.coins||1;
-  R.push({type:'gift',name,coins,giftId:b.dataset.gid||undefined,action:autoAct(curGame,coins),amount:1});
+  R.push({type:'gift',name,coins,giftId:b.dataset.gid||undefined,img:b.dataset.img||commonImg(name)||undefined,action:autoAct(curGame,coins),amount:1});
   saveRules(curGame,R); redrawRules(); renderPick(); toast(name+' added');
 });
 
