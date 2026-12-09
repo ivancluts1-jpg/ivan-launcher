@@ -71,7 +71,8 @@ function showError(msg) {
 const isLocal = home && !/^https?:/.test(home);
 const updFile = isLocal ? path.join(home, 'update.json') : '';
 function readJSON(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch (e) { return d; } }
-function updConf() { const c = readJSON(updFile, {}) || {}; return { repo: String(c.repo || '').trim(), branch: String(c.branch || 'main').trim() }; }
+const DEFAULT_REPO = 'ivancluts1-jpg/ivan-launcher'; // everyone gets updates from here, nothing to set up
+function updConf() { const c = readJSON(updFile, {}) || {}; return { repo: String(c.repo || DEFAULT_REPO).trim() || DEFAULT_REPO, branch: String(c.branch || 'main').trim() }; }
 function localVersion() { return (readJSON(path.join(home, 'version.json'), {}) || {}).version || '0.0.0'; }
 function newer(a, b) { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
   for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; }
@@ -123,6 +124,39 @@ ipcMain.handle('upd:setRepo', (_e, repo) => {
   const r = String(repo || '').trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
   fs.writeFileSync(updFile, JSON.stringify({ repo: r, branch: updConf().branch || 'main' }, null, 2)); return true;
 });
+/* ---------- every TikTok gift, straight from TikTok (same names TikFinity sends) ---------- */
+const GIFT_URLS = [
+  'https://webcast.tiktok.com/webcast/gift/list/?aid=1988&app_name=tiktok_web&device_platform=web_pc&browser_language=en-US&region=US',
+  'https://webcast.tiktok.com/webcast/gift/list/?aid=1988&app_name=tiktok_web&device_platform=web_pc'
+];
+async function giftList(force) {
+  const cache = path.join(app.getPath('userData'), 'tiktok-gifts.json');
+  const old = readJSON(cache, null);
+  if (!force && old && old.gifts && old.gifts.length && Date.now() - old.t < 12 * 3600e3) return old;
+  for (const url of GIFT_URLS) {
+    try {
+      const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36', accept: 'application/json' } });
+      if (!r.ok) continue;
+      const j = await r.json(); const raw = (j && j.data && j.data.gifts) || [];
+      const seen = new Set(), out = [];
+      for (const g of raw) {
+        const name = String(g.name || '').trim(), coins = +g.diamond_count || 0;
+        if (!name || coins < 1 || /community|fan ?club/i.test(name)) continue;
+        const pick = o => (o && o.url_list && o.url_list.find(u => /\.png|webp/.test(u))) || (o && o.url_list && o.url_list[0]) || '';
+        const img = pick(g.image) || pick(g.icon);
+        const key = name.toLowerCase() + '|' + coins; if (seen.has(key)) continue; seen.add(key);
+        out.push({ id: String(g.id || ''), name, coins, img });
+      }
+      if (out.length < 20) continue;
+      out.sort((a, b) => a.coins - b.coins || a.name.localeCompare(b.name));
+      const c = { t: Date.now(), gifts: out };
+      try { fs.writeFileSync(cache, JSON.stringify(c)); } catch (e) {}
+      return c;
+    } catch (e) {}
+  }
+  return old || { t: 0, gifts: [], error: 'Could not reach TikTok' };
+}
+ipcMain.handle('gifts:list', (_e, force) => giftList(!!force));
 ipcMain.handle('app:restart', () => { app.relaunch(); app.exit(0); });
 async function autoCheck() {
   const info = await check();
