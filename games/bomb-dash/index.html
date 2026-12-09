@@ -20,15 +20,15 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #drop{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-family:'Luckiest Guy',Impact,sans-serif;font-size:54px;letter-spacing:3px;color:#ff4430;-webkit-text-stroke:2px #2a0505;text-shadow:0 5px 0 #2a0505;display:none;animation:blink .5s steps(2) infinite}
 #drop.on{display:block}
 @keyframes blink{50%{opacity:.35}}
-#best{position:absolute;left:24px;top:62px;font:900 14px Nunito,sans-serif;background:#0008;border-radius:20px;padding:5px 12px}
+#best{display:none!important;position:absolute;left:24px;top:62px;font:900 14px Nunito,sans-serif;background:#0008;border-radius:20px;padding:5px 12px}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-#conn{position:absolute;left:24px;top:22px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
+#conn{display:none!important;position:absolute;left:24px;top:22px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
 #conn i{width:9px;height:9px;border-radius:50%;background:#e44}
 #conn.ok i{background:#5f5;box-shadow:0 0 8px #5f5}
 #fx{position:absolute;left:24px;top:100px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 #fx span{font:900 15px Nunito,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
 #fx .speed{border-color:#ffe36e;color:#ffe36e}#fx .moon{border-color:#c9a6ff;color:#e3d2ff}#fx .freeze{border-color:#9ad8ff;color:#d8f1ff}
-#feed{position:absolute;right:20px;top:110px;width:300px;display:flex;flex-direction:column;gap:8px}
+#feed{position:absolute;right:20px;top:24px;width:300px;display:flex;flex-direction:column;gap:8px}
 .fi{background:#0b1a2acc;border:2px solid #6ab8ff55;border-radius:14px;padding:8px 12px;font-size:15px;animation:pop .3s ease-out;display:flex;gap:10px;align-items:center}
 .fi img{width:30px;height:30px;border-radius:50%;flex:none}
 .fi b{color:#ffd36e}
@@ -37,7 +37,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #banner .a{font-size:64px;color:#ffe36e;white-space:nowrap}
 #banner .b{font-size:24px;font-weight:900}
-#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
+#cross{display:none!important;position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff6d0,#ff8a2a 60%,#a11);opacity:0;pointer-events:none}
 #water{position:absolute;inset:0;background:#2a7bd0;opacity:0;pointer-events:none}
 #smack{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);pointer-events:none;text-align:center;font-family:'Luckiest Guy',Impact,sans-serif;z-index:5;--r:-6deg}
@@ -87,7 +87,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <div id="water"></div>
 <div id="flash"></div>
 <div id="smack"><div class="w">SMACK!</div><div class="n"></div></div>
-<img id="empbadge" src="../../shared/empower-mark.png" alt="EMPOWER">
+
 <div id="hud">
   <div id="conn"><i></i><span id="ct">TikFinity: not connected</span></div>
   <div id="fx"></div>
@@ -211,7 +211,7 @@ const LIGHT=`
 uniform vec3 uSun,uCam; uniform sampler2DShadow uShadow; uniform mat4 uLVP; uniform float uShadowOn,uFog,uTexel;
 vec3 skyCol(vec3 d){ float y=clamp(d.y,-0.2,1.0); vec3 hor=vec3(0.50,0.68,0.92), top=vec3(0.08,0.26,0.74);
   vec3 c=mix(hor,top,pow(max(y,0.0),0.55)); c=mix(c,vec3(0.55,0.62,0.70),clamp(-y*4.0,0.0,1.0));
-  float s=max(dot(d,uSun),0.0); c+=vec3(1.0,0.85,0.6)*(pow(s,8.0)*0.25+pow(s,600.0)*8.0); return c; }
+  float s=max(dot(d,uSun),0.0); c+=vec3(1.0,0.85,0.6)*(pow(s,8.0)*0.25+pow(s,600.0)*5.0); return c; }
 float shade(vec3 w,vec3 n){ if(uShadowOn<0.5) return 1.0; vec4 p=uLVP*vec4(w+n*0.05,1.0); vec3 q=p.xyz/p.w*0.5+0.5;
   if(q.x<0.0||q.x>1.0||q.y<0.0||q.y>1.0||q.z>1.0) return 1.0;
   float s=0.0; for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) s+=texture(uShadow,vec3(q.xy+vec2(i,j)*uTexel,q.z-0.0012));
@@ -219,7 +219,7 @@ float shade(vec3 w,vec3 n){ if(uShadowOn<0.5) return 1.0; vec4 p=uLVP*vec4(w+n*0
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
 vec3 finish(vec3 c,vec3 w){ vec3 dir=normalize(w-uCam); float d=length(w-uCam);
   float f=uFog*(1.0-exp(-max(d-70.0,0.0)*0.0055)); c=mix(c,skyCol(dir)*0.9,f);
-  return pow(aces(c*0.95),vec3(1.0/2.2)); }
+  return pow(aces(c*0.7),vec3(1.0/2.2)); }
 `;
 const P_MESH=prog(`
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec3 aC;
@@ -232,7 +232,7 @@ void main(){
   if(uTile>0.5&&vC.r>0.85&&vC.g>0.6&&vC.b<0.45){ vec2 g=abs(fract(vW.xz*0.5)-0.5); base*=1.0-smoothstep(0.46,0.5,max(g.x,g.y))*0.22; }
   vec3 V=normalize(uCam-vW); float ndl=max(dot(n,uSun),0.0); float sh=shade(vW,n);
   vec3 amb=mix(vec3(0.10,0.11,0.12),vec3(0.30,0.40,0.58),n.y*0.5+0.5);
-  vec3 sun=vec3(1.0,0.94,0.84)*2.3*ndl*sh;
+  vec3 sun=vec3(1.0,0.94,0.84)*1.8*ndl*sh;
   vec3 H=normalize(uSun+V); float sp=pow(max(dot(n,H),0.0),60.0)*uSpec*sh*3.0;
   float rim=pow(1.0-max(dot(n,V),0.0),4.0)*0.35;
   vec3 c=base*(amb+sun)+sp+rim*vec3(0.45,0.6,0.85)*0.35;
@@ -275,7 +275,7 @@ void main(){
   if(d.y>0.0){ vec2 uv=d.xz/(d.y+0.08)*1.4+vec2(uTime*0.012,uTime*0.004);
     float cl=smoothstep(0.5,0.78,fbm(uv)); float lit=0.85+0.15*fbm(uv*1.7+3.0);
     c=mix(c,vec3(1.05,1.03,1.0)*lit,cl*smoothstep(0.0,0.25,d.y)*0.9); }
-  o=vec4(pow(aces(c*0.95),vec3(1.0/2.2)),1.0);
+  o=vec4(pow(aces(c*0.7),vec3(1.0/2.2)),1.0);
 }`);
 const P_DEPTH=prog(`
 layout(location=0) in vec3 aP; uniform mat4 uLVP,uM; void main(){gl_Position=uLVP*uM*vec4(aP,1.0);}`,`
@@ -310,7 +310,7 @@ void main(){vec2 q=gl_PointCoord-0.5; if(uSq<0.5&&dot(q,q)>0.25) discard; if(uSq
 /* screen effects: glow (bloom), colors, soft lens edges */
 const QUAD_VS=`layout(location=0) in vec2 aP; out vec2 vU; void main(){vU=aP*0.5+0.5;gl_Position=vec4(aP,0.0,1.0);}`;
 const P_BRIGHT=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uT; out vec4 o;
-void main(){ vec3 c=texture(uT,vU).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(0.86,1.0,l),1.0); }`);
+void main(){ vec3 c=texture(uT,vU).rgb; float l=max(c.r,max(c.g,c.b)); o=vec4(c*smoothstep(0.9,1.0,l),1.0); }`);
 const P_BLUR=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uT; uniform vec2 uDir; out vec4 o;
 void main(){ vec3 c=texture(uT,vU).rgb*0.227;
   c+=(texture(uT,vU+uDir*1.385).rgb+texture(uT,vU-uDir*1.385).rgb)*0.316;
@@ -319,7 +319,7 @@ const P_POST=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uS,uB; uniform float uT
 ${HASH}
 void main(){ vec2 d=vU-0.5; float r=dot(d,d); float ca=0.0012+r*0.006;
   vec3 c=vec3(texture(uS,vU+d*ca).r,texture(uS,vU).g,texture(uS,vU-d*ca).b);
-  c+=texture(uB,vU).rgb*0.75;
+  c+=texture(uB,vU).rgb*0.4;
   float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.12); c=(c-0.5)*1.06+0.5;
   c*=1.0-r*0.6; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
   c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.018;
@@ -461,17 +461,24 @@ function capsule(a,p0,p1,r,c,seg=8){
   }
 }
 function armSide(a,s){
-  const X=(x,y,z)=>[x*s,y,z];
-  capsule(a,X(0.47,-0.92,0.14),X(0.30,-0.56,-0.25),0.085,SLEEVE,10);                 // sleeve
-  capsule(a,X(0.33,-0.62,-0.18),X(0.30,-0.55,-0.25),0.09,CUFF,10);                   // cuff
-  capsule(a,X(0.29,-0.53,-0.28),X(0.17,-0.34,-0.52),0.047,SKIN,10);                  // forearm
-  capsule(a,X(0.155,-0.32,-0.56),X(0.14,-0.30,-0.63),0.052,SKIN,10);                 // back of hand
-  for(let j=0;j<4;j++){ const y=-0.345+j*0.024, z=-0.66-Math.abs(j-1.5)*0.004;     // fingers curl around the front
-    capsule(a,X(0.145,y,z),X(0.118,y-0.004,z-0.04),0.0135,SKIN,6);
-    capsule(a,X(0.118,y-0.004,z-0.04),X(0.085,y-0.006,z-0.055),0.012,SKIN2,6); }
-  capsule(a,X(0.15,-0.275,-0.56),X(0.105,-0.225,-0.55),0.016,SKIN,6);               // thumb
-  capsule(a,X(0.105,-0.225,-0.55),X(0.07,-0.205,-0.565),0.014,SKIN2,6);
-  ball(a,0.066*s,-0.204,-0.567,0.008,NAIL,4,6);
+  const X=(x,y,z)=>[x*s,y,z], L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,p[2]+(q[2]-p[2])*t];
+  capsule(a,X(0.46,-0.90,0.12),X(0.315,-0.585,-0.215),0.058,SLEEVE,10);              // sleeve
+  capsule(a,X(0.325,-0.60,-0.20),X(0.305,-0.565,-0.235),0.06,SLEEVE2,10);             // sleeve hem
+  const el=X(0.30,-0.565,-0.245), mid=X(0.235,-0.45,-0.39), wr=X(0.168,-0.338,-0.528);
+  capsule(a,el,mid,0.037,SKIN,10);                                                     // forearm (thick end)
+  capsule(a,mid,L(mid,wr,0.6),0.032,SKIN,10);
+  capsule(a,L(mid,wr,0.5),wr,0.026,SKIN,10);                                           // thin wrist
+  for(let j=0;j<4;j++){ const y=-0.345+j*0.024, z=-0.66-Math.abs(j-1.5)*0.004;
+    const kn=X(0.145,y+0.002,z+0.005);
+    capsule(a,X(0.163,-0.334+(j-1.5)*0.009,-0.54),kn,0.0155,j%3?SKIN:SKIN2,6);        // back of hand bones
+    capsule(a,kn,X(0.121,y-0.004,z-0.036),0.0118,SKIN,6);                              // finger parts
+    capsule(a,X(0.121,y-0.004,z-0.036),X(0.098,y-0.006,z-0.052),0.0108,SKIN2,6);
+    capsule(a,X(0.098,y-0.006,z-0.052),X(0.08,y-0.007,z-0.054),0.0098,SKIN2,5);
+    ball(a,0.078*s,y-0.007,z-0.055,0.0062,NAIL,3,5); }
+  capsule(a,X(0.158,-0.30,-0.545),X(0.128,-0.252,-0.552),0.0145,SKIN,6);               // thumb
+  capsule(a,X(0.128,-0.252,-0.552),X(0.095,-0.222,-0.563),0.0125,SKIN,6);
+  capsule(a,X(0.095,-0.222,-0.563),X(0.072,-0.207,-0.568),0.011,SKIN2,6);
+  ball(a,0.068*s,-0.205,-0.569,0.0068,NAIL,4,6);
 }
 a=[]; armSide(a,-1); armSide(a,1); const M_ARMS=mesh(a);
 a=[]; ball(a,0,0,0,0.115,hex('#1c1c22'),16,24);                                   // bomb body
@@ -585,7 +592,7 @@ const M_BUOY=(()=>{ const a=[]; for(let i=0;i<9;i++) ball(a,0,0,i*2-8,0.55,i%2?h
 
 /* sponsor boards: one picture with all the names on it */
 const boardCv=document.createElement('canvas'); boardCv.width=1024; boardCv.height=1024; const bx2=boardCv.getContext('2d');
-const BOARDS=[['EMPOWER','#1a0b35','#e9d5ff'],['EMPOWER GAMES','#7c3aed','#ffffff'],['BOMB DASH','#2457c9','#ffcf2e'],['KABOOM KOLA','#111111','#ff5a1f'],
+const BOARDS=[['EMPOWER','#1a0b35','#e9d5ff'],['TURBO TACOS','#16a34a','#ffffff'],['BOMB DASH','#2457c9','#ffcf2e'],['KABOOM KOLA','#111111','#ff5a1f'],
   ['SPLASH ZONE','#1aa7d6','#ffffff'],['FUSE FUEL','#ffcf2e','#c4210f'],["DON'T DROP IT",'#7a2ff0','#ffffff'],['BIG BOOM BURGERS','#ff8a1f','#2a0a00']];
 const boardTex=gl.createTexture();
 const markImg=new Image(); markImg.onload=()=>{ try{ drawBoards(); jumboKey=''; }catch(e){} }; markImg.src=window.EMPOWER_MARK||'';
@@ -594,7 +601,7 @@ function drawBoards(){
     bx2.fillStyle=g; bx2.fillRect(0,y,1024,128); bx2.fillStyle='#ffffff22'; bx2.fillRect(0,y,1024,10);
     bx2.font='76px "Luckiest Guy","Lilita One",Impact,sans-serif'; bx2.textAlign='center'; bx2.textBaseline='middle';
     bx2.lineWidth=10; bx2.strokeStyle='#00000055'; bx2.strokeText(t,512,y+70); bx2.fillStyle=fg; bx2.fillText(t,512,y+68);
-    if(i<2&&markImg.complete&&markImg.naturalWidth){ bx2.drawImage(markImg,28,y+12,104,104); bx2.drawImage(markImg,892,y+12,104,104); } });
+    if(i<1&&markImg.complete&&markImg.naturalWidth){ bx2.drawImage(markImg,28,y+12,104,104); bx2.drawImage(markImg,892,y+12,104,104); } });
   gl.bindTexture(gl.TEXTURE_2D,boardTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,boardCv); }catch(e){ console.warn(e); return; }
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
@@ -619,7 +626,7 @@ function drawJumbo(){
   jx.font='44px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#ffe14a'; jx.fillText(holding?"DON'T DROP IT":'HE DROPPED IT!',320,52);
   jx.font='150px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle=low&&Math.floor(time*6)%2?'#ff3b2a':'#ffffff'; jx.fillText(t,320,178);
   jx.font='40px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#7fe9ff'; jx.fillText(`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`,320,288);
-  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('EMPOWER GAMES',320,330); if(markImg.complete&&markImg.naturalWidth){ jx.drawImage(markImg,18,18,74,74); jx.drawImage(markImg,548,18,74,74); }
+  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('BOMB DASH',320,330);
   jx.fillStyle='#ffffff10'; for(let y=0;y<352;y+=4) jx.fillRect(0,y,640,1);
   gl.bindTexture(gl.TEXTURE_2D,jumboTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jumboCv); }catch(e){ console.warn(e); }
 }
@@ -699,54 +706,55 @@ const TYPES=['gaps','sweeper','balls','hammers','pushers','movers','disk'], LEVE
 let lastType='';
 // one obstacle part. Starts at z and gives back where it ends.
 function genPart(type,z,R,k,plat){
+  const E=1-k; // E is big on easy levels, small on hard ones
   if(type==='gaps'){
-    const n=4+Math.floor(k*2);
-    for(let j=0;j<n;j++){ const sz=3.3-k*0.7; z+=1.0+k*0.9+R()*0.3+sz/2;
-      plat((R()-.5)*2.4*(0.3+k),(R()-.5)*0.6*k,z,sz,sz); z+=sz/2; }
+    const n=5+Math.floor(k*3);
+    for(let j=0;j<n;j++){ const sz=3.2+E*1.6-k*0.8; z+=0.55+k*1.5+R()*0.3*k+sz/2;
+      plat((R()-.5)*2.6*k,(R()-.5)*0.7*k,z,sz,sz); z+=sz/2; }
     z+=1.2+k*0.5;
   } else if(type==='sweeper'){
-    const L=k>0.5?20:15, n=k>0.5?2:1; z+=1;
+    const L=k>0.45?22:18, n=k>0.45?2:1; z+=1;
     plat(0,0,z+L/2,10,L);
-    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(0.85+k*0.9)*(R()<.5?-1:1);
+    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(0.45+k*1.45)*(R()<.5?-1:1);
       objs.push({kind:'bar',px:0,py:0.5,pz,half:4.9,w,ph:R()*6}); }
     z+=L+1.2;
   } else if(type==='balls'){
-    const n=3+Math.floor(k*2), Rr=1.4;
+    const n=4+Math.floor(k*2), Rr=1.4+E*0.5;
     z+=Rr+0.8;
-    for(let j=0;j<n;j++){ if(j) z+=2.75+k*0.45+R()*0.15; objs.push({kind:'ball',cx:(R()-.5)*1.2*k,cy:-0.6,cz:z,R:Rr,slide:1.8+k*3}); }
+    for(let j=0;j<n;j++){ if(j) z+=2.4+Rr*0.3+k*0.6+R()*0.15; objs.push({kind:'ball',cx:(R()-.5)*1.2*k,cy:-0.6,cz:z,R:Rr,slide:0.6+k*4.2}); }
     z+=Rr+1.1+k*0.3;
   } else if(type==='hammers'){
-    const L=14+k*4, w=2.9-k*0.5; z+=1;
+    const L=17+k*4, w=2.9+E*1.6-k*0.7; z+=1;
     plat(0,0,z+L/2,w,L);
-    const n=2+Math.floor(k*2);
+    const n=2+Math.floor(k*2.5);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.7)/(n+0.4);
-      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.7,amp:0.95,w:1.25+k*0.9,ph:j*1.4+R()});
+      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.7,amp:0.95,w:0.8+k*1.5,ph:j*1.4+R()});
       addBox({cx:-3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:0,cy:6.6,cz:pz,sx:7.2,sy:0.4,sz:0.4,color:COLORS.white,deco:true}); }
     z+=L+1.2;
   } else if(type==='pushers'){
-    const L=15+k*4, n=3+Math.floor(k*1.5); z+=1;
-    plat(0,0,z+L/2,4.2,L);
+    const L=18+k*4, n=3+Math.floor(k*2); z+=1;
+    plat(0,0,z+L/2,4.2+E*2,L);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.6)/(n+0.2), side=j%2?1:-1;
-      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,1.0+k*1.0,R()*6),pusher:true});
+      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,0.55+k*1.5,R()*6),pusher:true});
       addBox({cx:side*5.6,cy:0.8,cz:pz,sx:0.6,sy:2.4,sz:2.4,color:COLORS.dark,deco:true}); }
     z+=L+1.2;
   } else if(type==='movers'){
-    const n=3+Math.floor(k*2);
-    for(let j=0;j<n;j++){ z+=1.0+k*0.4+1.6; plat(0,0,z,3.2,3.2,mover('x',1.6+k*0.9,0.65+k*0.6,j*1.2+R()*0.5)); z+=1.6; }
+    const n=4+Math.floor(k*2), sz=3.2+E*1.4;
+    for(let j=0;j<n;j++){ z+=0.6+k*0.9+sz/2; plat(0,0,z,sz,sz,mover('x',0.8+k*1.8,0.4+k*0.9,j*1.2+R()*0.5)); z+=sz/2; }
     z+=1.3;
   } else if(type==='disk'){
-    const Rd=5.6, w=(0.35+k*0.4)*(R()<.5?-1:1); z+=Rd+0.8;
+    const Rd=5.6, w=(0.2+k*0.6)*(R()<.5?-1:1); z+=Rd+0.8;
     objs.push({kind:'disk',cx:0,cz:z,R:Rd,top:0,w});
-    if(k>0.4) objs.push({kind:'bar',px:0,py:0.5,pz:z,half:Rd-0.3,w:-w*2,ph:0,onDisk:true});
+    if(k>0.5) objs.push({kind:'bar',px:0,py:0.5,pz:z,half:Rd-0.3,w:-w*2,ph:0,onDisk:true});
     z+=Rd+1.0;
   }
   return z;
 }
 // a level = 3 obstacle parts with little rest platforms between them (about 15 seconds)
 function genSection(i){
-  const R=rng(1000+i*7919), k=Math.min(0.8,i/60);
+  const R=rng(1000+i*7919), k=Math.min(0.95,Math.pow(i/(LEVELS-1),1.15)*0.95);
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
   const EARLY=[['gaps','sweeper','balls'],['movers','gaps','hammers'],['sweeper','disk','pushers']];
   let list=i<EARLY.length?EARLY[i]:[];
@@ -795,7 +803,7 @@ function stepPlayer(dt){
   if(!P.alive||timers.freeze>0){ f=0; s=0; }
   const fw=[Math.sin(P.yaw),Math.cos(P.yaw)], rt=[-Math.cos(P.yaw),Math.sin(P.yaw)];
   let wx=fw[0]*f+rt[0]*s, wz=fw[1]*f+rt[1]*s; const wl=Math.hypot(wx,wz); if(wl>0){wx/=wl;wz/=wl;}
-  const spd=(keys.ShiftLeft||keys.ShiftRight?8.2:6.4)*(timers.speed>0?1.6:1);
+  const spd=(keys.ShiftLeft||keys.ShiftRight?10.4:8.4)*(timers.speed>0?1.5:1);
   const acc=P.ground?14:4.5;
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.4;
@@ -1328,7 +1336,7 @@ function hud(dt){
   document.getElementById('lv').textContent=won?`FINISHED ${LEVELS} / ${LEVELS}`:`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`;
   document.getElementById('best').textContent='Best: level '+Math.min(G.best,LEVELS);
   document.getElementById('drop').classList.toggle('on',!holding&&P.alive);
-  const spd=Math.hypot(P.vx,P.vz); document.getElementById('speed').style.opacity=P.alive?Math.max(0,Math.min(0.45,(spd-7.5)/6)):0;
+  const spd=Math.hypot(P.vx,P.vz); document.getElementById('speed').style.opacity=P.alive?Math.max(0,Math.min(0.45,(spd-9.6)/6)):0;
   document.getElementById('psub').textContent=`Level ${Math.min(cp+1,LEVELS)} of ${LEVELS} · Best level ${Math.min(G.best,LEVELS)}`;
   const L={speed:'SPEED',moon:'MOON JUMP',freeze:'FROZEN'};
   document.getElementById('fx').innerHTML=Object.keys(L).filter(k=>timers[k]>0).map(k=>`<span class="${k}">${L[k]} ${Math.ceil(timers[k])}s</span>`).join('');
