@@ -466,8 +466,8 @@ function buildArms(a){
   const A=window.EmpowerArms, V=A.v, shaftDir=V.nrm(V.sub(TB,[0,.45,0]));
   const SH={color:hex('#6d28d9'),color2:hex('#4c1d95'),to:0.55};
   function one(S,c,u,side,hint,R){ const h=A.gripBar(c,u,V.sub(S,c),side,R); const E=A.elbow(S,h.W,0.31,0.285,hint); A.arm(a,{S,E,W:h.W,hand:h,sleeve:SH}); }
-  one([-0.19,1.62,-2.15],TL(.905),shaftDir,-1,[-1,-0.7,-0.2],0.045);                         // right hand on the back grip
-  one([0.19,1.62,-2.15],V.add(TL(.82),[.33,0,-.04]),V.nrm([-.8,0,.1]),1,[1,-0.6,-0.2],0.034); // left hand on the handle
+  one([-0.23,1.52,-2.15],TL(.905),shaftDir,-1,[-1,-0.7,-0.2],0.045);                         // right hand on the back grip
+  one([0.23,1.52,-2.15],V.add(TL(.82),[.33,0,-.04]),V.nrm([-.8,0,.1]),1,[1,-0.6,-0.2],0.034); // left hand on the handle
 }
 function buildModels(){
   let a=[];
@@ -815,7 +815,7 @@ function draw(){
   const toW=(lx,ly,lz)=>{ const c=Math.cos(player.yaw),sn=Math.sin(player.yaw); return [player.x+lx*c+lz*sn,ly,player.z-lx*sn+lz*c]; };
   const v=views[S.cam]||views[1];
   let eye,target;
-  if(S.cam===0){ const pch=0.25+camPitch*0.7; eye=toW(EYE_L[0],EYE_L[1]+bob0*0.5,EYE_L[2]-ext); target=toW(EYE_L[0],EYE_L[1]-Math.sin(pch)*4,EYE_L[2]-ext+Math.cos(pch)*4); }
+  if(S.cam===0){ const pch=0.4+camPitch*0.7; eye=toW(EYE_L[0],EYE_L[1]+bob0*0.5,EYE_L[2]-ext); target=toW(EYE_L[0],EYE_L[1]-Math.sin(pch)*4,EYE_L[2]-ext+Math.cos(pch)*4); }
   else if(S.cam===1){ const d=v.d; eye=[player.x-fw[0]*d*Math.cos(camPitch),0.5+d*Math.sin(camPitch)*1.6,player.z-fw[2]*d*Math.cos(camPitch)]; }
   else eye=[player.x-fw[0]*v.d,v.h,player.z-fw[2]*v.d];
   if(S.cam!==0) target=[player.x+fw[0]*v.ahead,0.4,player.z+fw[2]*v.ahead];

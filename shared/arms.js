@@ -57,12 +57,12 @@ function loft(a,P,o){
 
 /* little oval blob (muscles, bones under the skin) */
 function blob(a,p0,p1,side,rx,ry,col){
-  loft(a,[p0,p1],{side:()=>side,rad:t=>{const k=Math.sqrt(Math.max(0.0001,Math.sin(Math.PI*(0.08+t*0.84))));return [rx*k,ry*k];},col:()=>col,seg:12,samples:8,capLen:0.6});
+  loft(a,[p0,p1],{side:()=>side,rad:t=>{const k=Math.sqrt(Math.max(0.0001,Math.sin(Math.PI*(0.08+t*0.84))));return [rx*k,ry*k];},col:()=>col,seg:16,samples:10,capLen:0.6});
 }
 
 const DEF={ skin:[0.89,0.67,0.54], nail:[0.95,0.80,0.74] };
 function tones(skin){ return {
-  skin, pink:mixc(skin,[0.93,0.52,0.47],0.32), shade:mixc(skin,[0.62,0.40,0.32],0.35), palm:mixc(skin,[1,0.86,0.78],0.35) }; }
+  skin, pink:mixc(skin,[0.93,0.52,0.47],0.32), shade:mixc(skin,[0.62,0.40,0.32],0.35), palm:mixc(skin,[1,0.86,0.78],0.35), crease:mixc(skin,[0.45,0.26,0.2],0.55) }; }
 
 /* fingers that curl from a knuckle: gives the joint points */
 function curlFinger(K,f,b,lens,curls){
@@ -90,9 +90,10 @@ function finger(a,pts,r0,b,tn,isThumb){
   loft(a,[add(pts[0],mul(d0,-r0*0.6)),...pts],{
     side:t=>ax,
     rad:t=>{ let r=r0*(1-0.26*t); for(const j of jt.slice(0,-1)) r+=r0*0.07*Math.exp(-Math.pow((t-j)*14,2)); return [r*1.06,r*0.9]; },
-    col:(t,cs,sn)=>{ let c=tn.skin; for(const j of jt.slice(0,-1)) c=mixc(c,tn.pink,0.5*Math.exp(-Math.pow((t-j)*12,2))*Math.max(0,cs));
-      c=mixc(c,tn.pink,smooth(Math.max(0,(t-0.82)/0.18))*0.45); if(cs<0) c=mixc(c,tn.palm,-cs*0.35); return c; },
-    seg:12, samples:(pts.length)*7, capLen:0.85 });
+    col:(t,cs,sn)=>{ let c=tn.skin; for(const j of jt.slice(0,-1)) c=mixc(c,tn.pink,0.16*Math.exp(-Math.pow((t-j)*8,2))*Math.max(0,sn));
+      c=mixc(c,tn.pink,smooth(Math.max(0,(t-0.82)/0.18))*0.4); if(sn<0) c=mixc(c,tn.palm,-sn*0.3);
+      c=mixc(c,tn.crease,0.55*Math.pow(Math.abs(cs),4)); return c; },
+    seg:18, samples:(pts.length)*10, capLen:0.85 });
   // nail on the back of the last bone
   const tip=pts[pts.length-1], prev=pts[pts.length-2], dn=nrm(sub(tip,prev)), nb=nrm(cross(dn,ax));
   const rt=r0*0.74, c0=add(add(tip,mul(dn,-rt*1.9)),mul(nb,rt*0.78)), c1=add(add(tip,mul(dn,rt*0.15)),mul(nb,rt*0.62));
@@ -108,17 +109,16 @@ function hand(a,h,tn){
   loft(a,[h.W,pm,pe],{ side:()=>s,
     rad:t=>[keys([[0,0.027],[0.45,0.037],[0.85,0.042],[1,0.04]],t),keys([[0,0.015],[0.5,0.0145],[1,0.0115]],t)],
     col:(t,cs,sn)=>{ let c=tn.skin; if(sn<0) c=mixc(c,tn.palm,-sn*0.5); if(t>0.85&&sn>0) c=mixc(c,tn.pink,0.25); return c; },
-    seg:18, samples:14, capLen:0.55 });
+    seg:26, samples:18, capLen:0.55 });
   // knuckle bumps on the back of the hand and tendons
-  K.forEach((k,i)=>{ const kb=add(k,mul(b,0.006)); blob(a,add(kb,mul(f,-0.008)),add(kb,mul(f,0.006)),s,0.0105,0.008,tn.pink);
-    if(i<3) blob(a,add(lerp(h.W,k,0.25),mul(b,0.009)),add(lerp(h.W,k,0.8),mul(b,0.009)),s,0.004,0.0025,tn.skin); });
+
   // the thumb muscle on the palm side
   blob(a,add(add(add(h.W,mul(f,0.006)),mul(s,0.016)),mul(b,-0.009)),add(add(add(h.W,mul(f,0.052)),mul(s,0.024)),mul(b,-0.006)),s,0.017,0.0135,tn.skin);
   // pinky side pad
   blob(a,add(add(add(h.W,mul(f,0.012)),mul(s,-0.022)),mul(b,-0.007)),add(add(add(h.W,mul(f,0.06)),mul(s,-0.026)),mul(b,-0.006)),s,0.012,0.009,tn.palm);
-  const R0=[0.0098,0.0103,0.0097,0.0084];
+  const R0=[0.0087,0.0091,0.0086,0.0075];
   h.fingers.forEach((p,i)=>finger(a,p,R0[i],b,tn));
-  finger(a,h.thumb,0.0122,b,tn,true);
+  finger(a,h.thumb,0.0112,b,tn,true);
 }
 
 /* bend an arm: give shoulder S, wrist W, lengths and which way the elbow points */
@@ -137,9 +137,9 @@ function arm(a,o){
   const sE=nrm(add(mul(s,0.55),mul(b,0.85)));
   loft(a,[add(E,mul(dF,-0.03)),add(lerp(E,W,0.35),mul(b,0.004)),add(lerp(E,W,0.75),mul(b,0.002)),add(W,mul(f,0.006))],{
     side:t=>nrm(add(mul(sE,1-smooth(t)),mul(s,smooth(t)))),
-    rad:t=>[keys([[0,0.041],[0.22,0.047],[0.55,0.039],[0.85,0.031],[1,0.0285]],t),keys([[0,0.039],[0.22,0.043],[0.55,0.035],[0.85,0.024],[1,0.019]],t)],
+    rad:t=>[keys([[0,0.037],[0.22,0.0415],[0.55,0.0345],[0.85,0.0275],[1,0.0255]],t),keys([[0,0.035],[0.22,0.038],[0.55,0.031],[0.85,0.0215],[1,0.0172]],t)],
     col:(t,cs,sn)=>{ let c=tn.skin; if(sn<-0.3) c=mixc(c,tn.palm,0.18); if(t<0.12) c=mixc(c,tn.shade,0.25*(1-t/0.12)); return c; },
-    seg:22, samples:26, capLen:0.7 });
+    seg:32, samples:36, capLen:0.7 });
   // wrist bone bump on the pinky side
   const ub=add(add(add(W,mul(f,-0.016)),mul(s,-0.021)),mul(b,0.007));
   blob(a,add(ub,mul(dF,-0.008)),add(ub,mul(dF,0.007)),s,0.0085,0.007,tn.skin);
@@ -147,30 +147,36 @@ function arm(a,o){
     const S=o.S, dU=nrm(sub(E,S));
     loft(a,[add(S,mul(dU,-0.06)),lerp(S,E,0.45),add(E,mul(dU,0.02))],{
       side:()=>nrm(perp(b,dU)),
-      rad:t=>[keys([[0,0.052],[0.45,0.054],[0.85,0.044],[1,0.041]],t),keys([[0,0.05],[0.45,0.052],[0.85,0.042],[1,0.04]],t)],
-      col:()=>tn.skin, seg:20, samples:18, capLen:0.8 });
+      rad:t=>[keys([[0,0.047],[0.45,0.049],[0.85,0.04],[1,0.037]],t),keys([[0,0.045],[0.45,0.047],[0.85,0.038],[1,0.036]],t)],
+      col:()=>tn.skin, seg:28, samples:24, capLen:0.8 });
     blob(a,add(E,mul(dU,-0.01)),add(E,mul(dU,0.02)),nrm(perp(b,dU)),0.02,0.02,tn.shade); // elbow point
     if(o.sleeve){ const to=o.sleeve.to??0.5, c=o.sleeve.color, c2=o.sleeve.color2||c;
       loft(a,[add(S,mul(dU,-0.09)),lerp(S,E,to*0.5),lerp(S,E,to)],{ side:()=>nrm(perp(b,dU)),
-        rad:t=>{ const w=0.064+0.004*Math.sin(t*9); return [w,w*0.97]; },
-        col:(t,cs,sn)=>{ const k=0.9+0.1*Math.sin(cs*3+sn*2); const cc=t>0.9?c2:c; return mul(cc,k); }, seg:22, samples:14, capLen:0.3 }); }
+        rad:t=>{ const w=0.052+0.003*Math.sin(t*9); return [w,w*0.97]; },
+        col:(t,cs,sn)=>{ const k=0.9+0.1*Math.sin(cs*3+sn*2); const cc=t>0.9?c2:c; return mul(cc,k); }, seg:28, samples:18, capLen:0.3 }); }
   }
   hand(a,h,tn);
 }
 
 /* ready made hand poses */
-// hand holding a round bar: c center, u bar axis, toW direction from bar to the wrist, side = +1 or -1 (which way the thumb points along the bar)
+// hand holding a round bar like a real power grip: palm pressed on the back of the bar, knuckles on top,
+// fingers wrapping over the front and curling underneath, thumb wrapping under from behind.
+// c center, u bar axis, toW direction from bar toward the wrist/shoulder, side = +1 or -1 (which way the thumb points along the bar), R bar radius
 function gripBar(c,u,toW,side,R){
-  R=R||0.035; u=nrm(u); const aW=nrm(perp(toW,u)); let up=nrm(cross(u,aW)); if(up[1]<0) up=mul(up,-1);
-  const front=mul(aW,-1), s=mul(u,side), Rf=R+0.012;
-  const offs=[0.026,0.008,-0.010,-0.027], lens=[[0.044,0.026,0.019],[0.048,0.029,0.021],[0.045,0.027,0.02],[0.035,0.021,0.017]];
-  const st=[-0.45,-0.38,-0.40,-0.52];
-  const fingers=offs.map((o,i)=>wrapFinger(c,up,front,Rf+(i===3?-0.002:0),st[i],lens[i],mul(s,o)));
+  R=R||0.035; u=nrm(u);
+  let up=perp([0,1,0],u); up=len(up)<0.1?nrm(perp([0,0,1],u)):nrm(up);
+  let aW=nrm(cross(up,u)); if(dot(aW,toW)<0) aW=mul(aW,-1);
+  const front=mul(aW,-1), s=mul(u,side), Rf=R+0.0102;
+  const P=(an,r,o)=>add(add(c,mul(s,o||0)),mul(add(mul(up,Math.cos(an)),mul(front,Math.sin(an))),r));
+  const offs=[0.031,0.0105,-0.0105,-0.0305], lens=[[0.044,0.026,0.019],[0.048,0.029,0.021],[0.045,0.027,0.02],[0.035,0.021,0.017]];
+  const st=[0.02,0.06,0.02,-0.12];                       // knuckles: on top of the bar, a little forward
+  const fingers=offs.map((o,i)=>wrapFinger(c,up,front,Rf+(i===3?-0.001:0),st[i],lens[i],mul(s,o)));
   const Km=mul(fingers.map(p=>p[0]).reduce(add,[0,0,0]),0.25);
-  const fd=nrm(add(mul(aW,-0.92),mul(up,-0.38)));
-  const W=add(Km,mul(fd,-0.088)), b=nrm(perp(up,fd));
-  const P=(an,r)=>add(c,mul(add(mul(up,Math.cos(an)),mul(front,Math.sin(an))),r));
-  const thumb=[add(add(add(W,mul(fd,0.03)),mul(s,0.026)),mul(b,-0.016)),add(P(-1.75,Rf+0.004),mul(s,0.036)),add(P(-2.45,Rf),mul(s,0.034)),add(P(-3.0,Rf-0.001),mul(s,0.028))];
+  const W=add(add(c,mul(aW,R+0.042)),mul(up,-0.018));   // wrist: behind the bar, a bit low
+  const fd=nrm(sub(Km,W));
+  const mid=lerp(W,Km,0.5), out=nrm(perp(sub(mid,c),u));  // the back of the hand faces away from the bar
+  const b=nrm(perp(out,fd));
+  const thumb=[add(add(add(W,mul(fd,0.024)),mul(s,0.024)),mul(b,-0.014)),P(-1.75,Rf+0.003,0.036),P(-2.45,Rf,0.033),P(-3.05,Rf-0.0005,0.026)];
   return {W,f:fd,b,s,fingers,thumb};
 }
 

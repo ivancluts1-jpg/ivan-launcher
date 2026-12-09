@@ -468,18 +468,18 @@ function armSide(a,s){
   capsule(a,X(0.46,-0.90,0.12),X(0.315,-0.585,-0.215),0.06,SLEEVE,12);               // sleeve
   capsule(a,X(0.325,-0.60,-0.20),X(0.305,-0.565,-0.235),0.062,SLEEVE2,12);            // sleeve hem
   // fingers wrap around the bomb (center 0,-0.29,-0.615, radius 0.115)
-  const C=[0,-0.29,-0.615], y0=-0.312, offs=[0.026,0.008,-0.010,-0.027];
+  const C=[0,-0.29,-0.615], y0=-0.31, offs=[0.031,0.0105,-0.0105,-0.0305];
   const lens=[[0.044,0.026,0.019],[0.048,0.029,0.021],[0.045,0.027,0.02],[0.035,0.021,0.017]];
-  const fingers=offs.map((o,i)=>{ const y=y0+o, dy=y-C[1], Rf=Math.sqrt(Math.max(0.002,0.115*0.115-dy*dy))+0.0115;
-    return A.wrapFinger([C[0],y,C[2]],[s,0,0],[0,0,-1],Rf,-0.5+(i===1?0.03:0),lens[i],[0,0,0]); });
+  const fingers=offs.map((o,i)=>{ const y=y0+o, dy=y-C[1], Rf=Math.sqrt(Math.max(0.002,0.115*0.115-dy*dy))+0.0098;
+    return A.wrapFinger([C[0],y,C[2]],[s,0,0],[0,0,-1],Rf,-1.05+(i===1?0.03:0)+(i===3?0.04:0),lens[i],[0,0,0]); });
   const Km=V.mul(fingers.map(q=>q[0]).reduce(V.add,[0,0,0]),0.25), fd=V.nrm([-0.24*s,0.04,-1]);
   const W=V.add(Km,V.mul(fd,-0.088)), bk=[s,0,0], up=[0,1,0];
   const thumb=[V.add(V.add(V.add(W,V.mul(fd,0.03)),V.mul(up,0.026)),V.mul(bk,-0.016)),X(0.11,-0.235,-0.57),X(0.086,-0.203,-0.585),X(0.058,-0.186,-0.6)];
   A.arm(a,{E:X(0.30,-0.565,-0.245),W,hand:{W,f:fd,b:bk,s:up,fingers,thumb}});
 }
 a=[]; armSide(a,-1); armSide(a,1); const M_ARMS=mesh(a);
-a=[]; ball(a,0,0,0,0.115,hex('#1c1c22'),16,24);                                   // bomb body
-cyl(a,0,0.1,0,0.04,0.04,12,hex('#7b7b84'),hex('#55555c'));                         // cap
+a=[]; ball(a,0,0,0,0.115,hex('#1c1c22'),32,48);                                   // bomb body
+cyl(a,0,0.1,0,0.04,0.04,36,hex('#7b7b84'),hex('#55555c'));                         // cap
 box(a,0,0,0.104,0.112,0.066,0.03,hex('#0e1016')); for(const [bx,by] of [[-0.05,0.027],[0.05,0.027],[-0.05,-0.027],[0.05,-0.027]]) ball(a,bx,by,0.12,0.005,hex('#5a5f6a'),3,5); // timer screen box
 const M_BOMB=mesh(a);
 a=[]; capsule(a,[0,0.14,0],[0.012,0.175,0.006],0.007,hex('#c8a06a'),5); capsule(a,[0.012,0.175,0.006],[0.034,0.196,0.026],0.0065,hex('#c8a06a'),5);

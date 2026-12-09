@@ -171,7 +171,7 @@ async function autoCheck() {
 
 function renameIcons() {
   if (!isLocal || process.platform !== 'win32') return;
-  const flag = path.join(app.getPath('userData'), 'icons-empower-live.done');
+  const flag = path.join(app.getPath('userData'), 'icons-empower-hq.done');
   if (fs.existsSync(flag)) return;
   const ico = path.join(home, 'app', 'empower.ico').replace(/'/g, "''");
   const ps = `$ErrorActionPreference='SilentlyContinue'; $sh=New-Object -ComObject WScript.Shell
