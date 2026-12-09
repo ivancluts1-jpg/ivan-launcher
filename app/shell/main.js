@@ -194,7 +194,7 @@ function migrateName() {
   const oldPlace = /\\IvanLauncher\\/i.test(exe), oldExe = /^IVAN LAUNCHER\.exe$/i.test(base);
   if (!oldPlace && !oldExe) return false;
   if (!/\\runtime\\/i.test(exe)) return false;                 // only the installed app, never a test copy
-  const tries = path.join(app.getPath('userData'), 'rename-tries.txt');
+  const tries = path.join(app.getPath('userData'), 'rename-tries-2.txt');
   let n = 0; try { n = +fs.readFileSync(tries, 'utf8') || 0; } catch (e) {}
   if (n >= 2) return false;                                      // tried twice already, just run as is
   try { fs.writeFileSync(tries, String(n + 1)); } catch (e) {}
@@ -202,6 +202,7 @@ function migrateName() {
   const args = process.argv.slice(1).map(a => '"' + a.replace(/"/g, '\\"') + '"').join(' ');
   const ico = path.join(home, 'app', 'empower.ico');
   const ps = `$ErrorActionPreference='SilentlyContinue'
+Set-Location $env:TEMP
 $me=${process.pid}
 for($i=0;$i -lt 60;$i++){ if(-not (Get-Process -Id $me -ErrorAction SilentlyContinue)){break}; Start-Sleep -Milliseconds 250 }
 Get-Process -Name 'IVAN LAUNCHER' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 700
@@ -214,7 +215,7 @@ if(-not (Test-Path $ne)){ $ne=$ie }
 $rc=Join-Path $root 'rcedit.exe'
 if(Test-Path $rc){ & $rc $ne --set-icon ${q(ico)} --set-version-string 'ProductName' 'EMPOWER GAMES' --set-version-string 'FileDescription' 'EMPOWER GAMES' --set-version-string 'CompanyName' 'EMPOWER' --set-version-string 'InternalName' 'EMPOWER GAMES' --set-version-string 'OriginalFilename' 'EMPOWER GAMES.exe' }
 $sh=New-Object -ComObject WScript.Shell
-$dirs=@([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'),(Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'))
+$dirs=@([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'),(Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar'))
 foreach($d in $dirs){ if(-not (Test-Path $d)){continue}
   Get-ChildItem $d -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName)
     if(($l.TargetPath -like '*IvanLauncher*') -or ($l.TargetPath -like '*IVAN LAUNCHER*')){ $l.TargetPath=$ne; $l.WorkingDirectory=$run; $l.IconLocation=${q(ico)}+',0'; $l.Description='EMPOWER GAMES for TikTok LIVE'; $l.Save()
@@ -223,7 +224,7 @@ ie4uinit.exe -show
 Start-Process -FilePath $ne -ArgumentList ${q(args)}`;
   const f = path.join(os.tmpdir(), 'empower-rename.ps1');
   try { fs.writeFileSync(f, ps); } catch (e) { return false; }
-  try { spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], { detached: true, stdio: 'ignore', windowsHide: true }).unref(); }
+  try { spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden', '-File', f], { detached: true, stdio: 'ignore', windowsHide: true, cwd: os.tmpdir() }).unref(); }
   catch (e) { return false; }
   return true;
 }
