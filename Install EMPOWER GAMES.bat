@@ -1,4 +1,4 @@
 @echo off
-title Install IVAN LAUNCHER
+title Install EMPOWER GAMES
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0app\install.ps1"
 pause

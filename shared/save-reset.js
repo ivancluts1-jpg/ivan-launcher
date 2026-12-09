@@ -1,5 +1,5 @@
 /* =========================================================
-   IVAN LAUNCHER  -  RESET and SAVE for every game
+   EMPOWER GAMES  -  RESET and SAVE for every game
    Put this in a game (after gifts.js and games.js):
      <script src="../../shared/save-reset.js"></script>
    Then:

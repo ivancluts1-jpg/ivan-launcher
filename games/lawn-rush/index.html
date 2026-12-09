@@ -69,12 +69,14 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
 .shopitem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #fff2;gap:12px}
 .shopitem b{font-family:'Lilita One';font-size:22px;font-weight:400}
+#empbadge{position:absolute;right:18px;bottom:16px;width:64px;height:64px;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px #a855f7aa) drop-shadow(0 3px 6px #0008);z-index:3}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="labels"></div>
 <div id="flash"></div>
+<img id="empbadge" src="../../shared/empower-mark.svg" alt="EMPOWER">
 <div id="hud">
   <div id="money" class="big"><span class="coin"></span><span id="mv">$0</span></div>
   <div id="conn"><i></i><span id="ct">TikFinity: not connected</span></div>
@@ -121,7 +123,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
   </div>
   <div class="panel">
     <h2>What gifts do</h2>
-    <p>Pick what each gift does on the IVAN LAUNCHER website. Open Lawn Rush there and use the Gifts and events list. Changes show up here right away.</p>
+    <p>Pick what each gift does on the EMPOWER GAMES website. Open Lawn Rush there and use the Gifts and events list. Changes show up here right away.</p>
   </div>
   <div class="panel">
     <h2>Test it</h2>
@@ -140,7 +142,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
     <h2>Goal</h2>
     <p>Cut all the grass to beat the level. Every blade gives you cash. Spend cash in the shop.</p>
     <h2>Live viewers</h2>
-    <p>Gifts can send robot mowers, blasts, tornados and nukes, or make the grass grow back so viewers can fight you. You pick what each gift does on the IVAN LAUNCHER website.</p>
+    <p>Gifts can send robot mowers, blasts, tornados and nukes, or make the grass grow back so viewers can fight you. You pick what each gift does on the EMPOWER GAMES website.</p>
     <h2>TikFinity keys</h2>
     <p>If you would rather use TikFinity "press a key" actions, these keys work: 1 helper, 2 blast, 3 tornado, 4 nuke, 5 grow back, 6 cash rain.</p>
   </div>
@@ -155,7 +157,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
 /* =========================================================
    LAWN RUSH  -  3D grass cutting game for TikTok live
    Plain WebGL2, no downloads needed.
-   Part of the IVAN LAUNCHER website. Version lives in version.json.
+   Part of the EMPOWER GAMES website. Version lives in version.json.
    ========================================================= */
 
 const ACTIONS = {
@@ -602,7 +604,7 @@ function handleLive(msg){
   }
 }
 
-/* messages from the IVAN LAUNCHER website (test buttons, start over) */
+/* messages from the EMPOWER GAMES website (test buttons, start over) */
 addEventListener('message',e=>{
   const m=e.data; if(!m||m.ivanonly!==1) return;
   if(m.cmd==='event'&&m.msg) handleLive(m.msg);

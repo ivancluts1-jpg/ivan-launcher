@@ -1,4 +1,4 @@
-// IVAN LAUNCHER desktop app. This opens your launcher in its own window.
+// EMPOWER GAMES desktop app. This opens your launcher in its own window.
 const { app, BrowserWindow, shell, ipcMain } = require('electron');
 const os = require('os');
 const { execFile } = require('child_process');
@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 
 app.setAppUserModelId('IvanLauncher');
-app.setName('IVAN LAUNCHER');
+app.setName('EMPOWER GAMES');
 
 // where the launcher files are: from the shortcut (--home=...) or from config.json
 let cfg = {};
@@ -27,13 +27,13 @@ function sameApp(url) {
 function create() {
   main = new BrowserWindow({
     width: 1440, height: 900, minWidth: 900, minHeight: 600,
-    backgroundColor: '#0b100e', title: 'IVAN LAUNCHER', icon: ICON, autoHideMenuBar: true,
+    backgroundColor: '#0c0814', title: 'EMPOWER GAMES', icon: ICON, autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true, preload: path.join(__dirname, 'preload.js') }
   });
   main.removeMenu();
   const page = /^https?:/.test(home) ? home : path.join(home, 'index.html');
   if (!/^https?:/.test(home) && (!home || !fs.existsSync(page))) {
-    showError('Could not find the launcher files at: ' + (page || '(nothing)') + '. Run Install IVAN LAUNCHER.bat again from your IVAN LAUNCHER folder.');
+    showError('Could not find the launcher files at: ' + (page || '(nothing)') + '. Run Install EMPOWER GAMES.bat again from your games folder.');
   } else if (/^https?:/.test(home)) main.loadURL(home);
   else main.loadFile(page);
   main.webContents.on('did-fail-load', (_e, code, desc, url) => {
@@ -62,7 +62,7 @@ function create() {
 }
 
 function showError(msg) {
-  const html = '<body style="background:#0b100e;color:#eaf3ec;font:18px system-ui;padding:40px"><h1 style="color:#a6f04a">IVAN LAUNCHER</h1><p>' +
+  const html = '<body style="background:#0c0814;color:#eaf3ec;font:18px system-ui;padding:40px"><h1 style="color:#a855f7">EMPOWER GAMES</h1><p>' +
     String(msg).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c])) + '</p></body>';
   main.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(html));
 }
@@ -129,5 +129,20 @@ async function autoCheck() {
   if (info.available && main) main.webContents.send('upd:available', info);
 }
 
-app.whenReady().then(() => { create(); setTimeout(autoCheck, 6000); setInterval(autoCheck, 10 * 60 * 1000); });
+function renameIcons() {
+  if (!isLocal || process.platform !== 'win32') return;
+  const flag = path.join(app.getPath('userData'), 'icons-empower.done');
+  if (fs.existsSync(flag)) return;
+  const ico = path.join(home, 'app', 'icon.ico').replace(/'/g, "''");
+  const ps = `$ErrorActionPreference='SilentlyContinue'; $sh=New-Object -ComObject WScript.Shell
+foreach($p in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $o=Join-Path $p 'IVAN LAUNCHER.lnk'
+  if(Test-Path $o){ $a=$sh.CreateShortcut($o); $n=$sh.CreateShortcut((Join-Path $p 'EMPOWER GAMES.lnk')); $n.TargetPath=$a.TargetPath; $n.Arguments=$a.Arguments; $n.WorkingDirectory=$a.WorkingDirectory
+    $n.IconLocation='${ico},0'; $n.Description='EMPOWER GAMES for TikTok LIVE'; $n.Save(); Remove-Item $o -Force } }
+$t=Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+Get-ChildItem $t -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if($l.TargetPath -like '*IvanLauncher*'){ $l.IconLocation='${ico},0'; $l.Save() } }`;
+  const f = path.join(os.tmpdir(), 'empower-icons.ps1'); fs.writeFileSync(f, ps);
+  execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { windowsHide: true }, () => { try { fs.writeFileSync(flag, '1'); } catch (e) {} });
+}
+
+app.whenReady().then(() => { renameIcons(); create(); setTimeout(autoCheck, 6000); setInterval(autoCheck, 10 * 60 * 1000); });
 app.on('window-all-closed', () => app.quit());

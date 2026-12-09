@@ -1,5 +1,5 @@
 /* =========================================================
-   IVAN LAUNCHER  -  your list of games
+   EMPOWER GAMES  -  your list of games
    To add a new game:
    1. Make a new folder in "games", like games/my-new-game
    2. Put the game's index.html in it, plus a cover.jpg picture

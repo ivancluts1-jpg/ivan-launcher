@@ -1,4 +1,4 @@
-/* IVAN LAUNCHER  -  common TikTok gifts with pictures.
+/* EMPOWER GAMES  -  common TikTok gifts with pictures.
    Prices can change. Gifts that come in from TikFinity use their real price and picture.
    Add more like this: ['Gift Name', coins, 'picture code'] */
 window.GIFT_IMG = 'https://cdn.tik.tools/gifts/';

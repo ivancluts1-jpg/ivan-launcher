@@ -1,23 +1,23 @@
-# IVAN LAUNCHER
+# EMPOWER GAMES
 
 Your own game website for TikTok LIVE. It has a sidebar of games, and every game has a Play button.
 
 ## Install the app (one time)
 1. Extract `ivan-launcher.zip` and put the folder somewhere it can stay, like Documents.
-2. Double click `Install IVAN LAUNCHER.bat`.
+2. Double click `Install EMPOWER GAMES.bat`.
 3. Press Enter (or paste your GitHub Pages link so pushed updates show up by themselves).
 4. It downloads the app engine (about 110 MB, one time only) and makes the app.
-5. IVAN LAUNCHER opens in its own window. Its icon is on your desktop and in the Start menu.
+5. EMPOWER GAMES opens in its own window. Its icon is on your desktop and in the Start menu.
 6. To pin it: right click the desktop icon, pick "Show more options", then "Pin to taskbar".
-To remove the app, run `app/Uninstall IVAN LAUNCHER.bat`. Your games and saves stay in the folder.
+To remove the app, run `app/Uninstall EMPOWER GAMES.bat`. Your games and saves stay in the folder.
 
 ## Folders
-* `index.html` the IVAN LAUNCHER website (the launcher)
+* `index.html` the EMPOWER GAMES website (the launcher)
 * `games.js` the list of games. Add new games here.
 * `games/` one folder per game. Each has an `index.html` and a `cover.jpg`.
 * `version.json` the version number. The push script changes it.
 * `push-update.bat` pushes your changes online in one click.
-* `Install IVAN LAUNCHER.bat` makes the desktop app and icons.
+* `Install EMPOWER GAMES.bat` makes the desktop app and icons.
 * `app/` the app icon, the app shell and installer files.
 
 ## Add a new game
@@ -28,7 +28,7 @@ To remove the app, run `app/Uninstall IVAN LAUNCHER.bat`. Your games and saves s
 4. Double click `push-update.bat`.
 
 ## How every game should look
-Every IVAN LAUNCHER game is made realistic like Bomb Dash: 3D with real sunlight and shadows, a sky with clouds,
+Every EMPOWER GAMES game is made realistic like Bomb Dash: 3D with real sunlight and shadows, a sky with clouds,
 smooth rounded shapes, glow effects, a lively crowd or world, fireworks and confetti for big moments,
 a smooth camera, and the SAVE?! popup for RESET and SAVE. Bomb Dash (games/bomb-dash) is the example to copy from.
 
@@ -37,13 +37,13 @@ Every game uses `shared/save-reset.js`. A RESET gift starts a 60 second SAVE?! c
 A SAVE gift stops it. Viewers can go back and forth as much as they want.
 
 ## Hook games to TikFinity
-1. Open the TikFinity desktop app and connect it to your TikTok, @ivanstreamz.
-2. Open IVAN LAUNCHER. The bottom of the sidebar turns green and says "TikFinity connected".
+1. Open the TikFinity desktop app and connect it to your TikTok account.
+2. Open EMPOWER GAMES. The bottom of the sidebar turns green and says "TikFinity connected".
 3. Games connect to TikFinity by themselves at `ws://localhost:21213/`.
 4. If Chrome asks to let the site see devices on your local network, click Allow.
 
 ## Gifts and events
-Open a game in IVAN LAUNCHER to see its Gifts and events list. Pick what each gift does, change the number,
+Open a game in EMPOWER GAMES to see its Gifts and events list. Pick what each gift does, change the number,
 or press Add to add more. Every gift that comes in on your live through TikFinity gets learned with its
 real picture and price, so it shows up when you press Add > A gift.
 Press Play first, then the little play button on a row tests it in the game.
@@ -62,7 +62,7 @@ or use a window capture of Chrome.
 
 ## Updates inside the app
 1. Put this folder on GitHub (see "Put it online" above).
-2. In IVAN LAUNCHER open Settings and type your repo, like `ivancluts1-jpg/ivan-launcher` (already filled in).
+2. In EMPOWER GAMES open Settings and type your repo, like `ivancluts1-jpg/ivan-launcher` (already filled in).
 3. Every time a new version is pushed, a green "Update and restart" button shows up.
    Click it and the app downloads the new files and restarts by itself.
 

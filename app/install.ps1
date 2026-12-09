@@ -1,4 +1,4 @@
-# Installs IVAN LAUNCHER as a real Windows app with its own icon.
+# Installs EMPOWER GAMES as a real Windows app with its own icon.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -10,9 +10,9 @@ $exe   = Join-Path $run 'IVAN LAUNCHER.exe'
 $ELECTRON = '33.2.1'
 
 Write-Host ''
-Write-Host '  IVAN LAUNCHER installer' -ForegroundColor Green
+Write-Host '  EMPOWER GAMES installer' -ForegroundColor Magenta
 Write-Host ''
-Write-Host 'Where should IVAN LAUNCHER open from?'
+Write-Host 'Where should EMPOWER GAMES open from?'
 Write-Host '  Press Enter to use this folder on your PC.'
 Write-Host '  Or paste your GitHub Pages link so updates you push show up by themselves.'
 $link = Read-Host 'Link'
@@ -20,7 +20,7 @@ if ([string]::IsNullOrWhiteSpace($link)) { $home2 = $root } else { $home2 = $lin
 
 # remove old shortcuts from the Ivan Only days
 foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
-  $old = Join-Path $p 'Ivan Only.lnk'; if (Test-Path $old) { Remove-Item $old -Force }
+  foreach ($n in @('Ivan Only.lnk','IVAN LAUNCHER.lnk')) { $old = Join-Path $p $n; if (Test-Path $old) { Remove-Item $old -Force } }
 }
 
 $ok = $false
@@ -41,7 +41,7 @@ try {
     try {
       $rc = Join-Path $dest 'rcedit.exe'
       Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe' -OutFile $rc
-      & $rc $exe --set-icon $icon --set-version-string 'ProductName' 'IVAN LAUNCHER' --set-version-string 'FileDescription' 'IVAN LAUNCHER' --set-version-string 'CompanyName' 'Ivan'
+      & $rc $exe --set-icon $icon --set-version-string 'ProductName' 'EMPOWER GAMES' --set-version-string 'FileDescription' 'EMPOWER GAMES' --set-version-string 'CompanyName' 'EMPOWER'
     } catch { Write-Host 'Could not change the program icon, the shortcut icon will still be right.' }
   }
   # the app files
@@ -68,18 +68,18 @@ try {
 
 $sh = New-Object -ComObject WScript.Shell
 foreach ($p in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
-  $lnk = $sh.CreateShortcut((Join-Path $p 'IVAN LAUNCHER.lnk'))
+  $lnk = $sh.CreateShortcut((Join-Path $p 'EMPOWER GAMES.lnk'))
   $lnk.TargetPath = $target
   $lnk.Arguments = $targetArgs
   $lnk.IconLocation = "$icon,0"
   $lnk.WorkingDirectory = Split-Path -Parent $target
-  $lnk.Description = 'IVAN LAUNCHER games for TikTok LIVE'
+  $lnk.Description = 'EMPOWER GAMES for TikTok LIVE'
   $lnk.Save()
 }
 Write-Host ''
-Write-Host 'Done! IVAN LAUNCHER is on your desktop and in your Start menu.' -ForegroundColor Green
+Write-Host 'Done! EMPOWER GAMES is on your desktop and in your Start menu.' -ForegroundColor Magenta
 Write-Host 'Do not move this folder, or run the installer again if you do.'
 Write-Host 'Running the installer again is quick, it only downloads the engine the first time.'
-Write-Host 'To pin it: right click the IVAN LAUNCHER icon on your desktop, then "Show more options", then "Pin to taskbar".'
+Write-Host 'To pin it: right click the EMPOWER GAMES icon on your desktop, then "Show more options", then "Pin to taskbar".'
 Write-Host ''
 Start-Process -FilePath $target -ArgumentList $targetArgs

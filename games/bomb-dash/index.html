@@ -76,6 +76,7 @@ input,select{background:#12284a;border:2px solid #6ab8ff66;color:#fff;border-rad
 input[type=checkbox]{width:22px;height:22px;accent-color:#ffb04a}
 input[type=range]{width:200px;accent-color:#ffb04a}
 .sb{background:#ffb04a;color:#0b2a4a;border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:15px}
+#empbadge{position:absolute;right:18px;bottom:16px;width:64px;height:64px;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px #a855f7aa) drop-shadow(0 3px 6px #0008);z-index:3}
 </style>
 </head>
 <body>
@@ -86,6 +87,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <div id="water"></div>
 <div id="flash"></div>
 <div id="smack"><div class="w">SMACK!</div><div class="n"></div></div>
+<img id="empbadge" src="../../shared/empower-mark.svg" alt="EMPOWER">
 <div id="hud">
   <div id="conn"><i></i><span id="ct">TikFinity: not connected</span></div>
   <div id="fx"></div>
@@ -120,7 +122,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
   <div class="panel">
     <h2>TikFinity</h2>
     <div class="row"><label>TikFinity WebSocket</label><input id="s_ws" style="width:280px"><button class="sb" id="s_conn">Connect</button></div>
-    <p>Pick what each gift does on the IVAN LAUNCHER website, on this game's page.</p>
+    <p>Pick what each gift does on the EMPOWER GAMES website, on this game's page.</p>
   </div>
   <div class="panel">
     <h2>Test it</h2>
@@ -146,11 +148,12 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <script src="../../gifts.js"></script>
 <script src="../../games.js"></script>
 <script src="../../shared/save-reset.js"></script>
+<script src="../../shared/empower-mark.js"></script>
 <script>
 'use strict';
 /* =========================================================
    BOMB DASH  -  first person obstacle course with a bomb
-   Part of IVAN LAUNCHER. Plain WebGL2, no downloads.
+   Part of EMPOWER GAMES. Plain WebGL2, no downloads.
    ========================================================= */
 const GAME_ID='bomb-dash', SAVE_KEY='ivanonly.bombdash.v1', FUSE=20;
 const META=(window.GAMES||[]).find(g=>g.id===GAME_ID)||{};
@@ -582,15 +585,17 @@ const M_BUOY=(()=>{ const a=[]; for(let i=0;i<9;i++) ball(a,0,0,i*2-8,0.55,i%2?h
 
 /* sponsor boards: one picture with all the names on it */
 const boardCv=document.createElement('canvas'); boardCv.width=1024; boardCv.height=1024; const bx2=boardCv.getContext('2d');
-const BOARDS=[['IVAN LAUNCHER','#0b100e','#a6f04a'],['@IVANSTREAMZ','#e5372c','#ffffff'],['BOMB DASH','#2457c9','#ffcf2e'],['KABOOM KOLA','#111111','#ff5a1f'],
+const BOARDS=[['EMPOWER','#1a0b35','#e9d5ff'],['EMPOWER GAMES','#7c3aed','#ffffff'],['BOMB DASH','#2457c9','#ffcf2e'],['KABOOM KOLA','#111111','#ff5a1f'],
   ['SPLASH ZONE','#1aa7d6','#ffffff'],['FUSE FUEL','#ffcf2e','#c4210f'],["DON'T DROP IT",'#7a2ff0','#ffffff'],['BIG BOOM BURGERS','#ff8a1f','#2a0a00']];
 const boardTex=gl.createTexture();
+const markImg=new Image(); markImg.onload=()=>{ try{ drawBoards(); jumboKey=''; }catch(e){} }; markImg.src=window.EMPOWER_MARK||'';
 function drawBoards(){
   BOARDS.forEach(([t,bg,fg],i)=>{ const y=i*128; const g=bx2.createLinearGradient(0,y,0,y+128); g.addColorStop(0,bg); g.addColorStop(1,shadeHex(bg,-0.25));
     bx2.fillStyle=g; bx2.fillRect(0,y,1024,128); bx2.fillStyle='#ffffff22'; bx2.fillRect(0,y,1024,10);
     bx2.font='76px "Luckiest Guy","Lilita One",Impact,sans-serif'; bx2.textAlign='center'; bx2.textBaseline='middle';
-    bx2.lineWidth=10; bx2.strokeStyle='#00000055'; bx2.strokeText(t,512,y+70); bx2.fillStyle=fg; bx2.fillText(t,512,y+68); });
-  gl.bindTexture(gl.TEXTURE_2D,boardTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,boardCv);
+    bx2.lineWidth=10; bx2.strokeStyle='#00000055'; bx2.strokeText(t,512,y+70); bx2.fillStyle=fg; bx2.fillText(t,512,y+68);
+    if(i<2&&markImg.complete&&markImg.naturalWidth){ bx2.drawImage(markImg,28,y+12,104,104); bx2.drawImage(markImg,892,y+12,104,104); } });
+  gl.bindTexture(gl.TEXTURE_2D,boardTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,boardCv); }catch(e){ console.warn(e); return; }
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
 }
@@ -614,9 +619,9 @@ function drawJumbo(){
   jx.font='44px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#ffe14a'; jx.fillText(holding?"DON'T DROP IT":'HE DROPPED IT!',320,52);
   jx.font='150px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle=low&&Math.floor(time*6)%2?'#ff3b2a':'#ffffff'; jx.fillText(t,320,178);
   jx.font='40px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#7fe9ff'; jx.fillText(`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`,320,288);
-  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('@IVANSTREAMZ  ·  IVAN LAUNCHER',320,330);
+  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('EMPOWER GAMES',320,330); if(markImg.complete&&markImg.naturalWidth){ jx.drawImage(markImg,18,18,74,74); jx.drawImage(markImg,548,18,74,74); }
   jx.fillStyle='#ffffff10'; for(let y=0;y<352;y+=4) jx.fillRect(0,y,640,1);
-  gl.bindTexture(gl.TEXTURE_2D,jumboTex); gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jumboCv);
+  gl.bindTexture(gl.TEXTURE_2D,jumboTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jumboCv); }catch(e){ console.warn(e); }
 }
 /* a blimp floating over the stadium */
 const M_BLIMP=(()=>{ const a=[]; ball(a,0,0,0,1,hex('#f2f4f7'),16,24,true,2.6,2.6,9); ball(a,0,0,0,1.01,hex('#e5372c'),16,24,true,2.62,0.5,8.6);
