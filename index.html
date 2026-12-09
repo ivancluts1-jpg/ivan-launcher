@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EMPOWER GAMES</title>
 <link rel="icon" href="app/icon-192.png">
-<link rel="preload" as="image" href="shared/empower-logo.svg">
+<link rel="preload" as="image" href="shared/empower-logo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b100e">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700&display=swap">
@@ -50,7 +50,7 @@ nav{padding:6px 10px}
 #tf.ok i{background:var(--lime);box-shadow:0 0 8px var(--lime)}
 #tf.ok{color:var(--ink)}
 #me{display:flex;align-items:center;gap:10px}
-#me .av{width:38px;height:38px;flex:none;background:url(shared/empower-mark.svg) center/contain no-repeat}
+#me .av{width:38px;height:38px;flex:none;background:url(shared/empower-mark.png) center/contain no-repeat}
 #me b{display:block;font-size:14px}#me small{color:var(--dim);font-size:12px}
 /* main */
 #main{flex:1;display:flex;flex-direction:column;height:100%;position:relative}
@@ -58,10 +58,10 @@ nav{padding:6px 10px}
 #search{width:min(520px,100%);display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--dim)}
 #search input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:15px}
 #search kbd{font:12px Rubik;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-#main::after{content:'';position:absolute;right:-120px;bottom:-140px;width:520px;height:520px;background:url(shared/empower-mark.svg) center/contain no-repeat;opacity:.05;pointer-events:none}
+#main::after{content:'';position:absolute;right:-120px;bottom:-140px;width:520px;height:520px;background:url(shared/empower-mark.png) center/contain no-repeat;opacity:.05;pointer-events:none}
 /* home header */
 .brand{display:flex;align-items:center;gap:22px;padding:18px 22px;border-radius:20px;background:radial-gradient(circle at 0% 50%,#7c3aed55,transparent 60%),linear-gradient(90deg,#1d1233,#120b20);border:1px solid var(--line)}
-.brand img{width:150px;flex:none;filter:drop-shadow(0 0 18px #a855f788)}
+.brand img{width:120px;flex:none;filter:drop-shadow(0 0 18px #a855f788)}
 #view{position:relative;z-index:1;flex:1;overflow:auto;padding:28px clamp(16px,3vw,40px) 40px}
 h1{font-size:40px;line-height:1.05}
 h2{font-size:26px;margin:30px 0 14px;display:flex;align-items:center;gap:14px}
@@ -203,10 +203,10 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 #splash .rays{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,#a855f71a 0deg 6deg,transparent 6deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0%,transparent 55%);mask-image:radial-gradient(circle,#000 0%,transparent 55%);animation:spin 40s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 #splash .mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-#splash .lg{width:min(440px,72vw);filter:drop-shadow(0 0 40px #a855f7aa) drop-shadow(0 10px 30px #000);animation:float 4s ease-in-out infinite,logoIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#splash .lg{width:min(380px,60vw);filter:drop-shadow(0 0 40px #a855f7aa) drop-shadow(0 10px 30px #000);animation:float 4s ease-in-out infinite,logoIn 1.1s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes float{50%{transform:translateY(-10px)}}
 @keyframes logoIn{from{opacity:0;transform:scale(.6) translateY(20px);filter:blur(10px)}}
-#splash .sub2{font:700 15px Rubik,sans-serif;letter-spacing:8px;color:#d8b4fe;margin-top:-6px;animation:fadeUp .8s .5s both}
+#splash .sub2{font:700 15px Rubik,sans-serif;letter-spacing:8px;color:#d8b4fe;margin-top:18px;animation:fadeUp .8s .5s both}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}}
 #splash .bar{width:min(380px,70vw);height:8px;border-radius:8px;background:#ffffff14;overflow:hidden;margin-top:34px;border:1px solid #ffffff1f}
 #splash .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7c3aed,#c084fc,#f0abfc);box-shadow:0 0 14px #c084fc;transition:width .25s ease}
@@ -223,7 +223,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 </head>
 <body>
 <aside id="side">
-  <div id="logo" class="big" data-go="home"><img src="shared/empower-mark.svg" alt="EMPOWER"><span>EMPOWER<small>GAMES</small></span></div>
+  <div id="logo" class="big" data-go="home"><img src="shared/empower-mark.png" alt="EMPOWER"><span>EMPOWER<small>GAMES</small></span></div>
   <nav>
     <button class="nv" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
     <button class="nv" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Library</span><span class="ct" id="libct"></span></button>
@@ -245,7 +245,7 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 <div id="upd">New update ready. Click to load it</div>
 <div id="toast"></div>
 <div id="splash"><canvas id="spc"></canvas><div class="rays"></div>
-  <div class="mid"><img class="lg" src="shared/empower-logo.svg" alt="EMPOWER"><div class="sub2">GAMES FOR TIKTOK LIVE</div>
+  <div class="mid"><img class="lg" src="shared/empower-logo.png" alt="EMPOWER"><div class="sub2">GAMES FOR TIKTOK LIVE</div>
     <div class="bar"><i id="spb"></i></div><div class="st" id="sps">Loading...</div>
     <button class="go" id="spgo"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>PLAY</button></div>
   <div class="foot" id="spf">EMPOWER GAMES</div></div>
@@ -320,7 +320,7 @@ function card(g){
 function greet(){ const h=new Date().getHours(); return h<12?'Good morning':h<18?'Good afternoon':'Good evening'; }
 function home(){
   const recent=store.recent.map(byId).filter(Boolean), hero=recent[0]||GAMES[0];
-  let h=`<div class="brand"><img src="shared/empower-logo.svg" alt="EMPOWER"><div><h1 class="big">${greet()}${SET.username?', @'+esc(SET.username):''}</h1><div class="sub">${tfOK?'TikFinity is connected. ':''}${GAMES.length} EMPOWER game${GAMES.length===1?'':'s'} ready for your live.</div></div></div><div style="display:none"></div>`;
+  let h=`<div class="brand"><img src="shared/empower-logo.png" alt="EMPOWER"><div><h1 class="big">${greet()}${SET.username?', @'+esc(SET.username):''}</h1><div class="sub">${tfOK?'TikFinity is connected. ':''}${GAMES.length} EMPOWER game${GAMES.length===1?'':'s'} ready for your live.</div></div></div><div style="display:none"></div>`;
   if(hero) h+=`<div class="hero" style="background-image:url('${esc(hero.cover)}')"><div class="in">
     <div class="k">${recent[0]?'JUMP BACK IN':'FEATURED'}</div><h3 class="big">${esc(hero.name)}</h3><p>${esc(hero.about||'')}</p>
     <div class="btns"><button class="play" data-play="${esc(hero.id)}" ${ready(hero)?'':'disabled'}>${PLAY_ICON} Play</button><button class="ghost" data-game="${esc(hero.id)}">Gifts and settings</button></div></div></div>`;
@@ -594,7 +594,7 @@ function liveConnect(){
 function helpHTML(){
   return `<h1 class="big">TikFinity help</h1><div class="sub">${tfOK?'TikFinity is connected. You are good to go.':'EMPOWER GAMES can not see TikFinity yet. Check these one by one.'}</div>
   <div class="steps">
-   ${IS_PREVIEW?`<div class="step" style="border-color:var(--red)"><span class="n big" style="background:var(--red)">!</span><div><b>You are on the preview page</b><p>This copy of EMPOWER GAMES runs inside Claude, and Claude does not let it talk to apps on your PC. Open the <b>EMPOWER GAMES app</b> from your desktop or taskbar instead. That copy can talk to TikFinity. (To make the app, extract <b>ivan-launcher.zip</b> and double click <b>Install EMPOWER GAMES.bat</b>.)</p></div></div>`:''}
+   ${IS_PREVIEW?`<div class="step" style="border-color:var(--red)"><span class="n big" style="background:var(--red)">!</span><div><b>You are on the preview page</b><p>This copy of EMPOWER GAMES runs inside Claude, and Claude does not let it talk to apps on your PC. Open the <b>EMPOWER GAMES app</b> from your desktop or taskbar instead. That copy can talk to TikFinity. (To make the app, extract <b>EMPOWER-GAMES.zip</b> and double click <b>Install EMPOWER GAMES.bat</b>.)</p></div></div>`:''}
    <div class="step"><span class="n big">1</span><div><b>Use the TikFinity desktop app</b><p>The TikFinity website in a browser tab can not send events to other apps. Download and open the <b>TikFinity desktop app</b> for Windows.</p></div></div>
    <div class="step"><span class="n big">2</span><div><b>Connect TikFinity to ${SET.username?'@'+esc(SET.username):'your TikTok'}</b><p>In TikFinity, type your username and press Connect. Going live helps, because TikFinity only gets events while you are live.</p></div></div>
    <div class="step"><span class="n big">3</span><div><b>Let Chrome reach TikFinity</b><p>If Chrome asked to let the site see devices on your local network, click <b>Allow</b>. If you clicked Block by mistake, click the button on the left side of the address bar, open <b>Site settings</b>, and set <b>Local network access</b> to Allow. Then reload.</p></div></div>
@@ -710,7 +710,7 @@ for(const g of GAMES){
     requestAnimationFrame(tick); }
   requestAnimationFrame(tick);
   // load the covers and logo while the bar fills
-  const urls=['shared/empower-logo.svg','shared/empower-mark.svg',...GAMES.map(g=>g.cover)];
+  const urls=['shared/empower-logo.png','shared/empower-mark.png',...GAMES.map(g=>g.cover)];
   let done=0, shown=0; const steps=['Loading games...','Warming up the stage...','Connecting to TikFinity...','Almost ready...'];
   urls.forEach(u=>{ const im=new Image(); im.onload=im.onerror=()=>{ done++; }; im.src=u; });
   const start=performance.now();

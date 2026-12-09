@@ -13,7 +13,7 @@ let cfg = {};
 try { cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8').replace(/^\uFEFF/, '')); } catch (e) {}
 const argHome = (process.argv.find(a => a.startsWith('--home=')) || '').slice(7).replace(/^"|"$/g, '');
 const home = (argHome || cfg.home || '').trim();
-const ICON = path.join(__dirname, 'icon.ico');
+const ICON = (() => { const h = home && !/^https?:/.test(home) ? path.join(home, 'app', 'empower.ico') : ''; return h && fs.existsSync(h) ? h : path.join(__dirname, 'icon.ico'); })();
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 let main = null;
@@ -98,7 +98,7 @@ Expand-Archive "$t\\u.zip" "$t\\x" -Force
 $src=(Get-ChildItem "$t\\x" -Directory | Select-Object -First 1).FullName
 robocopy "$src" "$dest" /E /NFL /NDL /NJH /NJS /NP | Out-Null
 if($LASTEXITCODE -ge 8){ throw "copy failed $LASTEXITCODE" }
-foreach($f in 'main.js','preload.js','package.json'){ $p=Join-Path $src "app\\shell\\$f"; if(Test-Path $p){ Copy-Item $p $appDir -Force } }
+foreach($f in 'main.js','preload.js','package.json'){ $p=Join-Path $src "app\\empower.ico"; if(Test-Path $p){ Copy-Item $p (Join-Path $appDir 'icon.ico') -Force } $p=Join-Path $src "app\\shell\\$f"; if(Test-Path $p){ Copy-Item $p $appDir -Force } }
 Remove-Item $t -Recurse -Force
 exit 0
 `;
@@ -131,15 +131,18 @@ async function autoCheck() {
 
 function renameIcons() {
   if (!isLocal || process.platform !== 'win32') return;
-  const flag = path.join(app.getPath('userData'), 'icons-empower.done');
+  const flag = path.join(app.getPath('userData'), 'icons-empower-live.done');
   if (fs.existsSync(flag)) return;
-  const ico = path.join(home, 'app', 'icon.ico').replace(/'/g, "''");
+  const ico = path.join(home, 'app', 'empower.ico').replace(/'/g, "''");
   const ps = `$ErrorActionPreference='SilentlyContinue'; $sh=New-Object -ComObject WScript.Shell
-foreach($p in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){ $o=Join-Path $p 'IVAN LAUNCHER.lnk'
-  if(Test-Path $o){ $a=$sh.CreateShortcut($o); $n=$sh.CreateShortcut((Join-Path $p 'EMPOWER GAMES.lnk')); $n.TargetPath=$a.TargetPath; $n.Arguments=$a.Arguments; $n.WorkingDirectory=$a.WorkingDirectory
-    $n.IconLocation='${ico},0'; $n.Description='EMPOWER GAMES for TikTok LIVE'; $n.Save(); Remove-Item $o -Force } }
-$t=Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
-Get-ChildItem $t -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if($l.TargetPath -like '*IvanLauncher*'){ $l.IconLocation='${ico},0'; $l.Save() } }`;
+foreach($p in @([Environment]::GetFolderPath('Desktop'),[Environment]::GetFolderPath('Programs'))){
+  $n=Join-Path $p 'EMPOWER GAMES.lnk'
+  foreach($oldName in @('IVAN LAUNCHER.lnk','Ivan Only.lnk')){ $o=Join-Path $p $oldName
+    if(Test-Path $o){ if(-not (Test-Path $n)){ $a=$sh.CreateShortcut($o); $x=$sh.CreateShortcut($n); $x.TargetPath=$a.TargetPath; $x.Arguments=$a.Arguments; $x.WorkingDirectory=$a.WorkingDirectory; $x.Save() }; Remove-Item $o -Force } }
+  if(Test-Path $n){ $x=$sh.CreateShortcut($n); $x.IconLocation='${ico},0'; $x.Description='EMPOWER GAMES for TikTok LIVE'; $x.Save() } }
+$t=Join-Path $env:APPDATA 'Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar'
+Get-ChildItem $t -Filter *.lnk | ForEach-Object { $l=$sh.CreateShortcut($_.FullName); if($l.TargetPath -like '*IvanLauncher*'){ $l.IconLocation='${ico},0'; $l.Save() } }
+ie4uinit.exe -show`;
   const f = path.join(os.tmpdir(), 'empower-icons.ps1'); fs.writeFileSync(f, ps);
   execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', f], { windowsHide: true }, () => { try { fs.writeFileSync(flag, '1'); } catch (e) {} });
 }

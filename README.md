@@ -3,7 +3,7 @@
 Your own game website for TikTok LIVE. It has a sidebar of games, and every game has a Play button.
 
 ## Install the app (one time)
-1. Extract `ivan-launcher.zip` and put the folder somewhere it can stay, like Documents.
+1. Extract `EMPOWER-GAMES.zip` and put the folder somewhere it can stay, like Documents.
 2. Double click `Install EMPOWER GAMES.bat`.
 3. Press Enter (or paste your GitHub Pages link so pushed updates show up by themselves).
 4. It downloads the app engine (about 110 MB, one time only) and makes the app.
