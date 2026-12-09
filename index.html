@@ -190,6 +190,15 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 #autoupd i{width:240px;height:6px;border-radius:6px;background:#ffffff18;overflow:hidden;position:relative}
 #autoupd i::after{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,#7c3aed,#f0abfc);border-radius:6px;animation:slide 1.1s ease-in-out infinite}
 @keyframes slide{from{left:-40%}to{left:100%}}
+/* click a gift to change it */
+.swap{position:relative;width:44px;height:44px;border-radius:12px;padding:0;display:block}
+.swap .ico{transition:border-color .15s,transform .15s}
+.swap:hover .ico{border-color:#c084fc;transform:scale(1.06)}
+.swap .sw{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:9px;font-weight:700;letter-spacing:.04em;background:#7c3aed;color:#fff;border-radius:6px;padding:1px 5px;opacity:0;transition:opacity .15s;pointer-events:none}
+.swap:hover .sw{opacity:1}
+.swapn{display:inline-flex;align-items:center;gap:4px;padding:0;color:var(--ink);text-align:left}
+.swapn svg{color:var(--dim)}
+.swapn:hover b{color:var(--lime2);text-decoration:underline;text-decoration-color:#c084fc88;text-underline-offset:3px}
 /* gift picker */
 #pick{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:20px}
 #pick.on{display:grid}
@@ -405,7 +414,7 @@ body.enter #top{animation:topIn .8s .15s cubic-bezier(.2,1,.3,1) backwards}
   <div class="foot" id="spf">EMPOWER GAMES</div></div>
 <canvas id="wave"></canvas><img id="wavemark" src="shared/empower-logo.png" alt="">
 <div id="launch"><div><img id="lcov" alt=""><div class="lt">LAUNCHING</div><div class="ln big" id="lname"></div><div class="lb2"><i></i></div></div></div>
-<div id="pick"><div class="pb2"><header><div><b class="big" style="font-size:24px">Add a gift</b><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div id="pick"><div class="pb2"><header><div><b class="big" style="font-size:24px" id="pickT">Add a gift</b><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <input id="pq" placeholder="Search all TikTok gifts, or type a gift name" autocomplete="off">
 <div id="pchips"><button data-pf="all" class="on">All</button><button data-pf="1">1 coin</button><button data-pf="2-99">2 to 99</button><button data-pf="100-999">100 to 999</button><button data-pf="1000-9999">1,000 to 9,999</button><button data-pf="10000-">10,000+</button><small id="pcount"></small></div></header><div id="plist"></div></div></div>
 <script src="gifts.js"></script>
@@ -516,7 +525,8 @@ function ruleRow(g,r,i){
   if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
   const amt=(r.action==='none'||r.action==='auto'||r.action==='save'||r.action==='explode'||r.action==='drop')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
-  return `<div class="rule">${icon}<div class="rt"><b>${title}</b><span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
+  const swap=isGift?`<button class="swap" data-swap="${i}" title="Click to pick a different gift">${icon}<span class="sw">Change</span></button>`:icon;
+  return `<div class="rule">${swap}<div class="rt">${isGift?`<button class="swapn" data-swap="${i}" title="Click to pick a different gift"><b>${title}</b> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:`<b>${title}</b>`}<span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
    <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
    <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
    <button class="ib" data-del="${i}" title="Remove">${ICONS.trash}</button></div></div>`;
@@ -667,7 +677,8 @@ setInterval(()=>{ if(gameWin&&gameWin.closed){ gameWin=null; if(!$('playwrap').c
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('on'),2400); }
 
 /* ---------- gift picker ---------- */
-function openPick(){ if(window.ivanApp&&window.ivanApp.gifts&&ALLG.length<100) window.ivanApp.gifts(true).then(r=>setAll(r&&r.gifts)).catch(()=>{}); $('pick').classList.add('on'); $('pq').value=''; renderPick(); setTimeout(()=>$('pq').focus(),30); }
+let swapIdx=null;
+function openPick(idx){ swapIdx=(typeof idx==='number')?idx:null; $('pickT').textContent=swapIdx===null?'Add a gift':'Change gift to...'; if(window.ivanApp&&window.ivanApp.gifts&&ALLG.length<100) window.ivanApp.gifts(true).then(r=>setAll(r&&r.gifts)).catch(()=>{}); $('pick').classList.add('on'); $('pq').value=''; renderPick(); setTimeout(()=>$('pq').focus(),30); }
 function renderPick(){
   if(!curGame) return;
   const q=$('pq').value.trim().toLowerCase(), have=new Set(rulesOf(curGame).filter(r=>r.type==='gift').map(r=>String(r.name).toLowerCase()));
@@ -691,8 +702,13 @@ $('pick').addEventListener('click',e=>{
   if(e.target.id==='pick'){ $('pick').classList.remove('on'); return; }
   const b=e.target.closest('[data-pickname]'); if(!b||!curGame) return;
   const R=rulesOf(curGame), name=b.dataset.pickname;
-  if(R.some(r=>r.type==='gift'&&String(r.name).toLowerCase()===name.toLowerCase())){ toast(name+' is already on the list'); return; }
   const coins=+b.dataset.coins||1;
+  if(swapIdx!==null&&R[swapIdx]){ // change the gift on this row, keep what it does
+    const r=R[swapIdx], dup=R.findIndex((x,j)=>j!==swapIdx&&x.type==='gift'&&String(x.name).toLowerCase()===name.toLowerCase());
+    if(dup>=0){ toast(name+' is already on the list. Change that one or remove it first.'); return; }
+    const old=r.name; r.name=name; r.coins=coins; r.giftId=b.dataset.gid||undefined; r.img=b.dataset.img||commonImg(name)||undefined;
+    saveRules(curGame,R); redrawRules(); $('pick').classList.remove('on'); swapIdx=null; toast(old+' changed to '+name); return; }
+  if(R.some(r=>r.type==='gift'&&String(r.name).toLowerCase()===name.toLowerCase())){ toast(name+' is already on the list'); return; }
   R.push({type:'gift',name,coins,giftId:b.dataset.gid||undefined,img:b.dataset.img||commonImg(name)||undefined,action:autoAct(curGame,coins),amount:1});
   saveRules(curGame,R); redrawRules(); renderPick(); toast(name+' added');
 });
@@ -700,6 +716,7 @@ $('pick').addEventListener('click',e=>{
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
   if(!e.target.closest('.addbtn')) $('addm')?.classList.remove('on');
+  const sw=e.target.closest('[data-swap]'); if(sw&&curGame){ openPick(+sw.dataset.swap); return; }
   const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
   if(t.id==='retry'){ tries=0; liveConnect(); toast('Trying again...'); return; }
   if(t.id==='addb'){ $('addm').classList.toggle('on'); return; }
@@ -710,7 +727,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.add&&curGame){
     $('addm').classList.remove('on');
     const k=t.dataset.add, R=rulesOf(curGame);
-    if(k==='gift'){ openPick(); return; }
+    if(k==='gift'){ openPick(null); return; }
     if(k==='defaults'){ LS.set('ivanonly.rules.'+curGame.id,null); try{localStorage.removeItem('ivanonly.rules.'+curGame.id);}catch(_){} post({cmd:'rules'}); redrawRules(); toast('List is back to default'); return; }
     if(k!=='chat'&&R.some(r=>r.type===k)){ toast(EVNAME[k]+' is already on the list'); return; }
     const first=Object.keys(curGame.actions||{none:1}).find(a=>a!=='auto'&&a!=='none')||'none';
