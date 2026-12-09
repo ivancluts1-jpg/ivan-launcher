@@ -82,9 +82,15 @@ async function check() {
   const { repo, branch } = updConf();
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return { current, available: false, repo, note: 'No update place set yet.' };
   try {
-    const r = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/version.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!r.ok) return { current, available: false, repo, error: 'Could not reach GitHub (' + r.status + ')' };
-    const v = await r.json();
+    // ask GitHub directly first (sees a new push right away), then the normal file link
+    let v = null;
+    try { const a = await fetch(`https://api.github.com/repos/${repo}/contents/version.json?ref=${branch}&t=${Date.now()}`, { cache: 'no-store', headers: { accept: 'application/vnd.github.raw+json', 'user-agent': 'EMPOWER-GAMES' } });
+      if (a.ok) v = JSON.parse((await a.text()).replace(/^\uFEFF/, '')); } catch (e) {}
+    if (!v || !v.version) {
+      const r = await fetch(`https://raw.githubusercontent.com/${repo}/${branch}/version.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!r.ok) return { current, available: false, repo, error: 'Could not reach GitHub (' + r.status + ')' };
+      v = await r.json();
+    }
     return { current, latest: v.version, notes: v.notes || '', available: newer(v.version, current), repo };
   } catch (e) { return { current, available: false, repo, error: 'Could not reach GitHub' }; }
 }
