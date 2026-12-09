@@ -83,7 +83,7 @@ window.GAMES = [
       ['Click', 'Grab the mouse'],
       ['W A S D', 'Run'],
       ['Space', 'Jump'],
-      ['Shift', 'Run faster'],
+      ['Shift', 'Slide under things'],
       ['Mouse', 'Look around'],
       ['Esc', 'Menu'],
       ['T', 'Settings and test gifts']

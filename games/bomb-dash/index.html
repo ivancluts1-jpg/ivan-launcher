@@ -136,7 +136,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
   <h1 class="big">HOW TO PLAY</h1>
   <div class="panel">
     <h2>Keys</h2>
-    <p>Click the game to grab the mouse. W A S D runs. Space jumps. Shift runs faster. The mouse looks around. Esc opens this menu. T opens settings and test gifts.</p>
+    <p>Click the game to grab the mouse. W A S D runs. Space jumps. Shift slides: you get low and fast and fit under bars and walls. The mouse looks around. Esc opens this menu. T opens settings and test gifts.</p>
     <h2>The bomb</h2>
     <p>You are holding a bomb that blows up after 20 seconds. Reach the next green checkpoint to level up and the timer goes back to 20. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If the bomb falls in the water, it pops back onto the course so you can grab it. If you beat a level with more than 20 seconds, you keep your extra time. If the bomb blows up or you fall in the water, you go back to your last checkpoint with a fresh 20 seconds.</p>
     <h2>Live viewers</h2>
@@ -569,9 +569,9 @@ function objMesh(o){
   }
   return o.mesh;
 }
-function barMesh(half){ return cachedMesh('bar'+half.toFixed(2),a=>{ rbox(a,0,0,0,half*2,0.36,0.36,0.18,hex('#e5372c'),3);
+function barMesh(half,high){ return cachedMesh('bar'+half.toFixed(2)+(high?'h':''),a=>{ rbox(a,0,0,0,half*2,0.36,0.36,0.18,hex(high?'#ff8a1f':'#e5372c'),3);
   for(let i=-3;i<=3;i++) if(i) rbox(a,i*half/3.6,0,0,0.3,0.38,0.38,0.18,hex('#ffffff'),3);
-  cyl(a,0,-0.85,0,0.32,0.85,20,hex('#2a2f3a'),hex('#2a2f3a')); ball(a,0,0,0,0.33,hex('#ffcf2e'),10,14); }); }
+  if(high) cyl(a,0,0,0,0.2,3.4,16,hex('#2a2f3a'),hex('#2a2f3a')); else cyl(a,0,-0.85,0,0.32,0.85,20,hex('#2a2f3a'),hex('#2a2f3a')); ball(a,0,0,0,0.33,hex('#ffcf2e'),10,14); }); }
 const M_ARCH=(()=>{ const a=[]; const g=hex('#22b457'), w=hex('#ffffff');
   for(const s of [-1,1]){ cyl(a,s*4,0,0,0.42,5.6,20,g,w,null); ball(a,s*4,5.6,0,0.42,w,8,12); for(let y=0.6;y<5.4;y+=1.1) cyl(a,s*4,y,0,0.44,0.35,20,w,w); }
   rbox(a,0,6.05,0,8.9,0.9,0.7,0.35,g,3); rbox(a,0,6.05,0,6.6,0.6,0.74,0.1,w);
@@ -699,7 +699,7 @@ function placePad(z,finish){
   objs.push({kind:'arch',z:z+0.4,finish:!!finish});
   cursorZ=z+4;
 }
-const TYPES=['gaps','sweeper','balls','hammers','pushers','movers','disk'], LEVELS=50;
+const TYPES=['gaps','sweeper','balls','hammers','pushers','movers','disk','slide','slide'], LEVELS=50;
 let lastType='';
 // one obstacle part. Starts at z and gives back where it ends.
 function genPart(type,z,R,k,plat){
@@ -712,20 +712,20 @@ function genPart(type,z,R,k,plat){
   } else if(type==='sweeper'){
     const L=k>0.45?22:18, n=k>0.45?2:1; z+=1;
     plat(0,0,z+L/2,10,L);
-    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(0.45+k*1.45)*(R()<.5?-1:1);
+    for(let j=0;j<n;j++){ const pz=z+L*(j+0.5)/n, w=(0.95+k*1.6)*(R()<.5?-1:1);
       objs.push({kind:'bar',px:0,py:0.5,pz,half:4.9,w,ph:R()*6}); }
     z+=L+1.2;
   } else if(type==='balls'){
     const n=4+Math.floor(k*2), Rr=1.4+E*0.5;
     z+=Rr+0.8;
-    for(let j=0;j<n;j++){ if(j) z+=2.4+Rr*0.3+k*0.6+R()*0.15; objs.push({kind:'ball',cx:(R()-.5)*1.2*k,cy:-0.6,cz:z,R:Rr,slide:0.6+k*4.2}); }
+    for(let j=0;j<n;j++){ if(j) z+=2.4+Rr*0.3+k*0.6+R()*0.15; objs.push({kind:'ball',cx:(R()-.5)*1.2*k,cy:-0.6,cz:z,R:Rr,slide:1.2+k*4.4}); }
     z+=Rr+1.1+k*0.3;
   } else if(type==='hammers'){
     const L=17+k*4, w=2.9+E*1.6-k*0.7; z+=1;
     plat(0,0,z+L/2,w,L);
     const n=2+Math.floor(k*2.5);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.7)/(n+0.4);
-      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.7,amp:0.95,w:0.8+k*1.5,ph:j*1.4+R()});
+      objs.push({kind:'pend',px:0,py:6.4,pz,len:5.3,R:0.7,amp:0.95,w:1.3+k*1.4,ph:j*1.4+R()});
       addBox({cx:-3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:3.4,cy:2.6,cz:pz,sx:0.4,sy:9.4,sz:0.4,color:COLORS.white,deco:true});
       addBox({cx:0,cy:6.6,cz:pz,sx:7.2,sy:0.4,sz:0.4,color:COLORS.white,deco:true}); }
@@ -734,17 +734,30 @@ function genPart(type,z,R,k,plat){
     const L=18+k*4, n=3+Math.floor(k*2); z+=1;
     plat(0,0,z+L/2,4.2+E*2,L);
     for(let j=0;j<n;j++){ const pz=z+L*(j+0.6)/(n+0.2), side=j%2?1:-1;
-      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,0.55+k*1.5,R()*6),pusher:true});
+      addBox({cx:0,cy:0.8,cz:pz,sx:1.6,sy:1.6,sz:1.5,color:COLORS.red,move:pusher(side,1.0+k*1.6,R()*6),pusher:true});
       addBox({cx:side*5.6,cy:0.8,cz:pz,sx:0.6,sy:2.4,sz:2.4,color:COLORS.dark,deco:true}); }
     z+=L+1.2;
   } else if(type==='movers'){
     const n=4+Math.floor(k*2), sz=3.2+E*1.4;
-    for(let j=0;j<n;j++){ z+=0.6+k*0.9+sz/2; plat(0,0,z,sz,sz,mover('x',0.8+k*1.8,0.4+k*0.9,j*1.2+R()*0.5)); z+=sz/2; }
+    for(let j=0;j<n;j++){ z+=0.6+k*0.9+sz/2; plat(0,0,z,sz,sz,mover('x',1.0+k*1.8,0.75+k*1.0,j*1.2+R()*0.5)); z+=sz/2; }
     z+=1.3;
+  } else if(type==='slide'){
+    // a long lane with things you SLIDE under (Shift): high spinning bars and hanging walls
+    const L=20+k*6, wdt=5.2+E*1.2, n=3+Math.floor(k*2.5); z+=1;
+    plat(0,0,z+L/2,wdt,L);
+    for(let j=0;j<n;j++){ const pz=z+L*(j+0.65)/(n+0.3), kind=(j+Math.floor(R()*2))%2;
+      if(kind===0){ objs.push({kind:'bar',px:0,py:1.42,pz,half:wdt/2+0.4,w:(0.8+k*1.5)*(R()<.5?-1:1),ph:R()*6,high:true});
+        const fx=wdt/2+0.4+0.7; for(const sx of [-1,1]) addBox({cx:sx*fx,cy:1.9,cz:pz,sx:0.4,sy:5.2,sz:0.4,color:COLORS.white,deco:true});
+        addBox({cx:0,cy:4.75,cz:pz,sx:fx*2+0.4,sy:0.45,sz:0.45,color:COLORS.white,deco:true});
+        if(k>0.55&&R()<0.6) objs.push({kind:'bar',px:0,py:0.5,pz,half:wdt/2+0.4,w:-(0.7+k*1.2),ph:R()*6}); }
+      else { const mv=k>0.4&&R()<0.5?mover('y',0.42,1.1+k*1.4,R()*6):null;
+        addBox({cx:0,cy:2.15,cz:pz,sx:wdt+0.6,sy:1.9,sz:0.55,color:COLORS.red,topc:COLORS.white,move:mv,duck:true});
+        for(const sx of [-1,1]) addBox({cx:sx*(wdt/2+0.55),cy:1.2,cz:pz,sx:0.35,sy:4.2,sz:0.35,color:COLORS.white,deco:true}); } }
+    z+=L+1.2;
   } else if(type==='disk'){
-    const Rd=5.6, w=(0.2+k*0.6)*(R()<.5?-1:1); z+=Rd+0.8;
+    const Rd=5.6, w=(0.4+k*0.7)*(R()<.5?-1:1); z+=Rd+0.8;
     objs.push({kind:'disk',cx:0,cz:z,R:Rd,top:0,w});
-    if(k>0.5) objs.push({kind:'bar',px:0,py:0.5,pz:z,half:Rd-0.3,w:-w*2,ph:0,onDisk:true});
+    if(k>0.35) objs.push({kind:'bar',px:0,py:0.5,pz:z,half:Rd-0.3,w:-w*2,ph:0,onDisk:true});
     z+=Rd+1.0;
   }
   return z;
@@ -753,7 +766,7 @@ function genPart(type,z,R,k,plat){
 function genSection(i){
   const R=rng(1000+i*7919), k=Math.min(0.95,Math.pow(i/(LEVELS-1),1.15)*0.95);
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
-  const EARLY=[['gaps','sweeper','balls'],['movers','gaps','hammers'],['sweeper','disk','pushers']];
+  const EARLY=[['gaps','slide','balls'],['movers','sweeper','slide'],['hammers','disk','pushers']];
   let list=i<EARLY.length?EARLY[i]:[];
   while(list.length<3){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
   lastType=list[2];
@@ -766,7 +779,7 @@ function ensureCourse(level){ while(pads.length<Math.min(LEVELS+1,level+4)){ if(
 
 /* ---------- player ---------- */
 const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-0.08,ground:null,coyote:0,jumpBuf:0,hitCD:0,bob:0,alive:true,deadT:0};
-const R_P=0.34, H_P=1.7;
+const R_P=0.34; let H_P=1.7;
 let cp=0, won=false, holding=true, fuse=FUSE, time=0, paused=false, started=false, keys={}, lastBeep=99, shake=0, sway=[0,0];
 const timers={speed:0,moon:0,freeze:0};
 const B={x:0,y:0,z:0,vx:0,vy:0,vz:0,spin:0,ground:null};
@@ -787,9 +800,9 @@ function setLevel(n,resetFuse,keepExtra){
 /* ---------- object state at time t ---------- */
 function boxPos(o,t){
   if(!o.move) return [o.cx,o.cy,o.cz];
-  const d=o.move.f(t); return o.move.axis==='x'?[o.cx+d,o.cy,o.cz]:[o.cx,o.cy,o.cz+d];
+  const d=o.move.f(t); return o.move.axis==='x'?[o.cx+d,o.cy,o.cz]:o.move.axis==='y'?[o.cx,o.cy+d,o.cz]:[o.cx,o.cy,o.cz+d];
 }
-function boxVel(o,t){ if(!o.move) return [0,0,0]; const v=o.move.v(t); return o.move.axis==='x'?[v,0,0]:[0,0,v]; }
+function boxVel(o,t){ if(!o.move) return [0,0,0]; const v=o.move.v(t); return o.move.axis==='x'?[v,0,0]:o.move.axis==='y'?[0,0,0]:[0,0,v]; }
 function pendPos(o,t){ const f=o.amp*Math.sin(o.w*t+o.ph); return [o.px+Math.sin(f)*o.len,o.py-Math.cos(f)*o.len,o.pz,f]; }
 
 /* ---------- physics ---------- */
@@ -800,13 +813,25 @@ function stepPlayer(dt){
   if(!P.alive||timers.freeze>0){ f=0; s=0; }
   const fw=[Math.sin(P.yaw),Math.cos(P.yaw)], rt=[-Math.cos(P.yaw),Math.sin(P.yaw)];
   let wx=fw[0]*f+rt[0]*s, wz=fw[1]*f+rt[1]*s; const wl=Math.hypot(wx,wz); if(wl>0){wx/=wl;wz/=wl;}
-  const spd=(keys.ShiftLeft||keys.ShiftRight?10.4:8.4)*(timers.speed>0?1.5:1);
-  const acc=P.ground?14:4.5;
+  // SLIDE: tap Shift while running. You get low and fast and fit under bars and walls.
+  P.slideT=Math.max(0,(P.slideT||0)-dt); P.slideCD=Math.max(0,(P.slideCD||0)-dt);
+  if(P.slideReq&&P.ground&&P.alive&&timers.freeze<=0&&P.slideCD<=0&&P.slideT<=0){
+    const m=Math.hypot(P.vx,P.vz), dx=m>1?P.vx/m:(wl>0?wx:fw[0]), dz=m>1?P.vz/m:(wl>0?wz:fw[1]), boost=Math.max(12.5,m+3.5)*(timers.speed>0?1.3:1);
+    P.vx=dx*boost; P.vz=dz*boost; P.slideT=0.8; P.slideCD=0.25; sfx('whoosh'); }
+  P.slideReq=false;
+  // stay low while something is right above you
+  if(P.slideT>0&&P.slideT<0.12){ for(const o of objs){ if(!o.duck) continue; const [cx,cy,cz]=boxPos(o,time);
+    if(Math.abs(P.x-cx)<o.sx/2+R_P&&Math.abs(P.z-cz)<o.sz/2+R_P&&P.y+1.7>cy-o.sy/2){ P.slideT=0.12; break; } } }
+  const sliding=P.slideT>0;
+  H_P=sliding?0.85:1.7;
+  if(!window._slideTip&&P.alive){ for(const o of objs){ if(!(o.duck||o.high)) continue; const oz=o.cz!==undefined?o.cz:o.pz; if(oz-P.z>2&&oz-P.z<9){ window._slideTip=1; banner('PRESS SHIFT','to slide under it!'); break; } } }
+  const spd=8.4*(timers.speed>0?1.5:1);
+  const acc=sliding?(P.ground?1.6:1.2):(P.ground?14:4.5);
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.4;
   // jump
   P.jumpBuf=Math.max(0,P.jumpBuf-dt); P.coyote=Math.max(0,P.coyote-dt);
-  if(P.jumpBuf>0&&P.coyote>0&&P.alive&&timers.freeze<=0){ P.vy=timers.moon>0?13:9.2; P.jumpBuf=0; P.coyote=0; P.ground=null; sfx('jump'); }
+  if(P.jumpBuf>0&&P.coyote>0&&P.alive&&timers.freeze<=0){ P.slideT=0; P.vy=timers.moon>0?13:9.2; P.jumpBuf=0; P.coyote=0; P.ground=null; sfx('jump'); }
   P.vy-=(timers.moon>0?11:25)*dt;
   // carry with what we stand on
   if(P.ground){ const g=P.ground;
@@ -1098,7 +1123,7 @@ function update(dt){
     if(P.deadT<=0) respawn(false);
   }
   stepP(fireP,dt,-1.5,2.2); stepP(waterP,dt,18); stepP(confP,dt,5,2.5); stepP(sparkP,dt,5,1.3); stepP(flashP,dt,0,0); stepRockets(dt); crowdFlashes();
-  const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0); camRoll+=((P.alive&&P.ground?-strafe*0.022:0)-camRoll)*Math.min(1,dt*7);
+  const strafe=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0); camRoll+=((P.alive&&P.ground?-strafe*0.022:0)+(P.slideT>0?0.07:0)-camRoll)*Math.min(1,dt*7);
   camDipV+=(-camDip*90-camDipV*12)*dt; camDip+=camDipV*dt;
   bobAmp+=((P.ground?Math.min(1,Math.hypot(P.vx,P.vz)/7):0)-bobAmp)*Math.min(1,dt*8);
   swayS[0]+=(sway[0]-swayS[0])*Math.min(1,dt*10); swayS[1]+=(sway[1]-swayS[1])*Math.min(1,dt*10);
@@ -1113,7 +1138,8 @@ function spawnSpark(){
   const p=add3(add3(add3(e,scl(f,0.5)),scl(r,-0.05)),[0,0.02,0]);
   spawn(fireP,p[0],p[1],p[2],(Math.random()-.5)*1.2,Math.random()*1.5,(Math.random()-.5)*1.2,0.12+Math.random()*0.1);
 }
-function eyePos(){ const b=P.ground?Math.sin(P.bob)*0.05:0; return [P.x,P.y+1.6+b,P.z]; }
+let eyeH=1.6;
+function eyePos(){ const b=P.ground&&!(P.slideT>0)?Math.sin(P.bob)*0.05:0; return [P.x,P.y+eyeH+b,P.z]; }
 function fwdVec(){ return [Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),Math.cos(P.yaw)*Math.cos(P.pitch)]; }
 
 /* ---------- draw ---------- */
@@ -1152,7 +1178,7 @@ function drawWorld(isShadow){
       dm(M_DISK,M.chain(M.T(o.cx,o.top-0.6,o.cz),M.RY(-o.w*time),M.S(o.R,0.6,o.R)),W1,1,0,0,0.3);
       if(!isShadow) dm(M_CYL,M.chain(M.T(o.cx,WATER_Y-1,o.cz),M.S(0.8,o.top-0.6-WATER_Y+1,0.8)),hex('#8a93a0'),1,0,0,0.6);
     } else if(o.kind==='bar'){
-      dm(barMesh(o.half),M.chain(M.T(o.px,o.py,o.pz),M.RY(-(o.w*time+o.ph))),W1,1,0,0,0.7);
+      dm(barMesh(o.half,o.high),M.chain(M.T(o.px,o.py,o.pz),M.RY(-(o.w*time+o.ph))),W1,1,0,0,0.7);
     } else if(o.kind==='pend'){
       const [bx,by,bz,a2]=pendPos(o,time);
       dm(M_BOX,M.chain(M.T((o.px+bx)/2,(o.py+by)/2,o.pz),M.RZ(a2),M.S(0.1,o.len,0.1)),hex('#cfd5dc'),1,0,0,0.8);
@@ -1199,8 +1225,9 @@ function draw(dt){
   if(!P.alive&&P.after==='boom'){ const k=1-Math.max(0,P.deadT)/2.4; eye=add3(eye,[0,-0.7*Math.min(1,k*2),0]); f=nrm(add3(f,[0,-k*0.35,0])); }
   if(shake>0){ const s=shake*0.07, t=time*60; eye=add3(eye,[Math.sin(t*1.3)*s,Math.sin(t*1.7+1)*s,Math.sin(t*1.1+2)*s]); }
   camEye=eye;
-  const moving=Math.hypot(P.vx,P.vz)>1, sprint=(keys.ShiftLeft||keys.ShiftRight)&&moving;
-  const fovT=S.fov+(sprint?7:0)+(timers.speed>0?10:0);
+  const sliding=P.slideT>0;
+  eyeH+=((sliding?0.78:1.6)-eyeH)*Math.min(1,dt*(sliding?16:9));
+  const fovT=S.fov+(sliding?12:0)+(timers.speed>0?10:0);
   fovCur+=(fovT-fovCur)*Math.min(1,dt*6);
   const fov=fovCur*Math.PI/180;
   const proj=M.persp(2*Math.atan(Math.tan(fov/2)/Math.max(1,w/h)),w/h,0.05,500);
@@ -1399,6 +1426,7 @@ addEventListener('keydown',e=>{
   if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
   keys[e.code]=true;
   if(e.code==='Space'){ P.jumpBuf=0.15; e.preventDefault(); }
+  if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&!e.repeat){ P.slideReq=true; e.preventDefault(); }
   const open=document.querySelector('.menu.on');
   if(e.code==='Escape'&&started) show(open?null:'m_pause');
   if(e.code==='KeyT'&&started) show('m_set');
