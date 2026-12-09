@@ -221,11 +221,28 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 .hc .hr .play,.hc .hr .ghost{padding:10px 18px;font-size:15px}
 .hc.flash{animation:hcFlash .9s ease 3}
 @keyframes hcFlash{50%{box-shadow:0 0 0 10px #f0abfc66;border-color:#f0abfc}}
-#tfnudge{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 14px;border-radius:12px;border:1px solid #ff5d6d55;background:#ff5d6d12;font-size:14px}
+#tfnudge{position:sticky;top:-28px;z-index:6;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:#2a0e20e6!important;box-shadow:0 10px 30px -10px #000c;transition:opacity .2s,transform .2s;display:flex;align-items:center;gap:12px;margin-bottom:18px;padding:10px 14px;border-radius:12px;border:1px solid #ff5d6d55;background:#ff5d6d12;font-size:14px}
 #tfnudge i{width:9px;height:9px;border-radius:50%;background:#ff5d6d;box-shadow:0 0 8px #ff5d6d;flex:none}
 #tfnudge span{flex:1}
 #tfnudge button{font-weight:700;color:#fff;background:var(--grad);padding:7px 14px;border-radius:9px;font-size:13px}
+#tfnudge.hid{opacity:0;transform:translateY(-10px);pointer-events:none;height:0;padding:0;margin:0;border:0;overflow:hidden}
 @media(max-width:1000px){.hs{grid-template-columns:minmax(0,1fr)}}
+/* simple action picker */
+.actbtn{display:flex;align-items:center;gap:10px;min-width:200px;max-width:250px;height:auto;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#100a1c;text-align:left}
+.actbtn:hover{border-color:#c084fc}
+.actbtn span{flex:1;display:grid;line-height:1.2}
+.actbtn b{font-size:13px;letter-spacing:.04em}
+.actbtn small{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actbtn svg{color:var(--dim);flex:none}
+.rc .unit{min-width:0}
+#actmenu{position:fixed;z-index:90;display:none;width:340px;max-height:min(460px,70vh);overflow:auto;background:var(--card2);border:1px solid #c084fc66;border-radius:14px;padding:8px;box-shadow:0 20px 50px #000c}
+#actmenu.on{display:block}
+#actmenu .am-h{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--dim);padding:6px 8px 8px}
+#actmenu button{display:grid;width:100%;text-align:left;padding:9px 10px;border-radius:10px;line-height:1.25}
+#actmenu button:hover{background:#a855f722}
+#actmenu button.on{background:#a855f733;box-shadow:inset 3px 0 0 #d8b4fe}
+#actmenu button b{font-size:14px;letter-spacing:.04em}
+#actmenu button small{font-size:12px;color:var(--dim)}
 /* gift picker */
 #pick{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:20px}
 #pick.on{display:grid}
@@ -441,6 +458,7 @@ body.enter #top{animation:topIn .8s .15s cubic-bezier(.2,1,.3,1) backwards}
   <div class="foot" id="spf">EMPOWER GAMES</div></div>
 <canvas id="wave"></canvas><img id="wavemark" src="shared/empower-logo.png" alt="">
 <div id="launch"><div><img id="lcov" alt=""><div class="lt">LAUNCHING</div><div class="ln big" id="lname"></div><div class="lb2"><i></i></div></div></div>
+<div id="actmenu"><div class="am-h">What should this gift do?</div><div id="amlist"></div></div>
 <div id="pick"><div class="pb2"><header><div><b class="big" style="font-size:24px" id="pickT">Add a gift</b><button class="ib" id="pclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <input id="pq" placeholder="Search all TikTok gifts, or type a gift name" autocomplete="off">
 <div id="pchips"><button data-pf="all" class="on">All</button><button data-pf="1">1 coin</button><button data-pf="2-99">2 to 99</button><button data-pf="100-999">100 to 999</button><button data-pf="1000-9999">1,000 to 9,999</button><button data-pf="10000-">10,000+</button><small id="pcount"></small></div></header><div id="plist"></div></div></div>
@@ -556,7 +574,7 @@ function library(q=''){
 
 function ruleRow(g,r,i){
   const A=g.actions||{}, act=A[r.action]||{label:String(r.action).toUpperCase(),desc:''};
-  const opts=Object.entries(A).map(([k,v])=>(r.type!=='othergift'&&k==='auto')?'':`<option value="${k}" ${k===r.action?'selected':''}>${esc(v.label)}</option>`).join('');
+
   const isGift=r.type==='gift';
   const icon=isGift?giftIcon(r.name):`<span class="ico">${ICONS[r.type]||''}</span>`;
   const title=isGift?esc(r.name):EVNAME[r.type]||r.type;
@@ -564,10 +582,10 @@ function ruleRow(g,r,i){
   let extra='';
   if(r.type==='like') extra=`<span class="lb">every</span><input type="number" min="1" value="${+r.every||100}" data-ri="${i}" data-f="every" aria-label="Likes needed"><span class="lb">likes</span>`;
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
-  const amt=(r.action==='none'||r.action==='auto'||r.action==='save'||r.action==='explode'||r.action==='drop')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="Number">`;
+  const amt=(r.action==='none'||r.action==='auto'||r.action==='save'||r.action==='explode'||r.action==='drop')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="${esc(act.num||'Number')}"><span class="lb unit">${esc(act.num||'')}</span>`;
   const swap=isGift?`<button class="swap" data-swap="${i}" title="Click to pick a different gift">${icon}<span class="sw">Change</span></button>`:icon;
   return `<div class="rule">${swap}<div class="rt">${isGift?`<button class="swapn" data-swap="${i}" title="Click to pick a different gift"><b>${title}</b> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:`<b>${title}</b>`}<span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
-   <div class="rc">${extra}<select data-ri="${i}" data-f="action" aria-label="What it does">${opts}</select>${amt}
+   <div class="rc">${extra}<button class="actbtn" data-actpick="${i}" title="Pick what this gift does"><span><b>${esc(act.label)}</b><small>${esc(act.tip||'')}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>${amt}
    <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
    <button class="ib" data-del="${i}" title="Remove">${ICONS.trash}</button></div></div>`;
 }
@@ -662,7 +680,7 @@ function route(){
   else if(h==='settings'){ html=settingsHTML(); setTimeout(fillSettings,0); }
   else if(h.startsWith('game-')&&byId(h.slice(5))){ curGame=byId(h.slice(5)); html=gamePage(curGame); }
   else { html=home(); on='home'; }
-  if(!tfOK&&on!=='home'&&h!=='help') html=`<div id="tfnudge"><i></i><span><b>TikFinity is not connected.</b> Gifts from your live will not reach the games yet.</span><button data-gohome="1">Show me how</button></div>`+html;
+  if(!tfOK&&h!=='help') html=`<div id="tfnudge" class="${on==='home'?'hid':''}"><i></i><span><b>TikFinity is not connected.</b> Gifts from your live will not reach the games yet.</span><button data-gohome="1">Show me how</button></div>`+html;
   view.innerHTML=html; view.scrollTop=0; view.classList.remove('anim'); void view.offsetWidth; view.classList.add('anim'); countUp();
   document.querySelectorAll('.nv').forEach(b=>b.classList.toggle('on',b.dataset.go===on));
   sideList();
@@ -754,10 +772,28 @@ $('pick').addEventListener('click',e=>{
   saveRules(curGame,R); redrawRules(); renderPick(); toast(name+' added');
 });
 
+/* ---------- what each gift does: simple menu ---------- */
+let actIdx=null;
+function startAmount(a){ return ({reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1})[a]||1; }
+function openActMenu(btn,i){
+  const r=rulesOf(curGame)[i]; if(!r) return; actIdx=i;
+  const A=curGame.actions||{};
+  $('amlist').innerHTML=Object.entries(A).filter(([k])=>!(r.type!=='othergift'&&k==='auto')).map(([k,v])=>`<button data-actset="${k}" class="${k===r.action?'on':''}"><b>${esc(v.label)}</b><small>${esc(v.tip||v.desc||'')}</small></button>`).join('');
+  const m=$('actmenu'); m.classList.add('on');
+  const b=btn.getBoundingClientRect(), mh=Math.min(m.scrollHeight,innerHeight*0.7);
+  m.style.left=Math.max(10,Math.min(innerWidth-350,b.left))+'px';
+  m.style.top=(b.bottom+6+mh>innerHeight?Math.max(10,b.top-6-mh):b.bottom+6)+'px';
+  m.scrollTop=0;
+}
+$('view').addEventListener('scroll',()=>{ $('actmenu').classList.remove('on');
+  const n=$('tfnudge'), c=document.querySelector('#homeconn .hc'); if(n&&c&&!tfOK) n.classList.toggle('hid',c.getBoundingClientRect().bottom>$('view').getBoundingClientRect().top+10); });
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
   if(!e.target.closest('.addbtn')) $('addm')?.classList.remove('on');
   if(e.target.closest('[data-gohome]')){ go('home'); setTimeout(()=>{ const c=document.querySelector('#homeconn .hc'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); } },120); return; }
+  const ap=e.target.closest('[data-actpick]'); if(ap&&curGame){ openActMenu(ap,+ap.dataset.actpick); return; }
+  const am=e.target.closest('[data-actset]'); if(am&&curGame&&actIdx!==null){ const R=rulesOf(curGame), r=R[actIdx]; if(r){ r.action=am.dataset.actset; r.amount=startAmount(r.action); saveRules(curGame,R); redrawRules(); } $('actmenu').classList.remove('on'); actIdx=null; return; }
+  if(!e.target.closest('#actmenu')) $('actmenu').classList.remove('on');
   const sw=e.target.closest('[data-swap]'); if(sw&&curGame){ openPick(+sw.dataset.swap); return; }
   const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
   if(t.id==='retry'){ tries=0; liveConnect(); toast('Trying again...'); return; }
@@ -809,7 +845,7 @@ $('pexit').onclick=stop;
 $('pfull').onclick=()=>{ const w=$('playwrap'); (document.fullscreenElement?document.exitFullscreen():w.requestFullscreen()).catch(()=>{}); };
 $('pnew').onclick=()=>{ const id=playing; stop(); if(id) play(id); };
 $('q').addEventListener('input',e=>{ const q=e.target.value.trim(); if(q){ curGame=null; view.innerHTML=library(q); view.classList.remove('anim'); document.querySelectorAll('.nv').forEach(b=>b.classList.remove('on')); } else route(); });
-addEventListener('keydown',e=>{ if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){ e.preventDefault(); go('add'); return; } if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('q').focus(); } if(e.key==='Escape') $('pick').classList.remove('on'); });
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('actmenu').classList.remove('on'); if(e.ctrlKey&&e.shiftKey&&e.key.toLowerCase()==='a'){ e.preventDefault(); go('add'); return; } if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){ e.preventDefault(); $('q').focus(); } if(e.key==='Escape') $('pick').classList.remove('on'); });
 addEventListener('hashchange',()=>{ $('q').value=''; route(); });
 
 /* ---------- TikFinity: stay connected, learn gifts, show events ---------- */
