@@ -138,7 +138,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
     <h2>Keys</h2>
     <p>Click the game to grab the mouse. W A S D runs. Space jumps. Shift slides: you get low and fast and fit under bars and walls. The mouse looks around. Esc opens this menu. T opens settings and test gifts.</p>
     <h2>The bomb</h2>
-    <p>You are holding a bomb that blows up after 28 seconds. Reach the next green checkpoint to level up and the timer goes back to 28. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If the bomb falls in the water, it pops back onto the course so you can grab it. If you beat a level with more than 28 seconds, you keep your extra time. If the bomb blows up or you fall in the water, you go back to your last checkpoint with a fresh 28 seconds.</p>
+    <p>You are holding a bomb that blows up after 28 seconds. Reach the next green checkpoint to level up and the timer goes back to 28. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If you or the bomb fall in the water, swim to the bomb, grab it, then swim to a platform and push into it (or press Space) to climb back out. If you beat a level with more than 28 seconds, you keep your extra time. If the bomb blows up, you go back to your last checkpoint with a fresh 28 seconds.</p>
     <h2>Live viewers</h2>
     <p>Gifts can add time, take time away, level you up or down, SMACK you with a giant glove, knock the bomb out of your hands, blow it up, give you speed or moon jumps, or freeze you. A RESET gift starts a 60 second countdown that sends you back to level 1, unless someone sends the SAVE gift.</p>
   </div>
@@ -798,7 +798,7 @@ function genPart(type,z,R,k,plat){
 }
 // a level = 5 obstacle parts with little rest pads between them (about 15 seconds)
 function genSection(i){
-  const R=rng(1000+i*7919), k=Math.min(0.95,Math.pow(i/(LEVELS-1),1.15)*0.95);
+  const R=rng(1000+i*7919), k=Math.min(0.97,0.07+Math.pow(i/(LEVELS-1),1.1)*0.9);
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
   const EARLY=[['gaps','slide','zigzag','balls','stairs'],['movers','sweeper','beam','slide','gaps'],['hammers','zigzag','disk','stairs','pushers']];
   let list=i<EARLY.length?EARLY[i]:[];
@@ -820,7 +820,7 @@ const B={x:0,y:0,z:0,vx:0,vy:0,vz:0,spin:0,ground:null};
 let camRoll=0, camDip=0, camDipV=0, bobAmp=0, swayS=[0,0], holdDrop=0, gloves=[];
 function respawn(keepFuse,keepExtra){
   ensureCourse(cp); const p=pads[cp];
-  P.x=p.x; P.y=p.top+0.01; P.z=p.z-0.6; P.vx=P.vy=P.vz=0; P.yaw=0; P.pitch=-0.08; P.alive=true; P.ground=null;
+  P.swim=false; P.climb=null; P.x=p.x; P.y=p.top+0.01; P.z=p.z-0.6; P.vx=P.vy=P.vz=0; P.yaw=0; P.pitch=-0.08; P.alive=true; P.ground=null;
   if(!keepFuse) fuse=keepExtra?Math.max(fuse,FUSE):FUSE;
   holding=true; won=cp>=LEVELS;
   G.level=cp+1; save();
@@ -847,6 +847,7 @@ function stepPlayer(dt){
   if(!P.alive||timers.freeze>0){ f=0; s=0; }
   const fw=[Math.sin(P.yaw),Math.cos(P.yaw)], rt=[-Math.cos(P.yaw),Math.sin(P.yaw)];
   let wx=fw[0]*f+rt[0]*s, wz=fw[1]*f+rt[1]*s; const wl=Math.hypot(wx,wz); if(wl>0){wx/=wl;wz/=wl;}
+  if(P.swim){ stepSwim(dt,wx,wz,wl); return; }
   // SLIDE: tap Shift while running. You get low and fast and fit under bars and walls.
   P.slideT=Math.max(0,(P.slideT||0)-dt); P.slideCD=Math.max(0,(P.slideCD||0)-dt);
   if(P.slideReq&&P.ground&&P.alive&&timers.freeze<=0&&P.slideCD<=0&&P.slideT<=0){
@@ -859,7 +860,7 @@ function stepPlayer(dt){
   const sliding=P.slideT>0;
   H_P=sliding?0.85:1.7;
   if(!window._slideTip&&P.alive){ for(const o of objs){ if(!(o.duck||o.high)) continue; const oz=o.cz!==undefined?o.cz:o.pz; if(oz-P.z>2&&oz-P.z<9){ window._slideTip=1; banner('PRESS SHIFT','to slide under it!'); break; } } }
-  const spd=11.6*(timers.speed>0?1.4:1);
+  const spd=12.6*(timers.speed>0?1.35:1);
   const acc=sliding?(P.ground?1.6:1.2):(P.ground?14:4.5);
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.4;
@@ -913,7 +914,52 @@ function stepPlayer(dt){
   }
   if(P.ground){ P.coyote=0.12; if(!wasGround&&P.alive){ sfx('land'); camDipV-=Math.min(3.5,Math.max(0,-vyPre)*0.22); }
     if(P.ground.pad!==undefined&&P.ground.pad>cp&&P.alive) reachCheckpoint(P.ground.pad); }
-  if(P.y<WATER_Y-0.2&&P.alive) splash();
+  if(P.y<WATER_Y-0.2&&P.alive) enterWater();
+}
+/* ---------- falling in the water: swim, grab the bomb, climb back out ---------- */
+const SWIM_Y=()=>WATER_Y-1.3;
+const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
+function enterWater(){
+  P.swim=true; P.climb=null; P.vy=0; P.vx*=0.35; P.vz*=0.35; P.ground=null; P.slideT=0; camDipV-=4; shake=Math.max(shake,0.35); sfx('splash');
+  for(let k=0;k<70;k++) spawn(waterP,P.x,WATER_Y,P.z,(Math.random()-.5)*5,4+Math.random()*6,(Math.random()-.5)*5,1);
+  const w=document.getElementById('water'); w.style.transition='none'; w.style.opacity=.55; requestAnimationFrame(()=>{w.style.transition='opacity 1s';w.style.opacity=0;});
+  if(holding&&!won){ holding=false; B.x=P.x+Math.sin(P.yaw)*1.3+(Math.random()-.5); B.z=P.z+Math.cos(P.yaw)*1.3; B.y=WATER_Y+0.5; B.vx=P.vx*0.6; B.vz=P.vz*0.6; B.vy=0; B.ground=null; B.cd=0.5; B.wet=true; B.safe=null;
+    banner('SPLASH!','The bomb fell in. Grab it and climb back out'); sfx('drop'); }
+  else banner('SPLASH!',holding?'Swim to a platform and climb out':'Grab the bomb, then climb out');
+}
+function climbSpot(wx,wz,wl){
+  for(const o of objs){ if(o.kind!=='box'||o.deco||o.move||o.pusher||o.duck||o.high) continue; if(Math.abs(o.cz-P.z)>9) continue;
+    const top=o.cy+o.sy/2; if(top<WATER_Y+0.3||top>WATER_Y+4.6) continue;
+    const hx=o.sx/2, hz=o.sz/2, dx=P.x-o.cx, dz=P.z-o.cz;
+    const qx=Math.max(-hx,Math.min(hx,dx)), qz=Math.max(-hz,Math.min(hz,dz)), ex=dx-qx, ez=dz-qz, d=Math.hypot(ex,ez);
+    if(d>0.8||d<1e-3) continue;
+    const toward=wl>0?-(ex*wx+ez*wz)/d:0;
+    if(toward>0.45||P.jumpBuf>0){ const nx=-ex/d, nz=-ez/d, inx=Math.max(-hx+0.2,Math.min(hx-0.2,qx+nx*0.55)), inz=Math.max(-hz+0.2,Math.min(hz-0.2,qz+nz*0.55));
+      return {o,top,sx:P.x,sz:P.z,ex:o.cx+qx,ez:o.cz+qz,tx:o.cx+inx,tz:o.cz+inz,t:0,dur:1.35,p0:P.pitch,yaw:Math.atan2(nx,nz)}; } }
+  return null;
+}
+function stepSwim(dt,wx,wz,wl){
+  P.ground=null; P.vy=0;
+  if(P.climb){ const c=P.climb; c.t+=dt; const k=Math.min(1,c.t/c.dur);
+    const k1=ease(k/0.55), k2=ease((k-0.42)/0.58);
+    // 1) reach up and pull yourself up the side  2) roll over the edge onto the top
+    const hang=c.top-1.25;
+    const KF=Math.max(0,1-0.6/Math.max(0.6,Math.hypot(c.ex-c.sx,c.ez-c.sz))); const hx=c.sx+(c.ex-c.sx)*KF, hz=c.sz+(c.ez-c.sz)*KF;
+    P.x=c.sx+(hx-c.sx)*k1+(c.tx-hx)*k2; P.z=c.sz+(hz-c.sz)*k1+(c.tz-hz)*k2;
+    P.y=SWIM_Y()+(hang-SWIM_Y())*k1+(c.top-hang)*k2;
+    let dy=c.yaw-P.yaw; while(dy>Math.PI) dy-=6.283; while(dy<-Math.PI) dy+=6.283; P.yaw+=dy*Math.min(1,dt*8);
+    P.pitch=k<0.45?c.p0+(0.3-c.p0)*ease(k/0.3)-0.25*ease((k-0.25)/0.2):0.05+(-0.38-0.05)*ease((k-0.45)/0.35)+(k>0.8?(0.3)*ease((k-0.8)/0.2):0);
+    if(c.t>0.3&&!c.s1){ c.s1=1; sfx('land'); }
+    if(k>=1){ P.swim=false; P.climb=null; P.y=c.top+0.01; P.vx=P.vz=0; P.pitch=-0.08; camDipV-=2.5; sfx('land');
+      banner(holding?'YOU MADE IT!':'BACK UP!',holding?'Keep running':'Now go get that bomb'); }
+    return; }
+  P.y=SWIM_Y()+Math.sin(time*2.3)*0.07;
+  const sp=4.4*(timers.speed>0?1.4:1)*(timers.freeze>0?0:1);
+  P.vx+=(wx*sp-P.vx)*Math.min(1,2.6*dt); P.vz+=(wz*sp-P.vz)*Math.min(1,2.6*dt);
+  P.x+=P.vx*dt; P.z+=P.vz*dt; P.x=Math.max(-31.5,Math.min(31.5,P.x));
+  if(wl>0){ P.bob+=dt*4.5; if(Math.random()<dt*14) spawn(waterP,P.x-Math.sin(P.yaw)*0.4+(Math.random()-.5)*0.8,WATER_Y,P.z-Math.cos(P.yaw)*0.4,(Math.random()-.5)*1.5,1+Math.random()*1.5,(Math.random()-.5)*1.5,0.5); }
+  P.jumpBuf=Math.max(0,P.jumpBuf-dt);
+  if(timers.freeze<=0){ const c=climbSpot(wx,wz,wl); if(c){ P.climb=c; P.jumpBuf=0; P.vx=P.vz=0; sfx('whoosh'); } }
 }
 function reachCheckpoint(i){
   if(!holding) return;
@@ -953,14 +999,11 @@ function stepBomb(dt){
     else if(o.kind==='disk'){ const d=Math.hypot(B.x-o.cx,B.z-o.cz); if(d<o.R&&B.y-rb<=o.top+0.02&&B.y-rb>=o.top-0.5&&B.vy<=0){ B.y=o.top+rb; B.vy=Math.abs(B.vy)>2.5?-B.vy*0.35:0; B.vx*=1-Math.min(1,3*dt); B.vz*=1-Math.min(1,3*dt); B.ground=o; } }
   }
   if(B.ground){ const g=B.ground; if(g.kind==='box'&&!g.move&&!g.pusher) B.safe={x:B.x,z:B.z,o:null}; else B.safe={o:g}; }
-  if(B.y<WATER_Y&&P.alive){ // bomb fell in the water: it pops back onto the course
-    for(let k=0;k<50;k++) spawn(waterP,B.x,WATER_Y,B.z,(Math.random()-.5)*4,4+Math.random()*5,(Math.random()-.5)*4,1);
-    sfx('splash');
-    let tx,tz; const sf=B.safe;
-    if(sf&&sf.o){ if(sf.o.kind==='box'){ const p2=boxPos(sf.o,time); tx=p2[0]; tz=p2[2]; } else { tx=sf.o.cx!==undefined?sf.o.cx:P.x; tz=sf.o.cz!==undefined?sf.o.cz:P.z; } }
-    else if(sf){ tx=sf.x; tz=sf.z; } else { tx=P.x; tz=P.z; }
-    B.x=tx; B.z=tz; B.y=6; B.vx=B.vz=0; B.vy=0; B.ground=null; B.cd=0.3;
-    banner('IT CAME BACK!','The bomb popped out of the water. Grab it!'); return; }
+  if(B.y<WATER_Y+0.12&&P.alive){ // bomb fell in the water: it floats, go get it
+    if(!B.wet){ B.wet=true; for(let k=0;k<50;k++) spawn(waterP,B.x,WATER_Y,B.z,(Math.random()-.5)*4,4+Math.random()*5,(Math.random()-.5)*4,1); sfx('splash');
+      if(!P.swim) banner('IT FELL IN!','Jump in, grab it and climb back out'); }
+    B.y=WATER_Y+0.12+Math.sin(time*2.4)*0.05; B.vy=0; B.vx*=1-Math.min(1,1.4*dt); B.vz*=1-Math.min(1,1.4*dt); B.x=Math.max(-31,Math.min(31,B.x)); B.spin+=dt*0.4; B.ground=null; }
+  else if(B.y>WATER_Y+0.6) B.wet=false;
   B.cd=Math.max(0,(B.cd||0)-dt);
   if(P.alive&&B.cd<=0&&Math.hypot(P.x-B.x,P.z-B.z)<1.2&&Math.abs(B.y-(P.y+0.6))<1.4){ holding=true; banner('GOT IT!','Keep going'); sfx('pick'); }
 }
@@ -1232,6 +1275,29 @@ function drawWorld(isShadow){
   }
   for(let z=Math.floor((P.z-30)/36)*36;z<P.z+190;z+=36){ const s=((z/36)%2)?1:-1; dm(M_PILLAR,M.T(s*8.5,WATER_Y,z+12),W1,1,0,0,0.5); }
 }
+/* big painted level numbers on every checkpoint pad */
+const numCv=document.createElement('canvas'); numCv.width=2048; numCv.height=1024; const nx=numCv.getContext('2d');
+const numTex=gl.createTexture();
+function drawNums(){
+  nx.clearRect(0,0,2048,1024); nx.textAlign='center'; nx.textBaseline='middle';
+  for(let n=0;n<60;n++){ const cx=(n%10)*204.8+102.4, cy=Math.floor(n/10)*170.7+85.3, txt=n===50?'GOAL':String(n+1);
+    nx.font=(n===50?'92px':'150px')+' "Luckiest Guy","Lilita One",Impact,sans-serif';
+    nx.lineJoin='round'; nx.lineWidth=10; nx.strokeStyle='rgba(255,255,255,0.95)'; nx.strokeText(txt,cx,cy+8);
+    nx.fillStyle=n===50?'#b45309':'#1e3a8a'; nx.fillText(txt,cx,cy+8); }
+  gl.bindTexture(gl.TEXTURE_2D,numTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,numCv); }catch(e){ return; }
+  gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
+}
+drawNums(); try{ document.fonts.load('150px "Luckiest Guy"').then(drawNums).catch(()=>{}); }catch(e){}
+function drawPadNumbers(){
+  gl.useProgram(P_TEX.p); gl.uniformMatrix4fv(P_TEX.u.uVP,false,VP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,numTex); gl.uniform1i(P_TEX.u.uT,0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(quadVAO);
+  for(const p of pads){ if(p.z<P.z-30||p.z>P.z+200||p.i>50) continue; const n=p.i;
+    gl.uniform4f(P_TEX.u.uR,(n%10)/10,Math.floor(n/10)/6,(n%10+1)/10,(Math.floor(n/10)+1)/6);
+    gl.uniformMatrix4fv(P_TEX.u.uM,false,M.chain(M.T(p.x,p.top+0.015,p.z+0.35),M.RY(Math.PI),M.RX(-Math.PI/2),M.S(4.4,3.0,1)));
+    gl.drawArrays(gl.TRIANGLES,0,6); }
+  gl.depthMask(true); gl.disable(gl.BLEND);
+}
 function drawBoardFaces(){
   gl.useProgram(P_TEX.p); gl.uniformMatrix4fv(P_TEX.u.uVP,false,VP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,boardTex); gl.uniform1i(P_TEX.u.uT,0);
   gl.bindVertexArray(quadVAO);
@@ -1311,6 +1377,7 @@ function draw(dt){
   // smack gloves
   for(const g of gloves){ const p=glovePos(g); const a=Math.atan2(-(P.z-p[2]),P.x-p[0]);
     dm(M_GLOVE,M.chain(M.T(p[0],p[1],p[2]),M.RY(a),M.S(1.1,1.1,1.1)),W1,1,0,0,0.6); }
+  drawPadNumbers();
   drawBoardFaces();
   // giant screens and the blimp
   drawJumbo(); useMesh(VP,eye,SUN,1,0);
@@ -1345,7 +1412,10 @@ function draw(dt){
     const bx=bob*0.014+swayS[0]+jig, by=-Math.abs(bob)*0.012+swayS[1]+camDip*0.15+holdDrop+jig;
     const vs=[viewRot[0]*SUN[0]+viewRot[4]*SUN[1]+viewRot[8]*SUN[2],viewRot[1]*SUN[0]+viewRot[5]*SUN[1]+viewRot[9]*SUN[2],viewRot[2]*SUN[0]+viewRot[6]*SUN[1]+viewRot[10]*SUN[2]];
     useMesh(vproj,[0,0,0],nrm(add3(vs,[0,0.25,0.25])),0,0);
-    const base=M.chain(M.T(bx,by-0.025,0),M.RZ(swayS[0]*2));
+    let sx2=0,sy2=0,sz2=0,rx2=0;
+    if(P.swim&&!P.climb){ const st=P.bob; sy2=(holding?0.045:-0.13)+Math.sin(st)*0.03; sz2=Math.cos(st)*0.05; sx2=Math.sin(st*0.5)*0.01; rx2=Math.sin(st)*0.1; }
+    if(P.climb){ const k=Math.min(1,P.climb.t/P.climb.dur); const up=k<0.42?ease(k/0.25):1-ease((k-0.42)/0.4); sy2=up*0.17-(k>0.42&&k<0.85?0.1*Math.sin((k-0.42)/0.43*Math.PI):0); sz2=-up*0.1; rx2=-up*0.38; }
+    const base=M.chain(M.T(bx+sx2,by-0.025+sy2,sz2),M.RZ(swayS[0]*2),M.RX(rx2));
     gl.uniform1f(P_MESH.u.uSkin,1); dm(M_ARMS,base,W1,1,0,0,0.1); gl.uniform1f(P_MESH.u.uSkin,0);
     if(holding){
       const pulse=low?0.5+0.5*Math.sin(time*18):0;

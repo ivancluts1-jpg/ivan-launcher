@@ -34,7 +34,7 @@ const PL=[];
     const rad=type==='base'?0:RSP+0.65+d/2+(type==='cp'||type==='top'?0.25:r()*1.5);
     if(i>0){
       // gap from edge to edge: about 1 m at the start, up to about 3 m near the top
-      let gap=1.0+r()*0.8+k*1.2; if(type==='mover'||type==='bounce') gap*=0.6; if(prev==='bounce') gap*=0.8;
+      let gap=1.15+r()*0.85+k*1.3; if(type==='mover'||type==='bounce') gap*=0.6; if(prev==='bounce') gap*=0.8;
       if(i===1) gap=0.6;
       const dist=gap+prevW/2+w/2, ra=(rad+prevRad)/2;
       th+=Math.min(1.25,dist/ra);
@@ -43,11 +43,11 @@ const PL=[];
     const P_={i,th,rad,y:i*DY,type,w,d,h:type==='cp'||type==='top'?0.7:type==='beam'?0.35:0.45,
       x:Math.cos(th)*rad,z:Math.sin(th)*rad,yaw:Math.atan2(-Math.cos(th),-Math.sin(th)),
       tx:-Math.sin(th),tz:Math.cos(th),nx:Math.cos(th),nz:Math.sin(th),mv:null,seed:r()};
-    if(type==='mover') P_.mv={amp:0.8+k*1.1,w:0.9+k*1.3,ph:r()*6};
-    if(type==='lift') P_.mv={amp:0.42,w:1.3+k*1.2,ph:r()*6,y:true};
-    if(type==='spin') P_.ob={w:(1.5+k*1.7)*(r()<.5?-1:1),ph:r()*6,half:1.45};
-    if(type==='hammer') P_.ob={w:1.9+k*1.4,ph:r()*6,len:2.7,amp:1.05};
-    if(type==='blink') P_.ob={per:3.6-k*0.8,on:0.66,ph:r()*6};
+    if(type==='mover') P_.mv={amp:0.9+k*1.1,w:1.0+k*1.4,ph:r()*6};
+    if(type==='lift') P_.mv={amp:0.45,w:1.45+k*1.3,ph:r()*6,y:true};
+    if(type==='spin') P_.ob={w:(1.7+k*1.8)*(r()<.5?-1:1),ph:r()*6,half:1.45};
+    if(type==='hammer') P_.ob={w:2.1+k*1.5,ph:r()*6,len:2.7,amp:1.05};
+    if(type==='blink') P_.ob={per:3.4-k*0.8,on:0.64,ph:r()*6};
     if(type==='crumble') P_.ob={t:0,gone:-1};
     PL.push(P_);
   }
@@ -182,3 +182,12 @@ const M_HAND=(()=>{ const a=[]; const Wp=[0,0,0], f=[0,1,0], bk=[0,0,-1], th=[1,
   AR.loft(a,[[0,-0.25,0.0],[0,0.01,0]],{side:()=>[1,0,0],rad:t=>[0.032+t*0.004,0.024],col:()=>[0.89,0.67,0.54],seg:20,samples:10});
   AR.loft(a,[[0,-0.35,0],[0,-0.16,0]],{side:()=>[1,0,0],rad:()=>[0.05,0.045],col:()=>C.hood,seg:20,samples:8,capLen:0.3});
   return mesh(a); })();
+
+// floating paper lanterns around the tower, and birds
+const LANTERNS=(()=>{ const R=rng(555), out=[]; for(let i=0;i<420;i++){ const an=R()*Math.PI*2, r=8+R()*20;
+  out.push({an,r,y:-5+R()*(LEVELS*DY+40),s:0.5+R()*0.4,ph:R()*6,sp:0.25+R()*0.35,hue:R()}); } return out; })();
+const M_LANT=(()=>{ const a=[]; ball(a,0,0,0,0.42,W1,10,14,true,1,1.25,1); return mesh(a); })();
+const M_LCAP=(()=>{ const a=[]; cyl(a,0,0.48,0,0.22,0.08,12,hex('#3a2a20')); cyl(a,0,-0.56,0,0.2,0.06,12,hex('#3a2a20')); return mesh(a); })();
+const BIRDS=(()=>{ const R=rng(77), out=[]; for(let i=0;i<14;i++) out.push({r:26+R()*30,an:R()*6.28,w:(0.12+R()*0.12)*(R()<.5?-1:1),dy:(R()-.3)*30,ph:R()*6,fl:7+R()*3}); return out; })();
+const M_BIRDB=(()=>{ const a=[]; ball(a,0,0,0,0.16,hex('#2b2233'),6,8,true,1,0.8,2.4); return mesh(a); })();
+const M_WING=(()=>{ const a=[]; rbox(a,0.42,0,0,0.85,0.04,0.32,0.02,hex('#2b2233'),1); return mesh(a); })();

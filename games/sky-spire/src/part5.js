@@ -130,6 +130,14 @@ function drawWorld(isShadow,cy){
   if(hi>LEVELS*DY-12) dm(M_CROWN,M.chain(M.T(0,LEVELS*DY+5,0),M.RY(time*0.4),M.S(2.4,2.4,2.4)),hex('#e9d5ff'),1,3,0.7,1);
   for(const r of ROCKS){ if(r.y<cy-70||r.y>cy+120) continue;
     dm(M_ROCK,M.chain(M.T(r.x,r.y+Math.sin(time*0.4+r.ry)*0.5,r.z),M.RY(r.ry+time*r.sp),M.S(r.s,r.s,r.s)),W1,1,2,0,0.05); }
+  for(const L of LANTERNS){ const y=L.y+Math.sin(time*0.5+L.ph)*0.6+Math.sin(time*L.sp*0.3+L.ph)*2; if(y<cy-40||y>cy+75) continue;
+    const an=L.an+time*0.01, x=Math.cos(an)*L.r, z=Math.sin(an)*L.r, fl=0.85+0.15*Math.sin(time*7+L.ph*3);
+    const m=M.chain(M.T(x,y,z),M.S(L.s,L.s,L.s)), col=L.hue<0.6?[1,0.62*fl,0.3*fl]:L.hue<0.85?[1,0.45*fl,0.55*fl]:[0.95,0.8*fl,0.45*fl];
+    dm(M_LANT,m,col,1,0,0.75,0); dm(M_LCAP,m,W1,1,0,0,0.1); }
+  for(const b of BIRDS){ const an=b.an+time*b.w, y=cy+18+b.dy+Math.sin(time*0.4+b.ph)*3, x=Math.cos(an)*b.r, z=Math.sin(an)*b.r;
+    const head=Math.atan2(-Math.sin(an)*Math.sign(b.w),Math.cos(an)*Math.sign(b.w)), flap=Math.sin(time*b.fl+b.ph)*0.7;
+    const m=M.chain(M.T(x,y,z),M.RY(Math.atan2(-Math.sin(an),Math.cos(an))*0+(-an-(b.w>0?0:Math.PI))),M.S(1.6,1.6,1.6));
+    dm(M_BIRDB,m,W1,1,0,0,0.1); dm(M_WING,M.chain(m,M.RZ(flap)),W1,1,0,0,0.1); dm(M_WING,M.chain(m,M.RY(Math.PI),M.RZ(flap)),W1,1,0,0,0.1); }
   for(const f of FAR) dm(M_CYL,M.chain(M.T(f.x,-80,f.z),M.S(f.rr,f.h,f.rr)),hex('#5a4a72'),1,2,0,0.05);
 }
 function lightMatrix(){

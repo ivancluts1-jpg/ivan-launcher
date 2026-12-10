@@ -285,10 +285,16 @@ uniform mat4 uVP,uM; out vec3 vN,vC,vW;
 void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`,`
 in vec3 vN,vC,vW; uniform vec3 uTint,uCam,uFogC; uniform float uAlpha,uNoise,uEmit,uSkin; out vec4 o;
 ${HASH}
+float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
 void main(){
   vec3 n=normalize(vN); vec3 L=normalize(vec3(0.4,0.85,0.3)); float d=max(dot(n,L),0.0);
   vec3 c=vC*uTint;
-  if(uNoise>0.5){ c*=0.78+0.34*hash(floor(vW.xz*3.2)+floor(vW.y*3.0)); }
+  if(uNoise>1.5){ vec2 q=vW.xz*2.4, ip=floor(q), fp=fract(q); float d1=8.0,d2=8.0,id=0.0;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)); vec2 o=vec2(hash(ip+g),hash(ip+g+17.3))*0.8+0.1; float dd=length(g+o-fp);
+      if(dd<d1){d2=d1;d1=dd;id=hash(ip+g+3.1);} else if(dd<d2) d2=dd; }
+    float e=d2-d1; c*=(0.8+0.3*id)*mix(0.42,1.0,smoothstep(0.03,0.14,e))*(1.0+0.08*smoothstep(0.1,0.0,d1)); }
+  else if(uNoise>0.5){ vec3 q=vW*6.0; float lf=(vnz(q.xz)+vnz(q.xy+7.1)+vnz(q.zy+3.7))/3.0; vec3 q2=vW*17.0; float lf2=(vnz(q2.xz)+vnz(q2.xy+1.3)+vnz(q2.zy+5.9))/3.0;
+    c*=0.62+0.55*lf+0.45*(lf2-0.5); }
   vec3 V=normalize(uCam-vW); vec3 Hv=normalize(L+V);
   vec3 amb=mix(vec3(0.36,0.36,0.30),vec3(0.55,0.64,0.78),n.y*0.5+0.5);
   vec3 lit=amb*0.78+vec3(1.0,0.93,0.80)*d*0.95;
@@ -434,7 +440,9 @@ function buildWorld(){
   box(p,-F-PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c')); box(p,F+PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c'));
   // hedge wall made of leafy lumps
   const hedge=(x,z)=>{ const g=hsl(100+Math.random()*25,45+Math.random()*15,20+Math.random()*10);
-    box(a,x,1.1,z,2.2,2.2+Math.random()*.4,2.2,g,Math.random()); ball(a,x,2.3,z,1.0+Math.random()*.4,hsl(95+Math.random()*30,45,24+Math.random()*10)); };
+    box(a,x,1.0,z,1.7,2.0,1.7,hsl(105,45,16));
+    for(let k=0;k<4;k++){ const yy=0.75+k*0.55+Math.random()*0.2, rr=1.05-k*0.1+Math.random()*0.15;
+      ball(a,x+(Math.random()-.5)*0.6,yy,z+(Math.random()-.5)*0.6,rr,hsl(98+Math.random()*28,42+Math.random()*12,19+Math.random()*11),6,9,1,1,0.85,1); } };
   for(let s=-E-1;s<=E+1;s+=1.7){ hedge(s,-E-1.3); hedge(s,E+1.3); hedge(-E-1.3,s); hedge(E+1.3,s); }
   const RN=(()=>{ let x=4242; return ()=>(x=(x*16807)%2147483647)/2147483647; })();
   // nice round trees outside the hedge
@@ -443,12 +451,20 @@ function buildWorld(){
     if(z<-E-6&&Math.abs(x)<34) continue;               // keep the view to the mansion open
     beam(a,[x,0,z],[x,h+0.6,z],0.45,hex('#5b3d22'));
     const g=hsl(85+RN()*40,42,20+RN()*12), g2=hsl(85+RN()*40,45,28+RN()*10);
+    cyl(a,x-0.9,-0.004,z-0.7,2.8,0.012,18,hex('#33521c'));
     ball(a,x,h+1.4,z,2.1+RN()*0.8,g,7,10); ball(a,x+1.1,h+0.8,z+0.5,1.5,g2,6,9); ball(a,x-1.0,h+1.0,z-0.6,1.6,g2,6,9); ball(a,x+0.2,h+2.4,z+0.2,1.3,g2,6,9);
   }
   // cone shaped topiary trees in pots all around the path
-  const topiary=(x,z,h)=>{ cyl(a,x,0,z,0.85,0.9,12,hex('#a79c8c'),hex('#5a4630')); cyl(a,x,0.9,z,1.0,0.18,12,hex('#bdb3a3'));
+  const topiary=(x,z,h)=>{ cyl(a,x-0.9,-0.004,z-0.7,1.5,0.012,14,hex('#33521c')); cyl(a,x,0,z,0.85,0.9,12,hex('#a79c8c'),hex('#5a4630')); cyl(a,x,0.9,z,1.0,0.18,12,hex('#bdb3a3'));
     for(let k=0;k<3;k++) cone(a,x,1.0+k*h*0.22,z,1.35*(1-k*0.2),h*(1-k*0.18),hsl(120+RN()*14,40,17+k*4),12); };
   for(let s2=-E+4;s2<=E-4;s2+=12){ topiary(s2,-E-7.5,5.5); topiary(s2,E+7.5,5.5); topiary(-E-7.5,s2,5.5); topiary(E+7.5,s2,5.5); }
+  // flower beds along the outside of the hedge
+  { const FC=[hsl(352,75,50),hsl(45,90,55),hsl(300,55,60),hsl(0,0,96),hsl(20,85,55)], bed=E+3.6;
+    for(const side of [0,1,2,3]) for(let t=-E;t<=E;t+=0.55){ const off=(RN()-.5)*0.9;
+      const [x,z]=side===0?[t,-bed-off]:side===1?[t,bed+off]:side===2?[-bed-off,t]:[bed+off,t];
+      ball(a,x,0.28,z,0.24,hsl(110,40,24+RN()*8),4,6,1,0.9,1);
+      const fc=FC[Math.floor(RN()*FC.length)]; ball(a,x+(RN()-.5)*0.2,0.5,z+(RN()-.5)*0.2,0.13,fc,4,6); if(RN()<0.6) ball(a,x+(RN()-.5)*0.3,0.44,z+(RN()-.5)*0.3,0.11,fc,4,6); }
+    for(const side of [0,1,2,3]){ const L=2*E+2; const [x,z,sx,sz]=side===0?[0,-bed,L,1.4]:side===1?[0,bed,L,1.4]:side===2?[-bed,0,1.4,L]:[bed,0,1.4,L]; box(a,x,0.01,z,sx,0.04,sz,hex('#4a3423')); } }
   // stone pots with red flowers on the corners
   for(const [x,z] of [[-E-3.5,-E-3.5],[E+3.5,-E-3.5],[-E-3.5,E+3.5],[E+3.5,E+3.5]]){ cyl(a,x,0,z,0.6,0.5,10,hex('#9c9283')); cyl(a,x,0.5,z,1.0,0.7,12,hex('#b8ad9c'),hex('#4a3a26'));
     for(let k=0;k<9;k++) ball(a,x+(RN()-.5)*1.3,1.35+RN()*0.3,z+(RN()-.5)*1.3,0.28,k%3?hsl(355,70,45):hsl(110,40,28),4,6); }
@@ -543,7 +559,7 @@ function cutRadius(){return (0.9+G.width*0.22)*(timers.giant>0?2.4:1);}
 function moveSpeed(){return (6+G.speed*0.9)*(timers.speed>0?2:1)*(timers.freeze>0?0.35:1);}
 const timers={speed:0,giant:0,freeze:0};
 
-function bladeValue(){return 0.02*(1+G.value*0.5)*(1+(G.level-1)*0.15);}
+function bladeValue(){return 0.018*(1+G.value*0.5)*(1+(G.level-1)*0.15);}
 function cellOf(x,z){return [Math.floor((x+F)/C),Math.floor((z+F)/C)];}
 function cellPos(i,j){return [-F+(i+.5)*C,-F+(j+.5)*C];}
 
@@ -867,7 +883,7 @@ function draw(){
     gl.bindVertexArray(skyVAO); gl.drawArrays(gl.TRIANGLES,0,6); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); }
 
   // world
-  useMesh(P_MESH,VP); drawMesh(world,ID,[1,1,1],1,1); drawMesh(path,ID,[1,1,1],1,1);
+  useMesh(P_MESH,VP); drawMesh(world,ID,[1,1,1],1,1); drawMesh(path,ID,[1,1,1],1,2);
   // lawn floor
   gl.useProgram(P_GROUND.p); const ug=P_GROUND.u;
   gl.uniformMatrix4fv(ug.uVP,false,VP); gl.uniform1f(ug.uF,F); gl.uniform3fv(ug.uBase,hex(p.base));
@@ -969,10 +985,10 @@ function loop(t){
 
 /* ---------- shop ---------- */
 const SHOP=[
-  {k:'width',name:'Wider trimmer',desc:'Cut a bigger circle',base:15,grow:1.6,max:15},
-  {k:'speed',name:'Faster legs',desc:'Move quicker',base:12,grow:1.5,max:12},
-  {k:'value',name:'Golden grass',desc:'Every blade pays more',base:25,grow:1.7,max:15},
-  {k:'helpers',name:'Long robots',desc:'Viewer robot mowers last 5s longer',base:40,grow:1.8,max:10}
+  {k:'width',name:'Wider trimmer',desc:'Cut a bigger circle',base:18,grow:1.62,max:15},
+  {k:'speed',name:'Faster legs',desc:'Move quicker',base:14,grow:1.52,max:12},
+  {k:'value',name:'Golden grass',desc:'Every blade pays more',base:30,grow:1.72,max:15},
+  {k:'helpers',name:'Long robots',desc:'Viewer robot mowers last 5s longer',base:48,grow:1.8,max:10}
 ];
 const price=it=>Math.round(it.base*Math.pow(it.grow,G[it.k]));
 function renderShop(){

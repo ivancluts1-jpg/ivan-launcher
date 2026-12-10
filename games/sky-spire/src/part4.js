@@ -61,7 +61,7 @@ function stepPlayer(dt){
   }
   // crumbling floors, bounce pads, spinning bars and swinging hammers
   for(let i=i0;i<=i1;i++){ const p=PL[i];
-    if(p.type==='crumble'){ if(P.ground===p&&p.ob.gone<0){ p.ob.t+=dt; if(p.ob.t>0.75){ p.ob.gone=time; p.ob.t=0; sfx('slap'); P.ground=null; } }
+    if(p.type==='crumble'){ if(P.ground===p&&p.ob.gone<0){ p.ob.t+=dt; if(p.ob.t>0.65){ p.ob.gone=time; p.ob.t=0; sfx('slap'); P.ground=null; } }
       else if(p.ob.gone>0&&time>p.ob.gone+3.2){ p.ob.gone=-1; p.ob.t=0; } else if(P.ground!==p) p.ob.t=Math.max(0,p.ob.t-dt*0.5); }
     if(p.type==='bounce'&&P.ground===p&&P.alive){ P.vy=14.5; P.ground=null; P.coyote=0; sfx('jump'); camDipV-=2; for(let k=0;k<20;k++) spawn(sparkP,P.x,P.y,P.z,(Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4,0.6); }
     if(!P.alive||FLY) continue;
