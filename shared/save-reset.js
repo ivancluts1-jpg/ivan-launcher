@@ -10,7 +10,7 @@
    ========================================================= */
 (function () {
   const css = `
-#ivreset{position:fixed;left:50%;top:150px;transform:translateX(-50%) scale(.6);opacity:0;transition:all .25s;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;z-index:40;font-family:EmpowerFont,Luckiest Guy,Impact,sans-serif}
+#ivreset{position:fixed;left:50%;top:150px;transform:translateX(-50%) scale(.6);opacity:0;transition:all .25s;text-align:center;pointer-events:none;display:flex;flex-direction:column;align-items:center;z-index:40;font-family:'Lilita One',Impact,sans-serif}
 #ivreset.on{opacity:1;transform:translateX(-50%) scale(1)}
 #ivreset img{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 8px 14px #000b)}
 #ivreset .gb{width:130px;height:130px;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,#c084fc,#7c3aed);box-shadow:0 8px 24px #000a;font-size:64px;color:#fff;text-shadow:0 4px 0 #3b0764}

@@ -42,13 +42,13 @@
   addEventListener('storage', e => { if (e.key !== KEY) return; try { Object.assign(S, JSON.parse(e.newValue) || {}); } catch (_) {} subs.forEach(f => { try { f(S); } catch (_) {} }); });
 
   /* the panel */
-  const CSS = `.es{display:grid;gap:18px}.es h3{font:400 24px EmpowerFont,Luckiest Guy,Impact,sans-serif;color:#e9d5ff;margin:0 0 6px;letter-spacing:.5px}
+  const CSS = `.es{display:grid;gap:18px}.es h3{font:400 24px 'Lilita One',Impact,sans-serif;color:#e9d5ff;margin:0 0 6px;letter-spacing:.5px}
 .es .esg{background:#0e0820e6;border:1px solid #a855f755;border-radius:16px;padding:16px 18px}
-.es .esr{display:grid;grid-template-columns:170px 1fr 60px;gap:12px;align-items:center;margin:9px 0;font:400 15px EmpowerFont,Luckiest Guy,system-ui,sans-serif;color:#f3eefc}
+.es .esr{display:grid;grid-template-columns:170px 1fr 60px;gap:12px;align-items:center;margin:9px 0;font:700 15px Nunito,system-ui,sans-serif;color:#f3eefc}
 .es .esr small{display:block;font-weight:600;font-size:12px;color:#b9a8d6}
 .es input[type=range]{width:100%;accent-color:#a855f7;height:22px}
-.es .esv{font:400 14px EmpowerFont,Luckiest Guy,sans-serif;color:#d8b4fe;text-align:right}
-.es select{background:#1a1030;border:1px solid #a855f777;color:#fff;border-radius:10px;padding:7px 10px;font:400 14px EmpowerFont,Luckiest Guy,sans-serif}
+.es .esv{font:900 14px Nunito,sans-serif;color:#d8b4fe;text-align:right}
+.es select{background:#1a1030;border:1px solid #a855f777;color:#fff;border-radius:10px;padding:7px 10px;font:700 14px Nunito,sans-serif}
 .es .tg{position:relative;width:52px;height:28px;border-radius:99px;background:#3a2d55;border:none;cursor:pointer;transition:background .15s}
 .es .tg::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
 .es .tg.on{background:#a855f7}.es .tg.on::after{left:27px}`;

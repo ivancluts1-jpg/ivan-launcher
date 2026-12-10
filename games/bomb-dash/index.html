@@ -5,31 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bomb Dash</title>
 <style>
-@font-face{font-family:EmpowerFont;src:url(../../shared/fonts/LuckiestGuy-Regular.ttf) format('truetype');font-display:swap}
-*{font-synthesis:none!important}
-
-@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Luckiest+Guy&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Luckiest+Guy&family=Nunito:wght@700;900&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(#3f8fe0 0%,#7cc0f2 40%,#c9e6f7 70%,#d6ecf7 100%);font-family:EmpowerFont,Luckiest Guy,system-ui,sans-serif;color:#fff;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(#3f8fe0 0%,#7cc0f2 40%,#c9e6f7 70%,#d6ecf7 100%);font-family:'Nunito',system-ui,sans-serif;color:#fff;user-select:none}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
-.big{font-family:EmpowerFont,Luckiest Guy,Impact,sans-serif;letter-spacing:1px}
+.big{font-family:'Lilita One',Impact,sans-serif;letter-spacing:1px}
 #hud{position:absolute;inset:0;pointer-events:none}
-#top{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;font-family:EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif;white-space:nowrap}
+#top{position:absolute;left:50%;top:6px;transform:translateX(-50%);text-align:center;font-family:'Luckiest Guy','Lilita One',Impact,sans-serif;white-space:nowrap}
 #top .t{font-size:46px;letter-spacing:5px;color:#ffe14a;-webkit-text-stroke:2px #3b1300;text-shadow:0 5px 0 #3b1300,0 0 18px #000a;transform:rotate(-2deg)}
 #top .n{font-size:118px;line-height:.92;color:#fff;-webkit-text-stroke:3px #251010;text-shadow:0 7px 0 #251010,0 0 24px #000a;transition:color .2s}
 #top .l{font-size:44px;letter-spacing:3px;color:#7fe9ff;-webkit-text-stroke:2px #06283a;text-shadow:0 5px 0 #06283a,0 0 16px #000a}
 #top.low .n{color:#ff4430;animation:pulse .45s ease-in-out infinite alternate}
 #top.won .n{color:#ffe14a}
-#drop{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-family:EmpowerFont,Luckiest Guy,Impact,sans-serif;font-size:54px;letter-spacing:3px;color:#ff4430;-webkit-text-stroke:2px #2a0505;text-shadow:0 5px 0 #2a0505;display:none;animation:blink .5s steps(2) infinite}
+#drop{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-family:'Luckiest Guy',Impact,sans-serif;font-size:54px;letter-spacing:3px;color:#ff4430;-webkit-text-stroke:2px #2a0505;text-shadow:0 5px 0 #2a0505;display:none;animation:blink .5s steps(2) infinite}
 #drop.on{display:block}
 @keyframes blink{50%{opacity:.35}}
-#best{display:none!important;position:absolute;left:24px;top:62px;font:400 14px EmpowerFont,Luckiest Guy,sans-serif;background:#0008;border-radius:20px;padding:5px 12px}
+#best{display:none!important;position:absolute;left:24px;top:62px;font:900 14px Nunito,sans-serif;background:#0008;border-radius:20px;padding:5px 12px}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
 #conn{display:none!important;position:absolute;left:24px;top:22px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
 #conn i{width:9px;height:9px;border-radius:50%;background:#e44}
 #conn.ok i{background:#5f5;box-shadow:0 0 8px #5f5}
 #fx{position:absolute;left:24px;top:100px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-#fx span{font:400 15px EmpowerFont,Luckiest Guy,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
+#fx span{font:900 15px Nunito,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
 #fx .speed{border-color:#ffe36e;color:#ffe36e}#fx .moon{border-color:#c9a6ff;color:#e3d2ff}#fx .freeze{border-color:#9ad8ff;color:#d8f1ff}
 #feed{position:absolute;right:20px;top:24px;width:300px;display:flex;flex-direction:column;gap:8px}
 .fi{background:#0b1a2acc;border:2px solid #6ab8ff55;border-radius:14px;padding:8px 12px;font-size:15px;animation:pop .3s ease-out;display:flex;gap:10px;align-items:center}
@@ -43,7 +40,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 #cross{display:none!important;position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #0006}
 #flash{position:absolute;inset:0;background:radial-gradient(circle,#fff6d0,#ff8a2a 60%,#a11);opacity:0;pointer-events:none}
 #water{position:absolute;inset:0;background:#2a7bd0;opacity:0;pointer-events:none}
-#smack{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);pointer-events:none;text-align:center;font-family:EmpowerFont,Luckiest Guy,Impact,sans-serif;z-index:5;--r:-6deg}
+#smack{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(0);pointer-events:none;text-align:center;font-family:'Luckiest Guy',Impact,sans-serif;z-index:5;--r:-6deg}
 #smack .w{position:relative;font-size:clamp(70px,11vw,150px);line-height:1;color:#fff;-webkit-text-stroke:4px #1a0000;text-shadow:0 9px 0 #1a0000;letter-spacing:3px;padding:40px 70px}
 #smack .w::before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#ffe14a,#ff7a1a);clip-path:polygon(50% 0%,59% 22%,82% 8%,76% 32%,100% 30%,82% 48%,100% 66%,76% 66%,84% 92%,60% 76%,50% 100%,40% 76%,16% 92%,24% 66%,0% 66%,18% 48%,0% 30%,24% 32%,18% 8%,41% 22%)}
 #smack .n{font-size:36px;color:#fff;-webkit-text-stroke:1px #1a0000;text-shadow:0 3px 0 #1a0000;margin-top:-18px}
@@ -53,25 +50,25 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 @keyframes spin{to{transform:rotate(360deg)}}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.28) 100%)}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-#labels div{position:absolute;left:0;top:0;will-change:transform;font:400 26px EmpowerFont,Luckiest Guy,Impact,sans-serif;color:#fff;background:#13a34acc;border:3px solid #fff;border-radius:14px;padding:2px 14px;white-space:nowrap;text-shadow:0 2px 0 #0a4a20}
+#labels div{position:absolute;left:0;top:0;will-change:transform;font:400 26px 'Lilita One',Impact,sans-serif;color:#fff;background:#13a34acc;border:3px solid #fff;border-radius:14px;padding:2px 14px;white-space:nowrap;text-shadow:0 2px 0 #0a4a20}
 #start{position:absolute;inset:0;display:grid;place-items:center;background:#0b1a2a99;cursor:pointer}
 #start .c{text-align:center;text-shadow:0 5px 0 #0b2a4a}
 #start .c div:first-child{font-size:clamp(60px,10vw,120px);line-height:1;color:#ffe36e}
-#start .c div:last-child{font:400 24px EmpowerFont,Luckiest Guy,sans-serif;margin-top:10px}
+#start .c div:last-child{font:900 24px Nunito,sans-serif;margin-top:10px}
 /* menus */
 .menu{position:absolute;inset:0;background:linear-gradient(90deg,#08142aee 0%,#08142aaa 45%,#0000 75%);display:none;padding:7vh 6vw;overflow:auto}
 .menu.on{display:block}
 .menu h1{font-size:clamp(56px,9vw,110px);line-height:1;background:linear-gradient(#fffbe6,#ffb04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #0b2a4a)}
-.menu .sub{font-family:EmpowerFont,Luckiest Guy;font-size:30px;margin:4px 0 26px}
+.menu .sub{font-family:'Lilita One';font-size:30px;margin:4px 0 26px}
 .btn{display:flex;align-items:center;gap:18px;width:min(620px,90vw);background:#fff;color:#0b2a4a;border-radius:16px;padding:14px 18px;margin-bottom:16px;cursor:pointer;border:none;text-align:left;box-shadow:0 6px 0 #0005;transition:transform .1s}
 .btn:hover{transform:translateX(8px)}
 .btn .ic{width:64px;height:64px;border-radius:12px;background:#0b2a4a;color:#ffb04a;display:grid;place-items:center;font-size:30px;flex:none}
-.btn .tt{font-family:EmpowerFont,Luckiest Guy;font-size:36px;line-height:1}
+.btn .tt{font-family:'Lilita One';font-size:36px;line-height:1}
 .btn .ds{font-weight:700;font-size:19px;color:#2a5a8a}
 .btn.go{background:#ffb04a;width:min(700px,92vw)}
 .btn.home{background:#fff2c0;outline:5px solid #ffc928}
 .panel{background:#08142af2;border:2px solid #6ab8ff55;border-radius:18px;padding:22px;width:min(760px,92vw);margin-bottom:16px}
-.panel h2{font-family:EmpowerFont,Luckiest Guy;font-size:28px;color:#ffd36e;margin-bottom:10px}
+.panel h2{font-family:'Lilita One';font-size:28px;color:#ffd36e;margin-bottom:10px}
 .panel p{font-size:16px;line-height:1.5;margin-bottom:6px}
 .row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
 .row label{min-width:220px;font-size:15px}
@@ -200,7 +197,7 @@ function rng(seed){let s=(seed*2654435761)>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;
 /* ---------- WebGL ---------- */
 const cv=document.getElementById('c');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:400 24px EmpowerFont,Luckiest Guy;background:#123">This game needs WebGL2.</div>');throw new Error('no webgl2');}
+if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:900 24px Nunito;background:#123">This game needs WebGL2.</div>');throw new Error('no webgl2');}
 const HASH='float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
 function prog(vs,fs){
   const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,'#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n'+s);gl.compileShader(sh);
@@ -608,7 +605,7 @@ const markImg=new Image(); markImg.onload=()=>{ try{ drawBoards(); jumboKey=''; 
 function drawBoards(){
   BOARDS.forEach(([t,bg,fg],i)=>{ const y=i*128; const g=bx2.createLinearGradient(0,y,0,y+128); g.addColorStop(0,bg); g.addColorStop(1,shadeHex(bg,-0.25));
     bx2.fillStyle=g; bx2.fillRect(0,y,1024,128); bx2.fillStyle='#ffffff22'; bx2.fillRect(0,y,1024,10);
-    bx2.font='76px EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif'; bx2.textAlign='center'; bx2.textBaseline='middle';
+    bx2.font='76px "Luckiest Guy","Lilita One",Impact,sans-serif'; bx2.textAlign='center'; bx2.textBaseline='middle';
     bx2.lineWidth=10; bx2.strokeStyle='#00000055'; bx2.strokeText(t,512,y+70); bx2.fillStyle=fg; bx2.fillText(t,512,y+68);
     if(i<1&&markImg.complete&&markImg.naturalWidth){ bx2.drawImage(markImg,28,y+12,104,104); bx2.drawImage(markImg,892,y+12,104,104); } });
   gl.bindTexture(gl.TEXTURE_2D,boardTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,boardCv); }catch(e){ console.warn(e); return; }
@@ -616,7 +613,7 @@ function drawBoards(){
   const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
 }
 function shadeHex(h,k){ const c=hex(h).map(v=>Math.max(0,Math.min(255,Math.round((v+k)*255)))); return `rgb(${c[0]},${c[1]},${c[2]})`; }
-drawBoards(); try{ document.fonts.load('76px EmpowerFont,Luckiest Guy').then(drawBoards).catch(()=>{}); }catch(e){}
+drawBoards(); try{ document.fonts.load('76px "Luckiest Guy"').then(drawBoards).catch(()=>{}); }catch(e){}
 const M_BOARDFRAME=(()=>{ const a=[]; rbox(a,0,0,0,6.4,1.15,0.25,0.08,hex('#1a1d24')); rbox(a,0,-0.95,0,0.25,1,0.2,0.05,hex('#8a93a0')); return mesh(a); })();
 
 /* giant screens in the stands that show the bomb timer */
@@ -632,10 +629,10 @@ function drawJumbo(){
   const g=jx.createLinearGradient(0,0,0,352); g.addColorStop(0,low?'#3a0806':'#071a3a'); g.addColorStop(1,low?'#1a0202':'#020814');
   jx.fillStyle=g; jx.fillRect(0,0,640,352);
   jx.textAlign='center'; jx.textBaseline='middle';
-  jx.font='44px EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif'; jx.fillStyle='#ffe14a'; jx.fillText(holding?"DON'T DROP IT":'HE DROPPED IT!',320,52);
-  jx.font='150px EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif'; jx.fillStyle=low&&Math.floor(time*6)%2?'#ff3b2a':'#ffffff'; jx.fillText(t,320,178);
-  jx.font='40px EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif'; jx.fillStyle='#7fe9ff'; jx.fillText(`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`,320,288);
-  jx.font='22px EmpowerFont,Luckiest Guy,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('BOMB DASH',320,330);
+  jx.font='44px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#ffe14a'; jx.fillText(holding?"DON'T DROP IT":'HE DROPPED IT!',320,52);
+  jx.font='150px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle=low&&Math.floor(time*6)%2?'#ff3b2a':'#ffffff'; jx.fillText(t,320,178);
+  jx.font='40px "Luckiest Guy","Lilita One",Impact,sans-serif'; jx.fillStyle='#7fe9ff'; jx.fillText(`LEVEL ${Math.min(cp+1,LEVELS)} / ${LEVELS}`,320,288);
+  jx.font='22px Nunito,sans-serif'; jx.fillStyle='#ffffff88'; jx.fillText('BOMB DASH',320,330);
   jx.fillStyle='#ffffff10'; for(let y=0;y<352;y+=4) jx.fillRect(0,y,640,1);
   gl.bindTexture(gl.TEXTURE_2D,jumboTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,jumboCv); }catch(e){ console.warn(e); }
 }
@@ -1289,14 +1286,14 @@ const numTex=gl.createTexture();
 function drawNums(){
   nx.clearRect(0,0,2048,1024); nx.textAlign='center'; nx.textBaseline='middle';
   for(let n=0;n<60;n++){ const cx=(n%10)*204.8+102.4, cy=Math.floor(n/10)*170.7+85.3, txt=n===50?'GOAL':String(n+1);
-    nx.font=(n===50?'92px':'150px')+' EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif';
+    nx.font=(n===50?'92px':'150px')+' "Luckiest Guy","Lilita One",Impact,sans-serif';
     
     nx.fillStyle=n===50?'#b45309':'#1e3a8a'; nx.fillText(txt,cx,cy+8); }
   gl.bindTexture(gl.TEXTURE_2D,numTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,numCv); }catch(e){ return; }
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
   const an=gl.getExtension('EXT_texture_filter_anisotropic'); if(an) gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);
 }
-drawNums(); try{ document.fonts.load('150px EmpowerFont,Luckiest Guy').then(drawNums).catch(()=>{}); }catch(e){}
+drawNums(); try{ document.fonts.load('150px "Luckiest Guy"').then(drawNums).catch(()=>{}); }catch(e){}
 function drawPadNumbers(){
   gl.useProgram(P_TEX.p); gl.uniformMatrix4fv(P_TEX.u.uVP,false,VP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,numTex); gl.uniform1i(P_TEX.u.uT,0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.bindVertexArray(quadVAO);
