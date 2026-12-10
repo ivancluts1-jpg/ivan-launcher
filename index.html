@@ -797,7 +797,7 @@ $('pick').addEventListener('click',e=>{
 
 /* ---------- what each gift does: simple menu ---------- */
 let actIdx=null;
-function startAmount(a){ return ({remove:5,add:5,reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1})[a]||1; }
+function startAmount(a){ const g=curGame&&curGame.actions&&curGame.actions[a]; if(g&&g.start) return g.start; return ({remove:5,add:5,reset:60,save:1,speed:10,giant:15,freeze:8,cash:25,addtime:3,removetime:3,levelup:1,leveldown:1,moon:10,smack:1,slap:2,wheel:1,cpback:1,gust:8,ice:10})[a]||1; }
 function openActMenu(btn,i){
   const r=rulesOf(curGame)[i]; if(!r) return; actIdx=i;
   const A=curGame.actions||{};

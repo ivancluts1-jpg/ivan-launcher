@@ -96,6 +96,49 @@ window.GAMES = [
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
       { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
     ]
+  },
+  {
+    id: 'sky-spire',
+    name: 'Sky Spire',
+    genre: 'Tower climb',
+    tags: ['3D', 'First person', 'TikFinity', 'Gifts'],
+    status: 'Ready',
+    added: '2026-12-09',
+    path: 'games/sky-spire/index.html',
+    cover: 'games/sky-spire/cover.jpg',
+    saveKey: 'empower.skyspire.v1',
+    startOverText: 'Go back to the bottom of the tower. Your wins stay.',
+    about: 'Climb 1,000 floating platforms around a giant tower in the sky while the flood rises behind you. Every 25 levels is a checkpoint. Fall in the water and you go back a checkpoint. Viewers can fly you up the tower, drop you down, spin the LEVEL WHEEL, or SLAP you right off your platform.',
+    controls: [
+      ['Click', 'Grab the mouse'],
+      ['W A S D', 'Run'],
+      ['Space', 'Jump'],
+      ['Mouse', 'Look around'],
+      ['Esc', 'Menu'],
+      ['T', 'Settings and test gifts']
+    ],
+    actions: {
+      levelup:   { label: 'LEVEL UP', tip: 'Fly up the tower', num: 'levels', start: 10, desc: 'Flies you up the tower. Big jumps show your climber flying up. The number is how many levels.' },
+      leveldown: { label: 'LEVEL DOWN', tip: 'Drop down the tower', num: 'levels', start: 10, desc: 'Drops you down the tower. The number is how many levels.' },
+      wheel:     { label: 'LEVEL WHEEL', tip: 'Spin a wheel of ups and downs', num: 'spins', desc: 'Spins the LEVEL WHEEL on screen. It can send you up or down, from 5 to 250 levels, or back a checkpoint. The number is how many spins.' },
+      slap:      { label: 'SLAP', tip: 'A giant hand slaps you off your platform', num: 'power (1 to 3)', desc: 'A giant hand flies in and SLAPS you off your platform. The number is how hard (1 to 3).' },
+      cpback:    { label: 'BACK A CHECKPOINT', tip: 'Lose your last checkpoint', num: 'checkpoints', desc: 'Sends you back to the checkpoint before your last one. The number is how many checkpoints.' },
+      speed:     { label: 'RUN FAST', tip: 'You move super fast', num: 'seconds', desc: 'You run super fast. The number is how many seconds.' },
+      moon:      { label: 'BIG JUMPS', tip: 'Super high floaty jumps', num: 'seconds', desc: 'Super high floaty jumps. The number is how many seconds.' },
+      gust:      { label: 'WIND GUST', tip: 'Wind pushes you off the tower', num: 'seconds', desc: 'Strong wind pushes you toward the edge. The number is how many seconds.' },
+      ice:       { label: 'ICE TIME', tip: 'Every platform gets slippery', num: 'seconds', desc: 'Every platform turns slippery like ice. The number is how many seconds.' },
+      freeze:    { label: 'FREEZE', tip: 'You can not move', num: 'seconds', desc: 'You can not move. The number is how many seconds.' },
+      reset:     { label: 'RESET TO THE BOTTOM', tip: 'Countdown, then back to the bottom', num: 'seconds to save', desc: 'Starts a SAVE?! countdown, then sends you all the way down. The number is how many seconds the countdown lasts.' },
+      save:      { label: 'SAVE', tip: 'Stops a reset countdown', num: '', desc: 'Stops a reset that is counting down. Viewers can go back and forth: reset, save, reset, save.' },
+      auto:      { label: 'AUTO PICK', tip: 'Picks for you based on the gift price', num: '', desc: 'Picks for you: cheap gifts level you up a little, bigger ones level you down, slap you, spin the wheel, or fly you up 100.' },
+      none:      { label: 'DO NOTHING', tip: 'This gift does nothing', num: '', desc: 'This does nothing.' }
+    },
+    rules: [
+      { type: 'gift', name: 'Hand Heart', coins: 100, action: 'levelup', amount: 10 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'leveldown', amount: 10 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
+    ]
   }
 
   // Next game goes here. Put a comma after the } above first.
