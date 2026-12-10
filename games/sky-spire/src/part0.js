@@ -8,7 +8,7 @@ const ES=window.EmpowerSettings;
 let S,G;
 function load(){
   let d={}; try{d=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){}
-  S=Object.assign({ws:'ws://127.0.0.1:21213/',goal:5,water:'one'},d.S||{});
+  S=Object.assign({ws:'ws://127.0.0.1:21213/',goal:5,water:'last'},d.S||{}); if(!S.w2){ S.w2=1; S.water='last'; }
   G=Object.assign({level:0,cp:0,wins:0,best:0},d.G||{});
 }
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,G}));}catch(e){} }

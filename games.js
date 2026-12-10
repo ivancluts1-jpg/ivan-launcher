@@ -108,7 +108,7 @@ window.GAMES = [
     cover: 'games/sky-spire/cover.jpg',
     saveKey: 'empower.skyspire.v1',
     startOverText: 'Go back to the bottom of the tower. Your wins stay.',
-    about: 'Climb 1,000 floating platforms around a giant tower in the sky while the flood rises behind you. Every 25 levels is a checkpoint. Fall in the water and you go back a checkpoint. Viewers can fly you up the tower, drop you down, spin the LEVEL WHEEL, or SLAP you right off your platform.',
+    about: 'Climb 1,000 floating platforms around a giant tower in the sky while the flood rises behind you. Every 25 levels is a checkpoint. Fall in the water and you go back to your checkpoint. Viewers can fly you up the tower, drop you down, spin the LEVEL WHEEL, or SLAP you right off your platform.',
     controls: [
       ['Click', 'Grab the mouse'],
       ['W A S D', 'Run'],
