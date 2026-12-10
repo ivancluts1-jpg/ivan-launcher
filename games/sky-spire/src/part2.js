@@ -24,7 +24,7 @@ function rng(seed){let s=(seed*2654435761)>>>0;return ()=>{s=(s+0x6D2B79F5)>>>0;
 /* ---------- WebGL ---------- */
 const cv=document.getElementById('c');
 const gl=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});
-if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:900 24px Nunito;background:#123">This game needs WebGL2.</div>');throw new Error('no webgl2');}
+if(!gl){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:400 24px EmpowerFont,Luckiest Guy;background:#123">This game needs WebGL2.</div>');throw new Error('no webgl2');}
 const HASH='float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
 function prog(vs,fs){
   const mk=(t,s)=>{const sh=gl.createShader(t);gl.shaderSource(sh,'#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n'+s);gl.compileShader(sh);

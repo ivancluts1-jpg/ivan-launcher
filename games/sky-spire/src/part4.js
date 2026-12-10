@@ -152,7 +152,7 @@ const wheelFace=(()=>{ const c=document.createElement('canvas'); c.width=c.heigh
     x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a0,a1); x.closePath(); x.fillStyle=g; x.fill();
     x.strokeStyle='#ffffffcc'; x.lineWidth=5; x.stroke();
     x.save(); x.translate(cx,cy); x.rotate(a0+WA/2); x.textAlign='right'; x.textBaseline='middle';
-    x.font=`${s.t.includes('\n')?38:52}px "Lilita One", Impact, sans-serif`; x.lineWidth=9; x.strokeStyle='#1e0b3acc'; x.fillStyle='#fff';
+    x.font=`${s.t.includes('\n')?38:52}px EmpowerFont,Luckiest Guy, Impact, sans-serif`; x.lineWidth=9; x.strokeStyle='#1e0b3acc'; x.fillStyle='#fff';
     const lines=s.t.split('\n'); lines.forEach((ln,k)=>{ const y=(k-(lines.length-1)/2)*42; x.strokeText(ln,R-34,y); x.fillText(ln,R-34,y); });
     x.restore(); }
   const rg=x.createLinearGradient(0,0,920,920); rg.addColorStop(0,'#fff7d1'); rg.addColorStop(0.5,'#f5c542'); rg.addColorStop(1,'#b7791f');
@@ -193,7 +193,7 @@ function drawWheel(stopped){
   x.shadowBlur=0; x.restore();
   const hg=x.createRadialGradient(cx-20,cy-20,10,cx,cy,90); hg.addColorStop(0,'#fff'); hg.addColorStop(0.4,'#f0abfc'); hg.addColorStop(1,'#6d28d9');
   x.beginPath(); x.arc(cx,cy,86,0,Math.PI*2); x.fillStyle=hg; x.fill(); x.lineWidth=8; x.strokeStyle='#fff'; x.stroke();
-  x.font='42px "Lilita One", Impact, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#2e1065'; x.fillText('SPIN',cx,cy+2);
+  x.font='42px EmpowerFont,Luckiest Guy, Impact, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillStyle='#2e1065'; x.fillText('SPIN',cx,cy+2);
   // pointer at the top
   x.beginPath(); x.moveTo(cx-34,14); x.lineTo(cx+34,14); x.lineTo(cx,84); x.closePath();
   const pg=x.createLinearGradient(0,14,0,84); pg.addColorStop(0,'#fff'); pg.addColorStop(1,'#f0abfc'); x.fillStyle=pg; x.fill(); x.lineWidth=6; x.strokeStyle='#2e1065'; x.stroke();

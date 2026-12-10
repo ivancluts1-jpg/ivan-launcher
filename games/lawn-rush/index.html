@@ -5,16 +5,19 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lawn Rush</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap');
+@font-face{font-family:EmpowerFont;src:url(../../shared/fonts/LuckiestGuy-Regular.ttf) format('truetype');font-display:swap}
+*{font-synthesis:none!important}
+
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Luckiest+Guy&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(#6fb3ea 0%,#a9d4f2 45%,#d8ebf5 70%,#cfe5f2 100%);font-family:'Nunito',system-ui,sans-serif;color:#fff;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:linear-gradient(#6fb3ea 0%,#a9d4f2 45%,#d8ebf5 70%,#cfe5f2 100%);font-family:EmpowerFont,Luckiest Guy,system-ui,sans-serif;color:#fff;user-select:none}
 canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #labels div{position:absolute;left:0;top:0;will-change:transform}
-#labels .nm{font:900 16px Nunito,sans-serif;color:#fff;background:#0f1f0acc;border:2px solid #9cf05a88;border-radius:10px;padding:2px 9px;white-space:nowrap}
-#labels .cn{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);color:#7a4c00;font:900 16px Nunito;display:grid!important;place-items:center}
+#labels .nm{font:400 16px EmpowerFont,Luckiest Guy,sans-serif;color:#fff;background:#0f1f0acc;border:2px solid #9cf05a88;border-radius:10px;padding:2px 9px;white-space:nowrap}
+#labels .cn{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);color:#7a4c00;font:400 16px EmpowerFont,Luckiest Guy;display:grid!important;place-items:center}
 #flash{position:absolute;inset:0;background:#fff6d0;opacity:0;pointer-events:none}
-.big{font-family:'Lilita One',Impact,sans-serif;letter-spacing:1px}
+.big{font-family:EmpowerFont,Luckiest Guy,Impact,sans-serif;letter-spacing:1px}
 #hud{position:absolute;inset:0;pointer-events:none}
 #money{position:absolute;left:24px;top:18px;font-size:44px;color:#ffe36e;text-shadow:0 3px 0 #2b3d10,0 0 12px #0008}
 #money .coin{display:inline-block;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6a8,#e0a810 60%,#8a5a00);vertical-align:-4px;margin-right:8px;box-shadow:0 2px 0 #2b3d10}
@@ -24,9 +27,9 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:cro
 #bar{width:280px;height:12px;border-radius:8px;background:#0006;margin:8px auto 0;overflow:hidden;border:2px solid #fff3}
 #bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#9cf05a,#e7ff8a)}
 #lvl{position:absolute;right:24px;top:20px;font-size:30px;text-align:right;text-shadow:0 3px 0 #1d2a0c}
-#lvl small{display:none;font-family:'Nunito';font-size:14px;opacity:.85}
+#lvl small{display:none;font-family:EmpowerFont,Luckiest Guy;font-size:14px;opacity:.85}
 #brand{position:absolute;left:24px;bottom:18px;font-size:30px;color:#fff;text-shadow:0 3px 0 #1d2a0c;opacity:.9}
-#brand small{display:block;font-family:'Nunito';font-size:13px;opacity:.8}
+#brand small{display:block;font-family:EmpowerFont,Luckiest Guy;font-size:13px;opacity:.8}
 #tip{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);font-size:20px;color:#e9f3cf;text-shadow:0 2px 0 #1d2a0c;white-space:nowrap;opacity:.85}
 #feed{position:absolute;right:20px;top:110px;width:300px;display:flex;flex-direction:column;gap:8px}
 .fi{background:#0f1f0acc;border:2px solid #9cf05a55;border-radius:14px;padding:8px 12px;font-size:15px;animation:pop .3s ease-out;display:flex;gap:10px;align-items:center}
@@ -38,7 +41,7 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:cro
 #banner .a{font-size:64px;color:#ffe36e}
 #banner .b{font-size:24px;font-weight:900}
 #fx{position:absolute;left:24px;top:122px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
-#fx span{font:900 15px Nunito,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
+#fx span{font:400 15px EmpowerFont,Luckiest Guy,sans-serif;padding:5px 12px;border-radius:12px;background:#0009;border:2px solid #fff4}
 #fx .shield{border-color:#6ac7ff;color:#bfe6ff}#fx .speed{border-color:#ffe36e;color:#ffe36e}#fx .giant{border-color:#a6f04a;color:#c8ff7a}#fx .freeze{border-color:#9ad8ff;color:#d8f1ff}
 #conn{display:none!important;position:absolute;left:24px;top:80px;font-size:13px;background:#0008;border-radius:20px;padding:5px 12px;display:flex;gap:7px;align-items:center}
 #conn i{width:9px;height:9px;border-radius:50%;background:#e44}
@@ -48,16 +51,16 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:cro
 .menu{position:absolute;inset:0;background:linear-gradient(90deg,#0c1806ee 0%,#0c1806aa 45%,#0000 75%);display:none;padding:7vh 6vw;overflow:auto}
 .menu.on{display:block}
 .menu h1{font-size:clamp(56px,9vw,110px);line-height:1;background:linear-gradient(#fffbe6,#ffd04a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #1d2a0c)}
-.menu .sub{font-family:'Lilita One';font-size:30px;margin:4px 0 26px}
+.menu .sub{font-family:EmpowerFont,Luckiest Guy;font-size:30px;margin:4px 0 26px}
 .btn{display:flex;align-items:center;gap:18px;width:min(620px,90vw);background:#fff;color:#173a0c;border-radius:16px;padding:14px 18px;margin-bottom:16px;cursor:pointer;border:none;text-align:left;box-shadow:0 6px 0 #0005;transition:transform .1s}
 .btn:hover{transform:translateX(8px)}
 .btn .ic{width:64px;height:64px;border-radius:12px;background:#173a0c;color:#9cf05a;display:grid;place-items:center;font-size:30px;flex:none}
-.btn .tt{font-family:'Lilita One';font-size:36px;line-height:1}
+.btn .tt{font-family:EmpowerFont,Luckiest Guy;font-size:36px;line-height:1}
 .btn .ds{font-weight:700;font-size:19px;color:#3a6a1c}
 .btn.go{background:#8fe85f;width:min(700px,92vw)}
 .btn.home{background:#fff2c0;outline:5px solid #ffc928}
 .panel{background:#0f1f0af2;border:2px solid #9cf05a55;border-radius:18px;padding:22px;width:min(760px,92vw);margin-bottom:16px}
-.panel h2{font-family:'Lilita One';font-size:28px;color:#c8ff7a;margin-bottom:10px}
+.panel h2{font-family:EmpowerFont,Luckiest Guy;font-size:28px;color:#c8ff7a;margin-bottom:10px}
 .panel p,.panel li{font-size:16px;line-height:1.5;margin-bottom:6px}
 .row{display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap}
 .row label{min-width:220px;font-size:15px}
@@ -68,7 +71,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:#9cf05a}
 table{border-collapse:collapse;width:100%;font-size:15px}
 td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
 .shopitem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #fff2;gap:12px}
-.shopitem b{font-family:'Lilita One';font-size:22px;font-weight:400}
+.shopitem b{font-family:EmpowerFont,Luckiest Guy;font-size:22px;font-weight:400}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#0a140666 100%)}
 #empbadgeX{position:absolute;right:18px;bottom:16px;width:64px;height:64px;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px #a855f7aa) drop-shadow(0 3px 6px #0008);z-index:3}
 </style>
@@ -212,7 +215,7 @@ function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n
 /* ---------- WebGL setup ---------- */
 const cv=document.getElementById('c');
 const gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:false});
-if(!gl){ document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:900 24px Nunito;background:#123">Your browser needs WebGL2. Try Chrome.</div>'); throw new Error('no webgl2'); }
+if(!gl){ document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:grid;place-items:center;font:400 24px EmpowerFont,Luckiest Guy;background:#123">Your browser needs WebGL2. Try Chrome.</div>'); throw new Error('no webgl2'); }
 
 const HASH='float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}';
 function prog(vs,fs){
