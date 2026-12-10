@@ -168,7 +168,7 @@ const ACTIONS = {
 };
 const DEFAULTS = {
   ws:'ws://127.0.0.1:21213/', likes:100, chat:true, auto:true, bot:false, snd:true,
-  quality:'medium', cam:0,
+  quality:'high', cam:0,
   tiers:[{min:1,act:'helper'},{min:5,act:'blast'},{min:30,act:'tornado'},{min:100,act:'nuke'},{min:1000,act:'cash'}],
   follow:'helper', share:'cash'
 };
@@ -176,7 +176,7 @@ const SAVE_KEY='ivanonly.save.v1';
 let S,G;
 function load(){
   let d={}; try{d=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){}
-  S=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),d.S||{});
+  S=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),d.S||{}); if(!S.gfx2){ S.gfx2=1; if(S.quality==='medium') S.quality='high'; }
   G=Object.assign({money:0,level:1,width:0,speed:0,value:0,helpers:0},d.G||{});
 }
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,G}));}catch(e){} }
@@ -223,7 +223,7 @@ function prog(vs,fs){
   for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
   return {p,u};
 }
-const FOGC=hex('#cfe5f2');
+const FOGC=hex('#bcd3e6');
 
 /* grass: one blade shape, drawn many times */
 const P_GRASS=prog(`
@@ -248,7 +248,7 @@ void main(){
   bend*=g;
   p.xz+=bend*t*t*h; p.y-=length(bend)*t*t*h*0.35;
   vT=t; vVar=aJ.x; vG=g;
-  vFog=clamp((length(p-uCam)-28.0)/70.0,0.0,1.0);
+  vFog=clamp((length(p-uCam)-45.0)/300.0,0.0,0.85);
   gl_Position=uVP*vec4(p,1.0);
 }`,`
 in float vT,vVar,vG,vFog; in vec2 vP; uniform vec3 uBase,uTip,uStub,uFogC; out vec4 o;
@@ -274,7 +274,7 @@ void main(){
   vec2 uv=(vW.xz+uF)/(2.0*uF); float g=texture(uCut,uv).r;
   vec3 cc=mix(uC1,uC2,step(0.5,fract(vW.x/6.0)))*(0.93+0.12*hash(floor(vW.xz*7.0)));
   vec3 c=mix(cc,mix(cc*0.5,uBase,0.6),smoothstep(0.02,0.4,g));
-  float f=clamp((length(vW-uCam)-28.0)/70.0,0.0,1.0);
+  float f=clamp((length(vW-uCam)-45.0)/300.0,0.0,0.85);
   o=vec4(mix(c,uFogC,f),1.0);
 }`);
 
@@ -291,12 +291,12 @@ void main(){
   if(uNoise>0.5){ c*=0.78+0.34*hash(floor(vW.xz*3.2)+floor(vW.y*3.0)); }
   vec3 V=normalize(uCam-vW); vec3 Hv=normalize(L+V);
   vec3 amb=mix(vec3(0.36,0.36,0.30),vec3(0.55,0.64,0.78),n.y*0.5+0.5);
-  vec3 lit=amb*0.85+vec3(1.0,0.95,0.84)*d*0.72;
+  vec3 lit=amb*0.78+vec3(1.0,0.93,0.80)*d*0.95;
   float sp=pow(max(dot(n,Hv),0.0),40.0)*0.22*d, rim=pow(1.0-max(dot(n,V),0.0),3.0)*0.12;
   c=mix(c*lit+sp+rim*vec3(0.8,0.9,1.0),c,uEmit);
   if(uSkin>0.5){ float wr=max((dot(n,L)+0.55)/1.55,0.0); vec3 b0=vC*uTint;
     c=b0*(amb*0.8+vec3(1.0,0.93,0.85)*wr*0.72)+b0*vec3(0.9,0.3,0.2)*0.22*wr*(1.0-d)+vec3(1.0,0.95,0.9)*pow(max(dot(n,Hv),0.0),22.0)*0.05+rim*vec3(1.0,0.75,0.62)*0.5; }
-  float f=clamp((length(vW-uCam)-28.0)/70.0,0.0,1.0);
+  float f=clamp((length(vW-uCam)-45.0)/300.0,0.0,0.85);
   o=vec4(mix(c,uFogC,f),uAlpha);
 }`);
 
@@ -355,14 +355,19 @@ function cyl(a,cx,cy,cz,r,h,seg,c,top=c){
     quad(a,[cx,cy,cz],p(a0,0),p(a1,0),[cx,cy,cz],[0,-1,0],c);
   }
 }
-function ball(a,cx,cy,cz,r,c,lat=5,lon=8){
+function ball(a,cx,cy,cz,r,c,lat=5,lon=8,sx=1,sy=1,sz=1){
+  const P=(t,f)=>{ const n=[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)]; return [[cx+r*sx*n[0],cy+r*sy*n[1],cz+r*sz*n[2]],nrm([n[0]/sx,n[1]/sy,n[2]/sz])]; };
   for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){
     const t0=i/lat*Math.PI,t1=(i+1)/lat*Math.PI,f0=j/lon*Math.PI*2,f1=(j+1)/lon*Math.PI*2;
-    const p=(t,f)=>[cx+r*Math.sin(t)*Math.cos(f),cy+r*Math.cos(t),cz+r*Math.sin(t)*Math.sin(f)];
-    const A=p(t0,f0),B=p(t0,f1),C=p(t1,f1),D=p(t1,f0);
-    quad(a,A,B,C,D,nrm(sub(p((t0+t1)/2,(f0+f1)/2),[cx,cy,cz])),c);
+    const A=P(t0,f0),B=P(t0,f1),C2=P(t1,f1),D=P(t1,f0);
+    for(const v of [A,B,C2,A,C2,D]) a.push(v[0][0],v[0][1],v[0][2],v[1][0],v[1][1],v[1][2],c[0],c[1],c[2]);
   }
 }
+function cone(a,cx,cy,cz,r,h,c,n=10){ const sl=r/h;
+  for(let i=0;i<n;i++){ const a0=i/n*6.2832,a1=(i+1)/n*6.2832;
+    const N0=nrm([Math.cos(a0),sl,Math.sin(a0)]), N1=nrm([Math.cos(a1),sl,Math.sin(a1)]), Nm=nrm([Math.cos((a0+a1)/2),sl,Math.sin((a0+a1)/2)]);
+    const v=[[cx+Math.cos(a0)*r,cy,cz+Math.sin(a0)*r,N0],[cx,cy+h,cz,Nm],[cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r,N1]];
+    for(const q of v) a.push(q[0],q[1],q[2],q[3][0],q[3][1],q[3][2],c[0],c[1],c[2]); } }
 function mesh(arr){
   const vao=gl.createVertexArray();gl.bindVertexArray(vao);
   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);
@@ -381,7 +386,7 @@ for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl
 for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
 
 const PALETTES=[
-  {base:'#2f5a17',tip:'#8fbf3a',stub:'#9bcf55',c1:'#7fc24a',c2:'#69ad38'},
+  {base:'#3a5c16',tip:'#c9d65a',stub:'#a9cf5a',c1:'#8fc44e',c2:'#7ab23e'},
   {base:'#3f5c14',tip:'#b8c94a',stub:'#b5d05e',c1:'#a6cf52',c2:'#92bc42'},
   {base:'#5a4c18',tip:'#d8c45a',stub:'#d2c46a',c1:'#c9c25a',c2:'#b4ad48'},
   {base:'#17503a',tip:'#5fd39a',stub:'#7ad6a2',c1:'#62c08a',c2:'#4fae78'},
@@ -423,7 +428,7 @@ gl.bindVertexArray(null);
 let world, path;
 function buildWorld(){
   const a=[],p=[];
-  box(a,0,-0.06,0,400,0.1,400,hex('#3d6b22'));
+  box(a,0,-0.06,0,1100,0.1,1100,hex('#4f7a2a'));
   const PW=3.2, E=F+PW;
   box(p,0,-0.01,-F-PW/2,2*E,0.04,PW,hex('#9a8f7c')); box(p,0,-0.01,F+PW/2,2*E,0.04,PW,hex('#9a8f7c'));
   box(p,-F-PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c')); box(p,F+PW/2,-0.01,0,PW,0.04,2*F,hex('#9a8f7c'));
@@ -431,16 +436,42 @@ function buildWorld(){
   const hedge=(x,z)=>{ const g=hsl(100+Math.random()*25,45+Math.random()*15,20+Math.random()*10);
     box(a,x,1.1,z,2.2,2.2+Math.random()*.4,2.2,g,Math.random()); ball(a,x,2.3,z,1.0+Math.random()*.4,hsl(95+Math.random()*30,45,24+Math.random()*10)); };
   for(let s=-E-1;s<=E+1;s+=1.7){ hedge(s,-E-1.3); hedge(s,E+1.3); hedge(-E-1.3,s); hedge(E+1.3,s); }
-  // trees outside
-  for(let i=0;i<70;i++){
-    const an=Math.random()*6.283, r=E+7+Math.random()*45, x=Math.cos(an)*r, z=Math.sin(an)*r, h=3+Math.random()*3;
-    box(a,x,h/2,z,.5,h,.5,hex('#5b3d22'));
-    const g=hsl(90+Math.random()*40,45,22+Math.random()*12);
-    ball(a,x,h+1,z,2+Math.random(),g,5,7); ball(a,x+.9,h+.3,z+.4,1.4,g,4,6); ball(a,x-.8,h+.5,z-.5,1.5,g,4,6);
+  const RN=(()=>{ let x=4242; return ()=>(x=(x*16807)%2147483647)/2147483647; })();
+  // nice round trees outside the hedge
+  for(let i=0;i<90;i++){
+    const an=RN()*6.283, r=E+9+RN()*60, x=Math.cos(an)*r, z=Math.sin(an)*r, h=2.5+RN()*2.5;
+    if(z<-E-6&&Math.abs(x)<34) continue;               // keep the view to the mansion open
+    beam(a,[x,0,z],[x,h+0.6,z],0.45,hex('#5b3d22'));
+    const g=hsl(85+RN()*40,42,20+RN()*12), g2=hsl(85+RN()*40,45,28+RN()*10);
+    ball(a,x,h+1.4,z,2.1+RN()*0.8,g,7,10); ball(a,x+1.1,h+0.8,z+0.5,1.5,g2,6,9); ball(a,x-1.0,h+1.0,z-0.6,1.6,g2,6,9); ball(a,x+0.2,h+2.4,z+0.2,1.3,g2,6,9);
   }
-  // little shed so the place feels like a yard
-  box(a,-E-8,1.6,-12,5,3.2,4,hex('#b4472f')); beam(a,[-E-10.8,3.2,-12],[-E-5.2,3.2,-12],0.1,hex('#fff'));
-  box(a,-E-8,3.6,-12,5.6,0.8,4.6,hex('#4a3426'));
+  // cone shaped topiary trees in pots all around the path
+  const topiary=(x,z,h)=>{ cyl(a,x,0,z,0.85,0.9,12,hex('#a79c8c'),hex('#5a4630')); cyl(a,x,0.9,z,1.0,0.18,12,hex('#bdb3a3'));
+    for(let k=0;k<3;k++) cone(a,x,1.0+k*h*0.22,z,1.35*(1-k*0.2),h*(1-k*0.18),hsl(120+RN()*14,40,17+k*4),12); };
+  for(let s2=-E+4;s2<=E-4;s2+=12){ topiary(s2,-E-7.5,5.5); topiary(s2,E+7.5,5.5); topiary(-E-7.5,s2,5.5); topiary(E+7.5,s2,5.5); }
+  // stone pots with red flowers on the corners
+  for(const [x,z] of [[-E-3.5,-E-3.5],[E+3.5,-E-3.5],[-E-3.5,E+3.5],[E+3.5,E+3.5]]){ cyl(a,x,0,z,0.6,0.5,10,hex('#9c9283')); cyl(a,x,0.5,z,1.0,0.7,12,hex('#b8ad9c'),hex('#4a3a26'));
+    for(let k=0;k<9;k++) ball(a,x+(RN()-.5)*1.3,1.35+RN()*0.3,z+(RN()-.5)*1.3,0.28,k%3?hsl(355,70,45):hsl(110,40,28),4,6); }
+  // a stone path out to the mansion and a big fountain
+  const MZ=-E-95;
+  box(p,0,-0.01,(-E-PW+MZ+12)/2,7,0.04,(-E-PW)-(MZ+12),hex('#b0a48e'));
+  const FZ=-E-38;
+  cyl(a,0,0,FZ,7,0.8,28,hex('#c9c0b2')); cyl(a,0,0.8,FZ,7.2,0.2,28,hex('#ddd5c8'),hex('#4f86a8'));
+  cyl(a,0,0,FZ,1.1,3.2,16,hex('#d6cec1')); cyl(a,0,3.2,FZ,3,0.35,20,hex('#ddd5c8'),hex('#6aa2c4'));
+  cyl(a,0,3.5,FZ,0.55,1.8,12,hex('#d6cec1')); cyl(a,0,5.3,FZ,1.5,0.25,16,hex('#ddd5c8'),hex('#6aa2c4'));
+  ball(a,0,6.6,FZ,0.7,hex('#eaf6ff'),6,10,1,2.2,1); ball(a,0,4.2,FZ,2.6,hex('#dff0fb'),6,12,1,0.35,1);
+  // the white mansion
+  const mw=hex('#eeeae2'), mr=hex('#8d95a1'), win=hex('#3b4a5c'), trim=hex('#f7f5f0');
+  box(a,0,7,MZ,46,14,16,mw); box(a,0,14.6,MZ,48,1.2,17.5,trim); box(a,0,16.4,MZ,44,2.6,14,mr);
+  box(a,-34,5,MZ+2,22,10,12,mw); box(a,34,5,MZ+2,22,10,12,mw); box(a,-34,10.6,MZ+2,23,1,13,trim); box(a,34,10.6,MZ+2,23,1,13,trim);
+  for(let i=0;i<8;i++){ const x=-10.5+i*3; beam(a,[x,0,MZ+10.5],[x,13.6,MZ+10.5],1.0,trim); }
+  box(a,0,14.4,MZ+10.5,26,1.4,2.4,trim); box(a,0,13.2,MZ+9,26,0.4,4,trim);
+  for(let fl=0;fl<2;fl++) for(let i=0;i<14;i++){ const x=-21+i*3.2; if(Math.abs(x)<12&&fl===0) continue; box(a,x,3.5+fl*6,MZ+8.05,1.3,2.6,0.2,win); }
+  for(const sx of [-1,1]) for(let i=0;i<6;i++) box(a,sx*(26+i*3.3),4.6,MZ+8.05,1.3,2.6,0.2,win);
+  box(a,0,0.4,MZ+12.5,16,0.8,4,hex('#d8d2c6')); box(a,0,0.15,MZ+15,18,0.3,3,hex('#d8d2c6'));
+  // rolling hills and far mountains
+  for(let i=0;i<14;i++){ const an=i/14*6.283+RN()*0.3, r=170+RN()*60; ball(a,Math.cos(an)*r,-12,Math.sin(an)*r,40+RN()*25,hsl(95+RN()*20,30,34+RN()*8),8,12,1.4,0.55,1.4); }
+  for(let i=0;i<22;i++){ const an=i/22*6.283+RN()*0.2, r=380+RN()*90; cone(a,Math.cos(an)*r,-5,Math.sin(an)*r,90+RN()*50,38+RN()*34,hsl(212,18,56+RN()*7),9); }
   world=mesh(a); path=mesh(p);
 }
 
@@ -505,7 +536,7 @@ const partBuf=gl.createBuffer(), partVAO=gl.createVertexArray(), partDraw=new Fl
 gl.bindVertexArray(partVAO);gl.bindBuffer(gl.ARRAY_BUFFER,partBuf);gl.bufferData(gl.ARRAY_BUFFER,partDraw.byteLength,gl.DYNAMIC_DRAW);
 gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
 
-let mouseDown=false,keys={},paused=false,levelDone=false,botTarget=null,likeBank=0,shake=0,camPitch=0.42,dragging=false,lastMX=0;
+let mouseDown=false,keys={},paused=false,levelDone=false,botTarget=null,likeBank=0,shake=0,camPitch=0.05,dragging=false,lastMX=0;
 let camEye=[0,5,20], VP=null, W=0, Hh=0, DPR=1, time=0;
 
 function cutRadius(){return (0.9+G.width*0.22)*(timers.giant>0?2.4:1);}
@@ -801,7 +832,7 @@ const ID=M.T(0,0,0);
 
 function draw(){
   const w=cv.clientWidth,h=cv.clientHeight, scale={low:.75,medium:1,high:1}[S.quality]||1;
-  DPR=Math.min(devicePixelRatio||1,S.quality==='high'?2:1.5)*scale;
+  DPR=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*scale;
   if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);}
   W=w;Hh=h;
   gl.viewport(0,0,cv.width,cv.height);
@@ -821,7 +852,7 @@ function draw(){
   if(S.cam!==0) target=[player.x+fw[0]*v.ahead,0.4,player.z+fw[2]*v.ahead];
   if(shake>0){const s=shake*0.4;eye=add3(eye,[(Math.random()-.5)*s,(Math.random()-.5)*s,(Math.random()-.5)*s]);}
   camEye=eye;
-  const proj=M.persp(S.cam===0?1.2:1.0,w/h,0.05,260), view=M.look(eye,target,[0,1,0]);
+  const proj=M.persp(S.cam===0?1.2:1.0,w/h,0.06,700), view=M.look(eye,target,[0,1,0]);
   VP=M.mul(proj,view);
 
   if(cutDirty){for(let k=0;k<N*N;k++)cutBytes[k]=H[k]*255;
@@ -1010,7 +1041,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mouseup',e=>{ if(e.button===0) mouseDown=false; if(e.button===2) dragging=false; });
 addEventListener('mousemove',e=>{
   if(paused) return;
-  if(document.pointerLockElement===cv){ player.yaw-=e.movementX*0.0028; camPitch=Math.max(0.12,Math.min(1.25,camPitch+e.movementY*0.002)); }
+  if(document.pointerLockElement===cv){ player.yaw-=e.movementX*0.0028; camPitch=Math.max(-0.2,Math.min(1.25,camPitch+e.movementY*0.002)); }
   else if(dragging){ player.yaw-=(e.clientX-lastMX)*0.005; lastMX=e.clientX; }
 });
 document.addEventListener('pointerlockchange',()=>{
@@ -1018,7 +1049,7 @@ document.addEventListener('pointerlockchange',()=>{
   if(locked&&!now&&!paused) show('m_pause');
   locked=now;
 });
-addEventListener('wheel',e=>{ camPitch=Math.max(0.12,Math.min(1.25,camPitch+e.deltaY*0.0008)); },{passive:true});
+addEventListener('wheel',e=>{ camPitch=Math.max(-0.2,Math.min(1.25,camPitch+e.deltaY*0.0008)); },{passive:true});
 let touchX=null;
 cv.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;keys.KeyW=true;},{passive:true});
 cv.addEventListener('touchmove',e=>{const x=e.touches[0].clientX;player.yaw-=(x-touchX)*0.006;touchX=x;e.preventDefault();},{passive:false});

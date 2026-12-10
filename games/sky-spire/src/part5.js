@@ -128,7 +128,7 @@ function lightMatrix(){
 const sm=k=>k*k*(3-2*k);
 function draw(dt){
   const q=ES.get(), w=cv.clientWidth,h=cv.clientHeight;
-  const dpr=Math.min(devicePixelRatio||1,q.quality==='ultra'?2:1.5)*ES.renderScale()*(q.quality==='low'?0.8:1);
+  const dpr=(q.quality==='ultra'?Math.min(Math.max(devicePixelRatio||1,1.75),2):q.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*ES.renderScale()*(q.quality==='low'?0.8:1);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   Wd=w;Hd=h;
   // first person camera

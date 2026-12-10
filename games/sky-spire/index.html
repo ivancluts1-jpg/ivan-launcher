@@ -335,11 +335,11 @@ void main(){ vec3 c=texture(uT,vU).rgb*0.227;
 const P_POST=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uS,uB; uniform float uTime,uHurt,uBloom; out vec4 o;
 ${HASH}
 void main(){ vec2 d=vU-0.5; float r=dot(d,d); float ca=0.0012+r*0.006;
-  vec3 c=vec3(texture(uS,vU+d*ca).r,texture(uS,vU).g,texture(uS,vU-d*ca).b);
+  vec3 c=texture(uS,vU).rgb;
   c+=texture(uB,vU).rgb*0.45*uBloom;
-  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.12); c=(c-0.5)*1.06+0.5;
-  c*=1.0-r*0.6; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
-  c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.018;
+  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.08); c=(c-0.5)*1.05+0.5;
+  c*=1.0-r*0.45; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
+  c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.008;
   o=vec4(c,1.0); }`);
 const post={w:0,h:0};
 function makeTexFB(w,h){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
@@ -1040,7 +1040,7 @@ function lightMatrix(){
 const sm=k=>k*k*(3-2*k);
 function draw(dt){
   const q=ES.get(), w=cv.clientWidth,h=cv.clientHeight;
-  const dpr=Math.min(devicePixelRatio||1,q.quality==='ultra'?2:1.5)*ES.renderScale()*(q.quality==='low'?0.8:1);
+  const dpr=(q.quality==='ultra'?Math.min(Math.max(devicePixelRatio||1,1.75),2):q.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*ES.renderScale()*(q.quality==='low'?0.8:1);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   Wd=w;Hd=h;
   // first person camera

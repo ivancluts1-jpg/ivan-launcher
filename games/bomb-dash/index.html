@@ -161,7 +161,7 @@ const META=(window.GAMES||[]).find(g=>g.id===GAME_ID)||{};
 let S,G;
 function load(){
   let d={}; try{d=JSON.parse(localStorage.getItem(SAVE_KEY))||{};}catch(e){}
-  S=Object.assign({ws:'ws://127.0.0.1:21213/',snd:true,sens:1,fov:80,quality:'medium'},d.S||{});
+  S=Object.assign({ws:'ws://127.0.0.1:21213/',snd:true,sens:1,fov:80,quality:'high'},d.S||{}); if(!S.gfx2){ S.gfx2=1; if(S.quality==='medium') S.quality='high'; }
   G=Object.assign({level:1,best:1},d.G||{});
 }
 function save(){ try{localStorage.setItem(SAVE_KEY,JSON.stringify({S,G}));}catch(e){} }
@@ -206,20 +206,20 @@ function prog(vs,fs){
   for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
   return {p,u};
 }
-const SUN=nrm([0.42,0.78,0.46]);
+const SUN=nrm([-0.62,0.40,0.68]);
 /* light, shadows, sky color and a filmic finish, shared by the shaders */
 const LIGHT=`
 uniform vec3 uSun,uCam; uniform sampler2DShadow uShadow; uniform mat4 uLVP; uniform float uShadowOn,uFog,uTexel;
-vec3 skyCol(vec3 d){ float y=clamp(d.y,-0.2,1.0); vec3 hor=vec3(0.50,0.68,0.92), top=vec3(0.08,0.26,0.74);
-  vec3 c=mix(hor,top,pow(max(y,0.0),0.55)); c=mix(c,vec3(0.55,0.62,0.70),clamp(-y*4.0,0.0,1.0));
-  float s=max(dot(d,uSun),0.0); c+=vec3(1.0,0.85,0.6)*(pow(s,8.0)*0.25+pow(s,600.0)*5.0); return c; }
+vec3 skyCol(vec3 d){ float y=clamp(d.y,-0.2,1.0); vec3 hor=vec3(1.0,0.58,0.48), top=vec3(0.30,0.22,0.52);
+  vec3 c=mix(hor,top,pow(max(y,0.0),0.55)); c=mix(c,vec3(0.62,0.50,0.52),clamp(-y*4.0,0.0,1.0));
+  float s=max(dot(d,uSun),0.0); c+=vec3(1.0,0.66,0.40)*(pow(s,10.0)*0.22+pow(s,60.0)*0.3+pow(s,900.0)*4.0); return c; }
 float shade(vec3 w,vec3 n){ if(uShadowOn<0.5) return 1.0; vec4 p=uLVP*vec4(w+n*0.05,1.0); vec3 q=p.xyz/p.w*0.5+0.5;
   if(q.x<0.0||q.x>1.0||q.y<0.0||q.y>1.0||q.z>1.0) return 1.0;
   float s=0.0; for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) s+=texture(uShadow,vec3(q.xy+vec2(i,j)*uTexel,q.z-0.0012));
   return s/9.0; }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0); }
 vec3 finish(vec3 c,vec3 w){ vec3 dir=normalize(w-uCam); float d=length(w-uCam);
-  float f=uFog*(1.0-exp(-max(d-70.0,0.0)*0.0055)); c=mix(c,skyCol(dir)*0.9,f);
+  float f=uFog*(1.0-exp(-max(d-90.0,0.0)*0.0042)); c=mix(c,skyCol(dir)*0.85,f);
   return pow(aces(c*0.7),vec3(1.0/2.2)); }
 `;
 const P_MESH=prog(`
@@ -228,13 +228,15 @@ uniform mat4 uVP,uM; out vec3 vN,vC,vW;
 void main(){vec4 w=uM*vec4(aP,1.0);vW=w.xyz;vN=mat3(uM)*aN;vC=aC;gl_Position=uVP*w;}`,`
 in vec3 vN,vC,vW; uniform vec3 uTint; uniform float uAlpha,uEmit,uSpec,uTile,uSkin; out vec4 o;
 ${LIGHT}
+${HASH}
+float vnz(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 void main(){
   vec3 n=normalize(vN); vec3 base=pow(clamp(vC*uTint,0.0,4.0),vec3(2.2));
-  if(uTile>0.5&&vC.r>0.85&&vC.g>0.6&&vC.b<0.45){ vec2 g=abs(fract(vW.xz*0.5)-0.5); base*=1.0-smoothstep(0.46,0.5,max(g.x,g.y))*0.22; }
+  float spx=0.0; if(uTile>0.5&&vC.r>0.85&&vC.g>0.6&&vC.b<0.45&&n.y>0.5){ vec2 q=vW.xz*0.62; vec2 g=abs(fract(q)-0.5); float tv=hash(floor(q)); float nz=vnz(vW.xz*3.1)*0.6+vnz(vW.xz*11.0)*0.4; vec3 st=mix(vec3(0.86,0.80,0.74),vec3(0.93,0.89,0.84),tv)*(0.9+nz*0.16); base=pow(st,vec3(2.2))*(1.0-smoothstep(0.45,0.49,max(g.x,g.y))*0.45); spx=0.25; }
   vec3 V=normalize(uCam-vW); float ndl=max(dot(n,uSun),0.0); float sh=shade(vW,n);
-  vec3 amb=mix(vec3(0.10,0.11,0.12),vec3(0.30,0.40,0.58),n.y*0.5+0.5);
-  vec3 sun=vec3(1.0,0.94,0.84)*1.8*ndl*sh;
-  vec3 H=normalize(uSun+V); float sp=pow(max(dot(n,H),0.0),60.0)*uSpec*sh*3.0;
+  vec3 amb=mix(vec3(0.16,0.11,0.11),vec3(0.42,0.34,0.50),n.y*0.5+0.5);
+  vec3 sun=vec3(1.0,0.76,0.52)*2.1*ndl*sh;
+  vec3 H=normalize(uSun+V); float sp=pow(max(dot(n,H),0.0),60.0)*(uSpec+spx)*sh*3.0;
   float rim=pow(1.0-max(dot(n,V),0.0),4.0)*0.35;
   vec3 c=base*(amb+sun)+sp+rim*vec3(0.45,0.6,0.85)*0.35;
   c=mix(c,base*2.2,uEmit);
@@ -255,11 +257,11 @@ vec3 wave(vec2 p){ vec3 r=vec3(0.0);
 void main(){
   vec3 wv=wave(vW.xz); vec3 n=normalize(vec3(-wv.y,1.0,-wv.z));
   vec3 V=normalize(uCam-vW); float fr=0.03+0.97*pow(1.0-max(dot(n,V),0.0),5.0);
-  vec3 deep=vec3(0.004,0.05,0.13), shal=vec3(0.01,0.20,0.32);
+  vec3 deep=vec3(0.006,0.04,0.12), shal=vec3(0.02,0.16,0.30);
   vec3 body=mix(deep,shal,clamp(0.5+wv.x*3.0,0.0,1.0));
   vec3 refl=skyCol(reflect(-V,n));
   float sh=shade(vW,vec3(0.0,1.0,0.0));
-  vec3 c=mix(body,refl,fr*0.9)*(0.65+0.35*sh);
+  vec3 c=mix(body,refl*vec3(0.62,0.66,0.92),fr*0.75)*(0.65+0.35*sh);
   vec3 H=normalize(uSun+V); c+=vec3(1.0,0.9,0.75)*pow(max(dot(n,H),0.0),400.0)*12.0*sh;
   c+=vec3(0.9)*smoothstep(0.16,0.22,wv.x)*0.25;
   o=vec4(finish(c,vW),1.0);
@@ -277,7 +279,7 @@ void main(){
   vec3 c=skyCol(d);
   if(d.y>0.0){ vec2 uv=d.xz/(d.y+0.08)*1.4+vec2(uTime*0.012,uTime*0.004);
     float cl=smoothstep(0.5,0.78,fbm(uv)); float lit=0.85+0.15*fbm(uv*1.7+3.0);
-    c=mix(c,vec3(1.05,1.03,1.0)*lit,cl*smoothstep(0.0,0.25,d.y)*0.9); }
+    c=mix(c,mix(vec3(1.05,0.62,0.55),vec3(0.80,0.62,0.85),smoothstep(0.0,0.5,d.y))*lit,cl*smoothstep(0.0,0.25,d.y)*0.75); }
   o=vec4(pow(aces(c*0.7),vec3(1.0/2.2)),1.0);
 }`);
 const P_DEPTH=prog(`
@@ -321,11 +323,11 @@ void main(){ vec3 c=texture(uT,vU).rgb*0.227;
 const P_POST=prog(QUAD_VS,`in vec2 vU; uniform sampler2D uS,uB; uniform float uTime,uHurt; out vec4 o;
 ${HASH}
 void main(){ vec2 d=vU-0.5; float r=dot(d,d); float ca=0.0012+r*0.006;
-  vec3 c=vec3(texture(uS,vU+d*ca).r,texture(uS,vU).g,texture(uS,vU-d*ca).b);
-  c+=texture(uB,vU).rgb*0.4;
-  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.12); c=(c-0.5)*1.06+0.5;
-  c*=1.0-r*0.6; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
-  c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.018;
+  vec3 c=texture(uS,vU).rgb;
+  c+=texture(uB,vU).rgb*0.5;
+  float l=dot(c,vec3(0.299,0.587,0.114)); c=mix(vec3(l),c,1.08); c=(c-0.5)*1.05+0.5; c*=vec3(1.03,1.0,0.97);
+  c*=1.0-r*0.45; c=mix(c,vec3(1.0,0.15,0.08),uHurt*r*1.6);
+  c+=(hash(vU*vec2(1931.0,1171.0)+fract(uTime))-0.5)*0.008;
   o=vec4(c,1.0); }`);
 const post={w:0,h:0};
 function makeTexFB(w,h){ const t=gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D,t);
@@ -382,6 +384,11 @@ const skyVAO=gl.createVertexArray(); gl.bindVertexArray(skyVAO);
 gl.bindVertexArray(null);
 
 /* ---------- mesh builders ---------- */
+function cone(a,cx,cy,cz,r,h,c,n=9){ const sl=r/h;
+  for(let i=0;i<n;i++){ const a0=i/n*6.2832,a1=(i+1)/n*6.2832, am=(a0+a1)/2;
+    const P0=[cx+Math.cos(a0)*r,cy,cz+Math.sin(a0)*r], P1=[cx+Math.cos(a1)*r,cy,cz+Math.sin(a1)*r], T=[cx,cy+h,cz];
+    const N=[Math.cos(am),sl,Math.sin(am)], l=Math.hypot(N[0],N[1],N[2]); const nn=[N[0]/l,N[1]/l,N[2]/l];
+    for(const p of [P0,T,P1]) a.push(p[0],p[1],p[2],nn[0],nn[1],nn[2],c[0],c[1],c[2]); } }
 function quad(a,A,B,C,D,n,c){for(const p of [A,B,C,A,C,D])a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]);}
 function box(a,cx,cy,cz,sx,sy,sz,c,yaw=0){
   const co=Math.cos(yaw),si=Math.sin(yaw);
@@ -648,10 +655,10 @@ function buildCrowd(){
   const b=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,b); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(PERSON),gl.STATIC_DRAW);
   for(let i=0;i<3;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,36,i*12);}
   const R=rng(77), inst=[], cols=['#ff5a1f','#2457c9','#ffcf2e','#ffffff','#e5372c','#22b457','#7a2ff0','#1aa7d6','#ff8fb3','#111111'];
-  for(const s of [-1,1]) for(let row=0;row<7;row++) for(let z=0.4;z<CHUNK;z+=0.62){
-    if(R()<0.1) continue;
+  for(const s of [-1,1]) for(let row=0;row<14;row++) for(let z=0.4;z<CHUNK;z+=0.58){
+    if(R()<0.06) continue;
     const c=hex(cols[Math.floor(R()*cols.length)]);
-    inst.push(s*(36.2+row*1.7)+(R()-.5)*0.2, WATER_Y+2.4+row*1.2, z+(R()-.5)*0.15, R(), c[0],c[1],c[2]);
+    inst.push(s*(36.2+row*1.7)+(R()-.5)*0.2, WATER_Y+2.4+row*1.25, z+(R()-.5)*0.15, R(), c[0],c[1],c[2]);
   }
   const ib=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,ib); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(inst),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3,4,gl.FLOAT,false,28,0); gl.vertexAttribDivisor(3,1);
@@ -665,16 +672,26 @@ const M_STAND=(()=>{ const a=[]; const R=rng(7);
   for(const s of [-1,1]){
     rbox(a,s*33.8,WATER_Y+1.2,CHUNK/2,2.2,2.4,CHUNK+0.2,0.25,hex('#2457c9'),1);           // front wall
     rbox(a,s*33.8,WATER_Y+2.5,CHUNK/2,2.3,0.25,CHUNK+0.2,0.1,hex('#ffffff'),1);
-    for(let row=0;row<7;row++) rbox(a,s*(36.2+row*1.7),WATER_Y+1.65+row*1.2,CHUNK/2,1.8,1.5+row*0.0,CHUNK+0.1,0.06,row%2?hex('#c9ced6'):hex('#b4bac4'),1);
-    rbox(a,s*(36.2+7*1.7+1),WATER_Y+6,CHUNK/2,1.5,14,CHUNK+0.1,0.1,hex('#2b3140'),1);       // back wall
-    rbox(a,s*41,WATER_Y+14.6,CHUNK/2,13,0.5,CHUNK+0.1,0.2,hex('#e9ecf0'),1);              // roof
-    rbox(a,s*35.2,WATER_Y+14.1,CHUNK/2,0.6,0.8,CHUNK+0.1,0.2,hex('#2457c9'),1);
-    for(let z=10;z<CHUNK;z+=20){ rbox(a,s*46.5,WATER_Y+8,z,0.6,15,0.6,0.1,hex('#8a93a0'),1); }
-    for(let z=20;z<CHUNK;z+=40){ beam(a,[s*48,WATER_Y,z],[s*48,WATER_Y+24,z],0.5,hex('#8a93a0')); rbox(a,s*47.2,WATER_Y+24,z,1.8,2.2,3.2,0.2,hex('#2a2f3a'),1);
-      rbox(a,s*46.25,WATER_Y+24,z,0.1,1.8,2.8,0.05,hex('#fff4c4'),1); }
+    for(let row=0;row<14;row++) rbox(a,s*(36.2+row*1.7),WATER_Y+1.65+row*1.25,CHUNK/2,1.8,1.6,CHUNK+0.1,0.06,row%2?hex('#c9ced6'):hex('#b4bac4'),1);
+    for(let z=0;z<CHUNK;z+=16) rbox(a,s*(36.2+6.5*1.7),WATER_Y+1.6+6.5*1.25,z,24,0.5,1.0,0.05,hex('#9aa2ae'),1);   // aisles
+    rbox(a,s*(36.2+14*1.7+0.6),WATER_Y+10,CHUNK/2,1.4,22,CHUNK+0.1,0.1,hex('#2b3140'),1);     // back wall
+    for(let z=0;z<CHUNK;z+=10) rbox(a,s*(36.2+14*1.7-0.2),WATER_Y+19.5,z+5,0.3,2.2,8.6,0.05,hex('#f2d9a8'),2); // glowing windows
+    for(let k=0;k<8;k++){ const z=k*10+5;                                                       // roof wedges
+      const p0=[s*(36.2+14*1.7),WATER_Y+22,z], p1=[s*40.5,WATER_Y+24.5,z];
+      rbox(a,(p0[0]+p1[0])/2,(p0[1]+p1[1])/2,z,Math.abs(p0[0]-p1[0])+1,0.7,9.6,0.15,hex('#eceef2'),1);
+      beam(a,[s*(36.2+14*1.7),WATER_Y+10,z],[s*42,WATER_Y+24,z],0.35,hex('#9aa2ae')); }
+    rbox(a,s*40,WATER_Y+24.6,CHUNK/2,1.2,0.9,CHUNK+0.1,0.2,hex('#2457c9'),1);
+    for(let z=20;z<CHUNK;z+=40){ beam(a,[s*62,WATER_Y,z],[s*62,WATER_Y+36,z],0.6,hex('#8a93a0')); rbox(a,s*61,WATER_Y+36,z,2,2.6,4.2,0.2,hex('#2a2f3a'),1);
+      rbox(a,s*59.9,WATER_Y+36,z,0.1,2.2,3.8,0.05,hex('#fff4c4'),2); }
+    // grass hill behind the stands, with pine trees and flags
+    rbox(a,s*78,WATER_Y+4,CHUNK/2,34,22,CHUNK+0.2,4,hsl(95,32,30),1);
+    for(let t=0;t<7;t++){ const tx=s*(70+R()*22), tz=R()*CHUNK, th=4+R()*4, ty=WATER_Y+15+R()*2;
+      beam(a,[tx,ty,tz],[tx,ty+1.2,tz],0.35,hex('#4a3524'));
+      for(let k=0;k<3;k++) cone(a,tx,ty+1+k*th*0.25,tz,th*0.42*(1-k*0.22),th*0.5,hsl(130+R()*15,35,20+k*3)); }
+    for(let z=8;z<CHUNK;z+=26){ beam(a,[s*60,WATER_Y+24,z],[s*60,WATER_Y+30,z],0.12,hex('#dddddd')); rbox(a,s*60,WATER_Y+29.2,z+0.9,0.08,1.1,1.8,0.02,R()<.5?hex('#ffffff'):hex('#f4e2c4'),1); }
   }
   // far hills
-  for(let i=0;i<6;i++){ const s=i%2?1:-1; ball(a,s*(75+R()*20),WATER_Y-8,i*14+R()*8,22+R()*8,hsl(110+R()*25,35,32),8,12,true,1,0.6,1); }
+  for(let i=0;i<6;i++){ const s=i%2?1:-1; ball(a,s*(120+R()*30),WATER_Y-10,i*14+R()*8,40+R()*12,hsl(100+R()*25,28,28),10,14,true,1,0.55,1); }
   return mesh(a); })();
 
 const waterVAO=gl.createVertexArray();
@@ -825,7 +842,7 @@ function stepPlayer(dt){
   const sliding=P.slideT>0;
   H_P=sliding?0.85:1.7;
   if(!window._slideTip&&P.alive){ for(const o of objs){ if(!(o.duck||o.high)) continue; const oz=o.cz!==undefined?o.cz:o.pz; if(oz-P.z>2&&oz-P.z<9){ window._slideTip=1; banner('PRESS SHIFT','to slide under it!'); break; } } }
-  const spd=8.4*(timers.speed>0?1.5:1);
+  const spd=11.6*(timers.speed>0?1.4:1);
   const acc=sliding?(P.ground?1.6:1.2):(P.ground?14:4.5);
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.4;
@@ -1216,7 +1233,7 @@ function lightMatrix(){
   return M.mul(o,M.look(e,c,[0,1,0]));
 }
 function draw(dt){
-  const w=cv.clientWidth,h=cv.clientHeight, sc={low:.75,medium:1,high:1}[S.quality]||1, dpr=Math.min(devicePixelRatio||1,S.quality==='high'?2:1.5)*sc;
+  const w=cv.clientWidth,h=cv.clientHeight, sc={low:.75,medium:1,high:1}[S.quality]||1, dpr=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*sc;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   W=w;Hh=h;
   // camera
@@ -1258,7 +1275,7 @@ function draw(dt){
   gl.bindVertexArray(waterVAO); gl.drawArrays(gl.TRIANGLES,0,6);
   // 4) stands and crowd
   useMesh(VP,eye,SUN,1,0);
-  const c0=Math.floor((P.z-60)/CHUNK), nC=S.quality==='low'?3:4;
+  const c0=Math.floor((P.z-60)/CHUNK), nC=S.quality==='low'?3:S.quality==='high'?7:5;
   for(let c=c0;c<c0+nC;c++) dm(M_STAND,M.T(0,0,c*CHUNK),W1,1,0,0,0.1);
   gl.useProgram(P_CROWD.p); const uc=P_CROWD.u; gl.uniformMatrix4fv(uc.uVP,false,VP); gl.uniform1f(uc.uTime,time); gl.uniform1f(uc.uHype,hype);
   gl.uniform3fv(uc.uCam,eye); gl.uniform3fv(uc.uSun,SUN); gl.uniform1f(uc.uFog,1); gl.uniform1f(uc.uShadowOn,0);
