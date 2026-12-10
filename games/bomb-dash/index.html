@@ -138,7 +138,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
     <h2>Keys</h2>
     <p>Click the game to grab the mouse. W A S D runs. Space jumps. Shift slides: you get low and fast and fit under bars and walls. The mouse looks around. Esc opens this menu. T opens settings and test gifts.</p>
     <h2>The bomb</h2>
-    <p>You are holding a bomb that blows up after 28 seconds. Reach the next green checkpoint to level up and the timer goes back to 28. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If you or the bomb fall in the water, swim to the bomb, grab it, then swim to a platform and push into it (or press Space) to climb back out. If you beat a level with more than 28 seconds, you keep your extra time. If the bomb blows up, you go back to your last checkpoint with a fresh 28 seconds.</p>
+    <p>You are holding a bomb that blows up after 20 seconds. Reach the next green checkpoint to level up and the timer goes back to 20. There are 50 levels and the gold one is the finish. If an obstacle hits you, you DROP the bomb. Run over it to grab it again, fast. If you or the bomb fall in the water, swim to the bomb, grab it, then swim to a platform and push into it (or press Space) to climb back out. If you beat a level with more than 20 seconds, you keep your extra time. If the bomb blows up, you go back to your last checkpoint with a fresh 20 seconds.</p>
     <h2>Live viewers</h2>
     <p>Gifts can add time, take time away, level you up or down, SMACK you with a giant glove, knock the bomb out of your hands, blow it up, give you speed or moon jumps, or freeze you. A RESET gift starts a 60 second countdown that sends you back to level 1, unless someone sends the SAVE gift.</p>
   </div>
@@ -157,7 +157,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
    BOMB DASH  -  first person obstacle course with a bomb
    Part of EMPOWER GAMES. Plain WebGL2, no downloads.
    ========================================================= */
-const GAME_ID='bomb-dash', SAVE_KEY='ivanonly.bombdash.v1', FUSE=28;
+const GAME_ID='bomb-dash', SAVE_KEY='ivanonly.bombdash.v1', FUSE=20;
 const META=(window.GAMES||[]).find(g=>g.id===GAME_ID)||{};
 let S,G;
 function load(){
@@ -723,7 +723,7 @@ let lastType='';
 function genPart(type,z,R,k,plat){
   const E=1-k; // E is big on easy levels, small on hard ones
   if(type==='gaps'){
-    const n=6+Math.floor(k*3);
+    const n=5+Math.floor(k*2.5);
     for(let j=0;j<n;j++){ const sz=2.8+E*1.4-k*0.6+R()*0.6; z+=1.9+k*2.6+R()*(0.5+k*0.6)+sz/2;
       plat((R()-.5)*(1.2+2.4*k),(R()-.5)*(0.3+0.8*k),z,sz,sz); z+=sz/2; }
     z+=1.2+k*0.5;
@@ -774,7 +774,7 @@ function genPart(type,z,R,k,plat){
     z+=L+1.2;
   } else if(type==='zigzag'){
     // jump left, right, left across the water
-    const n=6+Math.floor(k*3), sz=2.6+E*1.2; let side=R()<.5?-1:1;
+    const n=5+Math.floor(k*2.5), sz=2.6+E*1.2; let side=R()<.5?-1:1;
     for(let j=0;j<n;j++){ z+=1.5+k*2.0+R()*0.4+sz/2; side=-side; plat(side*(1.4+k*1.6),0,z,sz,sz); z+=sz/2; }
     z+=1.2;
   } else if(type==='stairs'){
@@ -785,7 +785,7 @@ function genPart(type,z,R,k,plat){
     z+=1.8;
   } else if(type==='beam'){
     // a thin balance beam with low bars to jump over
-    const L=22+k*8, wdt=1.9-k*0.6, n=2+Math.floor(k*2.5); z+=1;
+    const L=20+k*5, wdt=1.9-k*0.6, n=2+Math.floor(k*2.5); z+=1;
     plat(0,0,z+L/2,wdt,L);
     for(let j=0;j<n;j++) objs.push({kind:'bar',px:0,py:0.5,pz:z+L*(j+0.6)/(n+0.2),half:2.2,w:(1.6+k*1.8)*(j%2?-1:1),ph:R()*6});
     z+=L+1.2;
@@ -803,10 +803,10 @@ function genSection(i){
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
   const EARLY=[['gaps','slide','zigzag','balls','stairs'],['movers','sweeper','beam','slide','gaps'],['hammers','zigzag','disk','stairs','pushers']];
   let list=i<EARLY.length?EARLY[i]:[];
-  const NP=k>0.55?4:5; while(list.length<NP){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
+  const NP=k>0.4?4:5; while(list.length<NP){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
   lastType=list[list.length-1];
   let z=cursorZ;
-  list.forEach((t,j)=>{ z=genPart(t,z,R,k,plat); if(j<list.length-1){ const rl=j===1||j===3?5:3; plat(0,0,z+rl/2,4,rl); z+=rl; } });
+  list.forEach((t,j)=>{ z=genPart(t,z,R,k,plat); if(j<list.length-1){ const rl=j===1||j===3?3.5:2.5; plat(0,0,z+rl/2,4,rl); z+=rl; } });
   placePad(z,i+1===LEVELS);
   sections++;
 }
