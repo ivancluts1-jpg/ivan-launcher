@@ -81,6 +81,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 .sb{background:#ffb04a;color:#0b2a4a;border:none;border-radius:10px;padding:8px 14px;font-weight:900;cursor:pointer;font-size:15px}
 #empbadge{position:absolute;right:18px;bottom:16px;width:64px;height:64px;opacity:.9;pointer-events:none;filter:drop-shadow(0 0 12px #a855f7aa) drop-shadow(0 3px 6px #0008);z-index:3}
 </style>
+<script src="../../shared/empower-text.js"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -1289,7 +1290,7 @@ function drawNums(){
   nx.clearRect(0,0,2048,1024); nx.textAlign='center'; nx.textBaseline='middle';
   for(let n=0;n<60;n++){ const cx=(n%10)*204.8+102.4, cy=Math.floor(n/10)*170.7+85.3, txt=n===50?'GOAL':String(n+1);
     nx.font=(n===50?'92px':'150px')+' EmpowerFont,Luckiest Guy,EmpowerFont,Luckiest Guy,Impact,sans-serif';
-    nx.lineJoin='round'; nx.lineWidth=10; nx.strokeStyle='rgba(255,255,255,0.95)'; nx.strokeText(txt,cx,cy+8);
+    
     nx.fillStyle=n===50?'#b45309':'#1e3a8a'; nx.fillText(txt,cx,cy+8); }
   gl.bindTexture(gl.TEXTURE_2D,numTex); try{ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,numCv); }catch(e){ return; }
   gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
