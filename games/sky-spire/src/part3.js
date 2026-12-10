@@ -2,37 +2,66 @@
 /* ---------- the tower: every platform, made once ---------- */
 const PL=[];
 (function buildTower(){
-  let th=-0.35;
+  // every kind of platform can show up from level 2, harder ones just get faster and smaller later on
+  const KINDS=[['wood',3],['stone',2],['small',1],['ice',1],['mover',1.4],['lift',1.1],['spin',1.2],['crumble',1.2],['blink',1],['bounce',0.55],['beam',1],['hammer',1.2]];
+  const TOT=KINDS.reduce((s,k)=>s+k[1],0);
+  let th=-0.35, prevW=0, prev='', prevRad=6;
   for(let i=0;i<=LEVELS;i++){
     const k=Math.min(1,i/LEVELS), r=rng(1000+i*7919);
-    if(i>0) th+=0.36+r()*0.10+k*0.16;
     let type='wood';
     if(i===0) type='base'; else if(i===LEVELS) type='top'; else if(i%CPE===0) type='cp';
-    else { const x=r();
-      if(k>0.06&&x<0.10+k*0.16) type='mover';
-      else if(k>0.12&&x<0.22+k*0.26) type='small';
-      else if(k>0.22&&x<0.32+k*0.30) type='ice';
-      else type=x<0.68?'wood':'stone'; }
+    else if(i===1) type='wood';
+    else { for(let t=0;t<6;t++){ let x=r()*TOT; for(const [n,wt] of KINDS){ x-=wt; if(x<=0){ type=n; break; } }
+        const hard=t=>['spin','crumble','blink','hammer','bounce','beam'].includes(t);
+        if(type!==prev&&!(hard(type)&&hard(prev)&&r()<0.5)) break; } }
     let w=2.2,d=2;
     switch(type){
       case 'wood': w=2.8-k*0.9; d=2.2-k*0.55; break;
       case 'stone': w=2.3-k*0.6; d=2.2-k*0.5; break;
-      case 'small': w=1.4-k*0.2; d=1.4-k*0.2; break;
-      case 'ice': w=2.1-k*0.4; d=1.9-k*0.3; break;
+      case 'small': w=1.5-k*0.25; d=1.5-k*0.25; break;
+      case 'ice': w=2.3-k*0.4; d=2.0-k*0.3; break;
       case 'mover': w=1.9-k*0.35; d=1.8-k*0.3; break;
+      case 'lift': w=2.0-k*0.3; d=1.9-k*0.3; break;
+      case 'spin': w=3.0; d=2.7; break;
+      case 'crumble': w=2.3-k*0.4; d=2.0-k*0.3; break;
+      case 'blink': w=2.2-k*0.3; d=2.0-k*0.3; break;
+      case 'bounce': w=1.8; d=1.8; break;
+      case 'beam': w=3.8; d=0.75-k*0.15; break;
+      case 'hammer': w=2.6; d=2.3; break;
       case 'cp': w=5.4; d=3.7; break;
       case 'top': w=6; d=5.6; break;
     }
     const rad=type==='base'?0:RSP+0.65+d/2+(type==='cp'||type==='top'?0.25:r()*1.5);
-    PL.push({i,th,rad,y:i*DY,type,w,d,h:type==='cp'||type==='top'?0.7:0.45,
+    if(i>0){
+      // gap from edge to edge: about 1 m at the start, up to about 3 m near the top
+      let gap=1.0+r()*0.8+k*1.2; if(type==='mover'||type==='bounce') gap*=0.6; if(prev==='bounce') gap*=0.8;
+      if(i===1) gap=0.6;
+      const dist=gap+prevW/2+w/2, ra=(rad+prevRad)/2;
+      th+=Math.min(1.25,dist/ra);
+    }
+    prevW=type==='base'?0:w; prev=type; prevRad=rad||6;
+    const P_={i,th,rad,y:i*DY,type,w,d,h:type==='cp'||type==='top'?0.7:type==='beam'?0.35:0.45,
       x:Math.cos(th)*rad,z:Math.sin(th)*rad,yaw:Math.atan2(-Math.cos(th),-Math.sin(th)),
-      tx:-Math.sin(th),tz:Math.cos(th),nx:Math.cos(th),nz:Math.sin(th),
-      mv:type==='mover'?{amp:0.8+k*1.1,w:0.7+k*1.2,ph:r()*6}:null, seed:r()});
+      tx:-Math.sin(th),tz:Math.cos(th),nx:Math.cos(th),nz:Math.sin(th),mv:null,seed:r()};
+    if(type==='mover') P_.mv={amp:0.8+k*1.1,w:0.9+k*1.3,ph:r()*6};
+    if(type==='lift') P_.mv={amp:0.42,w:1.3+k*1.2,ph:r()*6,y:true};
+    if(type==='spin') P_.ob={w:(1.5+k*1.7)*(r()<.5?-1:1),ph:r()*6,half:1.45};
+    if(type==='hammer') P_.ob={w:1.9+k*1.4,ph:r()*6,len:2.7,amp:1.05};
+    if(type==='blink') P_.ob={per:3.6-k*0.8,on:0.66,ph:r()*6};
+    if(type==='crumble') P_.ob={t:0,gone:-1};
+    PL.push(P_);
   }
 })();
+// is this platform there right now? (blink ones vanish, crumble ones fall)
+function blinkLeft(p){ const o=p.ob, f=((time+o.ph)%o.per)/o.per; return f<o.on?(o.on-f)*o.per:-1; }
+function solidNow(p){
+  if(p.safe&&p.safe>time) return true;
+  if(p.type==='blink') return blinkLeft(p)>=0;
+  if(p.type==='crumble') return !(p.ob.gone>0&&time<p.ob.gone+3.2);
+  return true; }
 const BASE_R=11;
-function platPos(p,t){ if(!p.mv) return [p.x,p.y,p.z]; const o=p.mv.amp*Math.sin(p.mv.w*t+p.mv.ph); return [p.x+p.tx*o,p.y,p.z+p.tz*o]; }
-function platVel(p,t){ if(!p.mv) return [0,0]; const v=p.mv.amp*p.mv.w*Math.cos(p.mv.w*t+p.mv.ph); return [p.tx*v,p.tz*v]; }
+function platPos(p,t){ if(!p.mv) return [p.x,p.y,p.z]; const o=p.mv.amp*Math.sin(p.mv.w*t+p.mv.ph); if(p.mv.y) return [p.x,p.y+o,p.z]; return [p.x+p.tx*o,p.y,p.z+p.tz*o]; }
+function platVel(p,t){ if(!p.mv||p.mv.y) return [0,0]; const v=p.mv.amp*p.mv.w*Math.cos(p.mv.w*t+p.mv.ph); return [p.tx*v,p.tz*v]; }
 // where you stand on a platform (base: a spot near the first step)
 function standSpot(i){ if(i<=0){ const th=PL[1].th-0.55, r=7.2; return [Math.cos(th)*r,0,Math.sin(th)*r,th]; }
   const p=PL[i], q=platPos(p,time); return [q[0],q[1],q[2],p.th]; }
@@ -55,6 +84,12 @@ function platMesh(p){
       rbox(a,-w/2+0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); rbox(a,w/2-0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); }
     else if(p.type==='stone'||p.type==='small'){ rbox(a,0,-h/2,0,w,h,d,0.12,C.stone,3); rbox(a,0,-h-0.05,0,w*0.8,0.18,d*0.8,0.08,C.stone2,2); }
     else if(p.type==='ice'){ rbox(a,0,-h/2,0,w,h,d,0.16,C.ice,3); }
+    else if(p.type==='lift'){ rbox(a,0,-h/2,0,w,h,d,0.12,hex('#3f5a63'),3); rbox(a,0,-0.035,0,w*0.86,0.08,d*0.86,0.03,hex('#7ad3e0'),2); }
+    else if(p.type==='spin'||p.type==='hammer'){ rbox(a,0,-h/2,0,w,h,d,0.14,C.stone,3); rbox(a,0,-0.03,0,w*0.9,0.06,d*0.88,0.03,hex('#c9b9a6'),2); }
+    else if(p.type==='crumble'){ const n=4; for(let j=0;j<n;j++) for(let q=0;q<2;q++) rbox(a,-w/2+(q+0.5)*w/2,-h/2-(j+q)%2*0.03,-d/2+(j+0.5)*d/n,w/2-0.06,h,d/n-0.06,0.06,(j+q)%2?hex('#9a7b62'):hex('#87684f'),2); }
+    else if(p.type==='blink'){ rbox(a,0,-h/2,0,w,h,d,0.16,hex('#b78cf0'),3); }
+    else if(p.type==='bounce'){ rbox(a,0,-h/2,0,w,h,d,0.2,hex('#3a3340'),3); rbox(a,0,0.02,0,w*0.82,0.12,d*0.82,0.06,hex('#ff4fa3'),3); }
+    else if(p.type==='beam'){ rbox(a,0,-h/2,0,w,h,d,0.08,C.wood2,2); rbox(a,0,-0.02,0,w*0.98,0.05,d*0.5,0.02,C.wood3,1); }
     else if(p.type==='mover'){ rbox(a,0,-h/2,0,w,h,d,0.12,hex('#4b3f63'),3); rbox(a,0,-0.035,0,w*0.86,0.08,d*0.86,0.03,hex('#8f7ab8'),2); }
     else if(p.type==='cp'){ rbox(a,0,-h/2,0,w,h,d,0.18,C.stone,3); rbox(a,0,-0.04,0,w*0.92,0.1,d*0.9,0.05,hex('#d9cfc2'),2); }
     else if(p.type==='top'){ rbox(a,0,-h/2,0,w,h,d,0.25,C.gold,3); }

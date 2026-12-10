@@ -1,6 +1,6 @@
 
 /* ---------- player ---------- */
-const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-0.12,ground:null,coyote:0,jumpBuf:0,bob:0,alive:true,deadT:0};
+const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-0.12,ground:null,hitCD:0,coyote:0,jumpBuf:0,bob:0,alive:true,deadT:0};
 const R_P=0.32, H_P=1.7;
 let level=0, paused=false, started=false, keys={}, shake=0, sway=[0,0], swayS=[0,0], camRoll=0, camDip=0, camDipV=0, bobAmp=0;
 const timers={speed:0,moon:0,freeze:0,gust:0,ice:0};
@@ -8,7 +8,7 @@ let FLY=null, camBlend=0, waterY=-2.6, winT=0, landT=0;
 function waterTarget(){ return G.cp<=0?-2.6:PL[G.cp].y-6.5; }
 function placeAt(i){
   const s=standSpot(i); P.x=s[0]; P.y=s[1]+0.02; P.z=s[2]; P.vx=P.vy=P.vz=0; P.ground=null; P.alive=true;
-  P.yaw=faceYaw(s[3]+(i<=0?0.55:0)); P.pitch=-0.12; level=Math.max(0,i);
+  P.yaw=faceYaw(s[3]+(i<=0?0.55:0)); P.pitch=-0.12; level=Math.max(0,i); if(i>0&&PL[i]) PL[i].safe=time+2.5;
 }
 function setCp(i){ G.cp=Math.max(0,Math.min(LEVELS,Math.floor(i/CPE)*CPE)); }
 function landOn(i,quiet){
@@ -32,7 +32,7 @@ function stepPlayer(dt){
   const fw=[Math.sin(P.yaw),Math.cos(P.yaw)], rt=[-Math.cos(P.yaw),Math.sin(P.yaw)];
   let wx=fw[0]*f+rt[0]*s, wz=fw[1]*f+rt[1]*s; const wl=Math.hypot(wx,wz); if(wl>0){wx/=wl;wz/=wl;}
   const icy=timers.ice>0||(P.ground&&P.ground.type==='ice');
-  const spd=7.2*(timers.speed>0?1.55:1);
+  const spd=7.9*(timers.speed>0?1.5:1);
   const acc=P.ground?(icy?2.2:16):4.2;
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.35;
@@ -50,7 +50,7 @@ function stepPlayer(dt){
   { const r=Math.hypot(P.x,P.z); if(r<BASE_R&&P.y<=0.08&&P.y>-0.6&&P.vy<=0.01){ P.y=0; P.vy=0; P.ground={type:'base',i:0}; } }
   // platforms near your height
   const i0=Math.max(1,Math.floor(P.y/DY)-3), i1=Math.min(LEVELS,Math.floor(P.y/DY)+3);
-  for(let i=i0;i<=i1;i++){ const p=PL[i], c=platPos(p,time), top=c[1], bot=c[1]-p.h-0.2;
+  for(let i=i0;i<=i1;i++){ const p=PL[i]; if(!solidNow(p)) continue; const c=platPos(p,time), top=c[1], bot=c[1]-p.h-0.2;
     const rx=P.x-c[0], rz=P.z-c[2], lx=rx*p.tx+rz*p.tz, lz=rx*p.nx+rz*p.nz, hx=p.w/2, hz=p.d/2;
     const qx=Math.max(-hx,Math.min(hx,lx)), qz=Math.max(-hz,Math.min(hz,lz)), dx=lx-qx, dz=lz-qz, d=Math.hypot(dx,dz);
     if(d<R_P*0.72&&P.y>=top-0.45&&P.y<=top+0.08&&P.vy<=0.01){ P.y=top; P.vy=0; P.ground=p; continue; }
@@ -59,11 +59,25 @@ function stepPlayer(dt){
       let px=0,pz=0; if(d>1e-4){ px=dx/d*(R_P-d); pz=dz/d*(R_P-d); } else { const ax=hx+R_P-Math.abs(lx), az=hz+R_P-Math.abs(lz); if(ax<az) px=Math.sign(lx||1)*ax; else pz=Math.sign(lz||1)*az; }
       P.x+=p.tx*px+p.nx*pz; P.z+=p.tz*px+p.nz*pz; }
   }
+  // crumbling floors, bounce pads, spinning bars and swinging hammers
+  for(let i=i0;i<=i1;i++){ const p=PL[i];
+    if(p.type==='crumble'){ if(P.ground===p&&p.ob.gone<0){ p.ob.t+=dt; if(p.ob.t>0.75){ p.ob.gone=time; p.ob.t=0; sfx('slap'); P.ground=null; } }
+      else if(p.ob.gone>0&&time>p.ob.gone+3.2){ p.ob.gone=-1; p.ob.t=0; } else if(P.ground!==p) p.ob.t=Math.max(0,p.ob.t-dt*0.5); }
+    if(p.type==='bounce'&&P.ground===p&&P.alive){ P.vy=14.5; P.ground=null; P.coyote=0; sfx('jump'); camDipV-=2; for(let k=0;k<20;k++) spawn(sparkP,P.x,P.y,P.z,(Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4,0.6); }
+    if(!P.alive||FLY) continue;
+    if(p.type==='spin'){ const c=platPos(p,time), a=time*p.ob.w+p.ob.ph, dx=Math.cos(a), dz=Math.sin(a);
+      const rx=P.x-c[0], rz=P.z-c[2], along=Math.max(-p.ob.half,Math.min(p.ob.half,rx*dx+rz*dz)), ex=rx-dx*along, ez=rz-dz*along, dd=Math.hypot(ex,ez);
+      if(dd<R_P+0.12&&P.y<c[1]+0.55&&P.y>c[1]-0.3&&P.hitCD<=0){ const sg=Math.sign(p.ob.w); P.vx=-dz*sg*8+ex/(dd||1)*4; P.vz=dx*sg*8+ez/(dd||1)*4; P.vy=5.5; P.ground=null; P.hitCD=0.6; shake=Math.max(shake,0.5); sfx('slap'); } }
+    if(p.type==='hammer'){ const hp=hammerPos(p), dx=P.x-hp[0], dz=P.z-hp[2], dy=(P.y+0.9)-hp[1];
+      if(Math.hypot(dx,dy*0.7,dz)<0.95&&P.hitCD<=0){ const sw=Math.cos(time*p.ob.w+p.ob.ph)>0?1:-1; P.vx=p.tx*sw*9+p.nx*3; P.vz=p.tz*sw*9+p.nz*3; P.vy=6; P.ground=null; P.hitCD=0.6; shake=Math.max(shake,0.7); sfx('slap'); } } }
+  P.hitCD=Math.max(0,(P.hitCD||0)-dt);
   if(P.ground){ P.coyote=0.12;
     if(!wasGround&&P.alive){ sfx('land'); camDipV-=Math.min(3.2,Math.max(0,-vyPre)*0.2); }
     if(P.ground.i!==level&&P.alive) landOn(P.ground.i); }
   if(P.y<waterY-0.3&&P.alive) splash();
 }
+function hammerPos(p){ const c=platPos(p,time), f=p.ob.amp*Math.sin(time*p.ob.w+p.ob.ph); const piv=[c[0],c[1]+3.25,c[2]];
+  return [piv[0]+p.tx*Math.sin(f)*p.ob.len,piv[1]-Math.cos(f)*p.ob.len,piv[2]+p.tz*Math.sin(f)*p.ob.len]; }
 function splash(){
   P.alive=false; P.deadT=1.3; sfx('splash');
   for(let k=0;k<90;k++) spawn(waterP,P.x,waterY,P.z,(Math.random()-.5)*6,4+Math.random()*7,(Math.random()-.5)*6,1.2);

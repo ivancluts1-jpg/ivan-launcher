@@ -94,7 +94,7 @@ function drawParts(s,vp,px,mx=46){
   gl.uniform3fv(P_PART.u.uB,s.fadeTo); gl.uniform1f(P_PART.u.uFade,s.fade); gl.uniform1f(P_PART.u.uSq,s.sq?1:0);
   gl.bindVertexArray(s.vao); gl.bindBuffer(gl.ARRAY_BUFFER,s.buf); gl.bufferSubData(gl.ARRAY_BUFFER,0,s.out,0,s.n*7); gl.drawArrays(gl.POINTS,0,s.n);
 }
-const MAT={wood:1,stone:2,small:2,cp:2,ice:4,mover:3,top:3};
+const MAT={wood:1,stone:2,small:2,cp:2,ice:4,mover:3,top:3,lift:3,spin:2,hammer:2,crumble:2,blink:3,bounce:3,beam:1};
 function drawWorld(isShadow,cy){
   const lo=isShadow?P.y-14:cy-50, hi=isShadow?P.y+24:cy+85;
   if(lo<3) dm(M_BASE,M.T(0,0,0),W1,1,2,0,0.1);
@@ -102,8 +102,21 @@ function drawWorld(isShadow,cy){
     const m=M.chain(M.T(0,s*SEG_H,0),M.RY(s*0.7)); dm(M_SPIRE,m,W1,1,2,0,0.08);
     if(!isShadow) dm(M_VEIN,m,hex('#c084fc'),1,3,1,0.5); }
   const i0=Math.max(1,Math.floor(lo/DY)), i1=Math.min(LEVELS,Math.ceil(hi/DY));
-  for(let i=i0;i<=i1;i++){ const p=PL[i], c=platPos(p,time);
-    dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw)),W1,1,MAT[p.type]||2,0,p.type==='ice'?0.9:0.2);
+  for(let i=i0;i<=i1;i++){ const p=PL[i]; let c=platPos(p,time), tint=W1, em=0;
+    if(p.type==='blink'){ const L=blinkLeft(p); if(L<0&&!(p.safe>time)){ if(!isShadow) dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw),M.S(1,0.15,1)),hex('#e9d5ff'),1,3,0.35,0); continue; }
+      em=L<0.8?(Math.floor(time*12)%2?0.7:0.1):0.15; }
+    if(p.type==='crumble'){ if(p.ob.gone>0&&time<p.ob.gone+3.2){ const ft=time-p.ob.gone; if(ft>1.4) continue; c=[c[0],c[1]-ft*ft*6,c[2]]; }
+      else if(p.ob.t>0){ c=[c[0]+(Math.random()-.5)*0.08*p.ob.t*2,c[1],c[2]+(Math.random()-.5)*0.08*p.ob.t*2]; tint=[1,0.85,0.8]; } }
+    dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw)),tint,1,MAT[p.type]||2,em,p.type==='ice'?0.9:0.2);
+    if(p.type==='spin'){ const a=time*p.ob.w+p.ob.ph;
+      dm(M_CYL,M.chain(M.T(c[0],c[1],c[2]),M.S(0.22,0.55,0.22)),hex('#3a3340'),1,0,0,0.4);
+      dm(M_BOX,M.chain(M.T(c[0],c[1]+0.36,c[2]),M.RY(-a),M.S(p.ob.half*2,0.2,0.2)),hex('#ff5a3c'),1,0,0.25,0.5); }
+    if(p.type==='hammer'){ const hp=hammerPos(p), piv=[c[0],c[1]+3.25,c[2]];
+      dm(M_BOX,beamMat(piv,hp,0.08),hex('#3a3340'),1,0,0,0.3);
+      dm(M_SPH,M.chain(M.T(piv[0],piv[1],piv[2]),M.S(0.25,0.25,0.25)),hex('#c084fc'),1,3,0.8,1);
+      const hb=M.chain(M.T(hp[0],hp[1],hp[2]),M.RY(p.yaw),M.RZ(Math.PI/2));
+      dm(M_CYL,M.chain(hb,M.T(0,-0.65,0),M.S(0.48,1.3,0.48)),hex('#6b5a7a'),1,2,0,0.3);
+      dm(M_CYL,M.chain(hb,M.T(0,-0.72,0),M.S(0.53,0.14,0.53)),hex('#facc15'),1,3,0.2,0.8); dm(M_CYL,M.chain(hb,M.T(0,0.58,0),M.S(0.53,0.14,0.53)),hex('#facc15'),1,3,0.2,0.8); }
     if(isShadow) continue;
     if(!p.mv){ const inner=[c[0]-p.nx*(p.d/2-0.25),c[1]-p.h-0.08,c[2]-p.nz*(p.d/2-0.25)], wall=[p.nx*(RSP-0.1),c[1]-p.h-1.7,p.nz*(RSP-0.1)];
       dm(M_BOX,beamMat(wall,inner,0.17),hex('#4a3b33'),1,1,0,0.1); }

@@ -91,7 +91,7 @@ async function check() {
       if (!r.ok) return { current, available: false, repo, error: 'Could not reach GitHub (' + r.status + ')' };
       v = await r.json();
     }
-    return { current, latest: v.version, notes: v.notes || '', available: newer(v.version, current), repo };
+    return { current, latest: v.version, notes: '', available: newer(v.version, current), repo };
   } catch (e) { return { current, available: false, repo, error: 'Could not reach GitHub' }; }
 }
 const UPDATE_PS = `param($repo,$branch,$dest,$appDir)

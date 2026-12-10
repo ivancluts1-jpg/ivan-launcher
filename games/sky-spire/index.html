@@ -482,37 +482,66 @@ function inv4(m){ const a=m,o=new Array(16);
 /* ---------- the tower: every platform, made once ---------- */
 const PL=[];
 (function buildTower(){
-  let th=-0.35;
+  // every kind of platform can show up from level 2, harder ones just get faster and smaller later on
+  const KINDS=[['wood',3],['stone',2],['small',1],['ice',1],['mover',1.4],['lift',1.1],['spin',1.2],['crumble',1.2],['blink',1],['bounce',0.55],['beam',1],['hammer',1.2]];
+  const TOT=KINDS.reduce((s,k)=>s+k[1],0);
+  let th=-0.35, prevW=0, prev='', prevRad=6;
   for(let i=0;i<=LEVELS;i++){
     const k=Math.min(1,i/LEVELS), r=rng(1000+i*7919);
-    if(i>0) th+=0.36+r()*0.10+k*0.16;
     let type='wood';
     if(i===0) type='base'; else if(i===LEVELS) type='top'; else if(i%CPE===0) type='cp';
-    else { const x=r();
-      if(k>0.06&&x<0.10+k*0.16) type='mover';
-      else if(k>0.12&&x<0.22+k*0.26) type='small';
-      else if(k>0.22&&x<0.32+k*0.30) type='ice';
-      else type=x<0.68?'wood':'stone'; }
+    else if(i===1) type='wood';
+    else { for(let t=0;t<6;t++){ let x=r()*TOT; for(const [n,wt] of KINDS){ x-=wt; if(x<=0){ type=n; break; } }
+        const hard=t=>['spin','crumble','blink','hammer','bounce','beam'].includes(t);
+        if(type!==prev&&!(hard(type)&&hard(prev)&&r()<0.5)) break; } }
     let w=2.2,d=2;
     switch(type){
       case 'wood': w=2.8-k*0.9; d=2.2-k*0.55; break;
       case 'stone': w=2.3-k*0.6; d=2.2-k*0.5; break;
-      case 'small': w=1.4-k*0.2; d=1.4-k*0.2; break;
-      case 'ice': w=2.1-k*0.4; d=1.9-k*0.3; break;
+      case 'small': w=1.5-k*0.25; d=1.5-k*0.25; break;
+      case 'ice': w=2.3-k*0.4; d=2.0-k*0.3; break;
       case 'mover': w=1.9-k*0.35; d=1.8-k*0.3; break;
+      case 'lift': w=2.0-k*0.3; d=1.9-k*0.3; break;
+      case 'spin': w=3.0; d=2.7; break;
+      case 'crumble': w=2.3-k*0.4; d=2.0-k*0.3; break;
+      case 'blink': w=2.2-k*0.3; d=2.0-k*0.3; break;
+      case 'bounce': w=1.8; d=1.8; break;
+      case 'beam': w=3.8; d=0.75-k*0.15; break;
+      case 'hammer': w=2.6; d=2.3; break;
       case 'cp': w=5.4; d=3.7; break;
       case 'top': w=6; d=5.6; break;
     }
     const rad=type==='base'?0:RSP+0.65+d/2+(type==='cp'||type==='top'?0.25:r()*1.5);
-    PL.push({i,th,rad,y:i*DY,type,w,d,h:type==='cp'||type==='top'?0.7:0.45,
+    if(i>0){
+      // gap from edge to edge: about 1 m at the start, up to about 3 m near the top
+      let gap=1.0+r()*0.8+k*1.2; if(type==='mover'||type==='bounce') gap*=0.6; if(prev==='bounce') gap*=0.8;
+      if(i===1) gap=0.6;
+      const dist=gap+prevW/2+w/2, ra=(rad+prevRad)/2;
+      th+=Math.min(1.25,dist/ra);
+    }
+    prevW=type==='base'?0:w; prev=type; prevRad=rad||6;
+    const P_={i,th,rad,y:i*DY,type,w,d,h:type==='cp'||type==='top'?0.7:type==='beam'?0.35:0.45,
       x:Math.cos(th)*rad,z:Math.sin(th)*rad,yaw:Math.atan2(-Math.cos(th),-Math.sin(th)),
-      tx:-Math.sin(th),tz:Math.cos(th),nx:Math.cos(th),nz:Math.sin(th),
-      mv:type==='mover'?{amp:0.8+k*1.1,w:0.7+k*1.2,ph:r()*6}:null, seed:r()});
+      tx:-Math.sin(th),tz:Math.cos(th),nx:Math.cos(th),nz:Math.sin(th),mv:null,seed:r()};
+    if(type==='mover') P_.mv={amp:0.8+k*1.1,w:0.9+k*1.3,ph:r()*6};
+    if(type==='lift') P_.mv={amp:0.42,w:1.3+k*1.2,ph:r()*6,y:true};
+    if(type==='spin') P_.ob={w:(1.5+k*1.7)*(r()<.5?-1:1),ph:r()*6,half:1.45};
+    if(type==='hammer') P_.ob={w:1.9+k*1.4,ph:r()*6,len:2.7,amp:1.05};
+    if(type==='blink') P_.ob={per:3.6-k*0.8,on:0.66,ph:r()*6};
+    if(type==='crumble') P_.ob={t:0,gone:-1};
+    PL.push(P_);
   }
 })();
+// is this platform there right now? (blink ones vanish, crumble ones fall)
+function blinkLeft(p){ const o=p.ob, f=((time+o.ph)%o.per)/o.per; return f<o.on?(o.on-f)*o.per:-1; }
+function solidNow(p){
+  if(p.safe&&p.safe>time) return true;
+  if(p.type==='blink') return blinkLeft(p)>=0;
+  if(p.type==='crumble') return !(p.ob.gone>0&&time<p.ob.gone+3.2);
+  return true; }
 const BASE_R=11;
-function platPos(p,t){ if(!p.mv) return [p.x,p.y,p.z]; const o=p.mv.amp*Math.sin(p.mv.w*t+p.mv.ph); return [p.x+p.tx*o,p.y,p.z+p.tz*o]; }
-function platVel(p,t){ if(!p.mv) return [0,0]; const v=p.mv.amp*p.mv.w*Math.cos(p.mv.w*t+p.mv.ph); return [p.tx*v,p.tz*v]; }
+function platPos(p,t){ if(!p.mv) return [p.x,p.y,p.z]; const o=p.mv.amp*Math.sin(p.mv.w*t+p.mv.ph); if(p.mv.y) return [p.x,p.y+o,p.z]; return [p.x+p.tx*o,p.y,p.z+p.tz*o]; }
+function platVel(p,t){ if(!p.mv||p.mv.y) return [0,0]; const v=p.mv.amp*p.mv.w*Math.cos(p.mv.w*t+p.mv.ph); return [p.tx*v,p.tz*v]; }
 // where you stand on a platform (base: a spot near the first step)
 function standSpot(i){ if(i<=0){ const th=PL[1].th-0.55, r=7.2; return [Math.cos(th)*r,0,Math.sin(th)*r,th]; }
   const p=PL[i], q=platPos(p,time); return [q[0],q[1],q[2],p.th]; }
@@ -535,6 +564,12 @@ function platMesh(p){
       rbox(a,-w/2+0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); rbox(a,w/2-0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); }
     else if(p.type==='stone'||p.type==='small'){ rbox(a,0,-h/2,0,w,h,d,0.12,C.stone,3); rbox(a,0,-h-0.05,0,w*0.8,0.18,d*0.8,0.08,C.stone2,2); }
     else if(p.type==='ice'){ rbox(a,0,-h/2,0,w,h,d,0.16,C.ice,3); }
+    else if(p.type==='lift'){ rbox(a,0,-h/2,0,w,h,d,0.12,hex('#3f5a63'),3); rbox(a,0,-0.035,0,w*0.86,0.08,d*0.86,0.03,hex('#7ad3e0'),2); }
+    else if(p.type==='spin'||p.type==='hammer'){ rbox(a,0,-h/2,0,w,h,d,0.14,C.stone,3); rbox(a,0,-0.03,0,w*0.9,0.06,d*0.88,0.03,hex('#c9b9a6'),2); }
+    else if(p.type==='crumble'){ const n=4; for(let j=0;j<n;j++) for(let q=0;q<2;q++) rbox(a,-w/2+(q+0.5)*w/2,-h/2-(j+q)%2*0.03,-d/2+(j+0.5)*d/n,w/2-0.06,h,d/n-0.06,0.06,(j+q)%2?hex('#9a7b62'):hex('#87684f'),2); }
+    else if(p.type==='blink'){ rbox(a,0,-h/2,0,w,h,d,0.16,hex('#b78cf0'),3); }
+    else if(p.type==='bounce'){ rbox(a,0,-h/2,0,w,h,d,0.2,hex('#3a3340'),3); rbox(a,0,0.02,0,w*0.82,0.12,d*0.82,0.06,hex('#ff4fa3'),3); }
+    else if(p.type==='beam'){ rbox(a,0,-h/2,0,w,h,d,0.08,C.wood2,2); rbox(a,0,-0.02,0,w*0.98,0.05,d*0.5,0.02,C.wood3,1); }
     else if(p.type==='mover'){ rbox(a,0,-h/2,0,w,h,d,0.12,hex('#4b3f63'),3); rbox(a,0,-0.035,0,w*0.86,0.08,d*0.86,0.03,hex('#8f7ab8'),2); }
     else if(p.type==='cp'){ rbox(a,0,-h/2,0,w,h,d,0.18,C.stone,3); rbox(a,0,-0.04,0,w*0.92,0.1,d*0.9,0.05,hex('#d9cfc2'),2); }
     else if(p.type==='top'){ rbox(a,0,-h/2,0,w,h,d,0.25,C.gold,3); }
@@ -629,7 +664,7 @@ const M_HAND=(()=>{ const a=[]; const Wp=[0,0,0], f=[0,1,0], bk=[0,0,-1], th=[1,
   return mesh(a); })();
 
 /* ---------- player ---------- */
-const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-0.12,ground:null,coyote:0,jumpBuf:0,bob:0,alive:true,deadT:0};
+const P={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:-0.12,ground:null,hitCD:0,coyote:0,jumpBuf:0,bob:0,alive:true,deadT:0};
 const R_P=0.32, H_P=1.7;
 let level=0, paused=false, started=false, keys={}, shake=0, sway=[0,0], swayS=[0,0], camRoll=0, camDip=0, camDipV=0, bobAmp=0;
 const timers={speed:0,moon:0,freeze:0,gust:0,ice:0};
@@ -637,7 +672,7 @@ let FLY=null, camBlend=0, waterY=-2.6, winT=0, landT=0;
 function waterTarget(){ return G.cp<=0?-2.6:PL[G.cp].y-6.5; }
 function placeAt(i){
   const s=standSpot(i); P.x=s[0]; P.y=s[1]+0.02; P.z=s[2]; P.vx=P.vy=P.vz=0; P.ground=null; P.alive=true;
-  P.yaw=faceYaw(s[3]+(i<=0?0.55:0)); P.pitch=-0.12; level=Math.max(0,i);
+  P.yaw=faceYaw(s[3]+(i<=0?0.55:0)); P.pitch=-0.12; level=Math.max(0,i); if(i>0&&PL[i]) PL[i].safe=time+2.5;
 }
 function setCp(i){ G.cp=Math.max(0,Math.min(LEVELS,Math.floor(i/CPE)*CPE)); }
 function landOn(i,quiet){
@@ -661,7 +696,7 @@ function stepPlayer(dt){
   const fw=[Math.sin(P.yaw),Math.cos(P.yaw)], rt=[-Math.cos(P.yaw),Math.sin(P.yaw)];
   let wx=fw[0]*f+rt[0]*s, wz=fw[1]*f+rt[1]*s; const wl=Math.hypot(wx,wz); if(wl>0){wx/=wl;wz/=wl;}
   const icy=timers.ice>0||(P.ground&&P.ground.type==='ice');
-  const spd=7.2*(timers.speed>0?1.55:1);
+  const spd=7.9*(timers.speed>0?1.5:1);
   const acc=P.ground?(icy?2.2:16):4.2;
   P.vx+=(wx*spd-P.vx)*Math.min(1,acc*dt); P.vz+=(wz*spd-P.vz)*Math.min(1,acc*dt);
   if(wl>0&&P.ground) P.bob+=dt*spd*1.35;
@@ -679,7 +714,7 @@ function stepPlayer(dt){
   { const r=Math.hypot(P.x,P.z); if(r<BASE_R&&P.y<=0.08&&P.y>-0.6&&P.vy<=0.01){ P.y=0; P.vy=0; P.ground={type:'base',i:0}; } }
   // platforms near your height
   const i0=Math.max(1,Math.floor(P.y/DY)-3), i1=Math.min(LEVELS,Math.floor(P.y/DY)+3);
-  for(let i=i0;i<=i1;i++){ const p=PL[i], c=platPos(p,time), top=c[1], bot=c[1]-p.h-0.2;
+  for(let i=i0;i<=i1;i++){ const p=PL[i]; if(!solidNow(p)) continue; const c=platPos(p,time), top=c[1], bot=c[1]-p.h-0.2;
     const rx=P.x-c[0], rz=P.z-c[2], lx=rx*p.tx+rz*p.tz, lz=rx*p.nx+rz*p.nz, hx=p.w/2, hz=p.d/2;
     const qx=Math.max(-hx,Math.min(hx,lx)), qz=Math.max(-hz,Math.min(hz,lz)), dx=lx-qx, dz=lz-qz, d=Math.hypot(dx,dz);
     if(d<R_P*0.72&&P.y>=top-0.45&&P.y<=top+0.08&&P.vy<=0.01){ P.y=top; P.vy=0; P.ground=p; continue; }
@@ -688,11 +723,25 @@ function stepPlayer(dt){
       let px=0,pz=0; if(d>1e-4){ px=dx/d*(R_P-d); pz=dz/d*(R_P-d); } else { const ax=hx+R_P-Math.abs(lx), az=hz+R_P-Math.abs(lz); if(ax<az) px=Math.sign(lx||1)*ax; else pz=Math.sign(lz||1)*az; }
       P.x+=p.tx*px+p.nx*pz; P.z+=p.tz*px+p.nz*pz; }
   }
+  // crumbling floors, bounce pads, spinning bars and swinging hammers
+  for(let i=i0;i<=i1;i++){ const p=PL[i];
+    if(p.type==='crumble'){ if(P.ground===p&&p.ob.gone<0){ p.ob.t+=dt; if(p.ob.t>0.75){ p.ob.gone=time; p.ob.t=0; sfx('slap'); P.ground=null; } }
+      else if(p.ob.gone>0&&time>p.ob.gone+3.2){ p.ob.gone=-1; p.ob.t=0; } else if(P.ground!==p) p.ob.t=Math.max(0,p.ob.t-dt*0.5); }
+    if(p.type==='bounce'&&P.ground===p&&P.alive){ P.vy=14.5; P.ground=null; P.coyote=0; sfx('jump'); camDipV-=2; for(let k=0;k<20;k++) spawn(sparkP,P.x,P.y,P.z,(Math.random()-.5)*4,2+Math.random()*3,(Math.random()-.5)*4,0.6); }
+    if(!P.alive||FLY) continue;
+    if(p.type==='spin'){ const c=platPos(p,time), a=time*p.ob.w+p.ob.ph, dx=Math.cos(a), dz=Math.sin(a);
+      const rx=P.x-c[0], rz=P.z-c[2], along=Math.max(-p.ob.half,Math.min(p.ob.half,rx*dx+rz*dz)), ex=rx-dx*along, ez=rz-dz*along, dd=Math.hypot(ex,ez);
+      if(dd<R_P+0.12&&P.y<c[1]+0.55&&P.y>c[1]-0.3&&P.hitCD<=0){ const sg=Math.sign(p.ob.w); P.vx=-dz*sg*8+ex/(dd||1)*4; P.vz=dx*sg*8+ez/(dd||1)*4; P.vy=5.5; P.ground=null; P.hitCD=0.6; shake=Math.max(shake,0.5); sfx('slap'); } }
+    if(p.type==='hammer'){ const hp=hammerPos(p), dx=P.x-hp[0], dz=P.z-hp[2], dy=(P.y+0.9)-hp[1];
+      if(Math.hypot(dx,dy*0.7,dz)<0.95&&P.hitCD<=0){ const sw=Math.cos(time*p.ob.w+p.ob.ph)>0?1:-1; P.vx=p.tx*sw*9+p.nx*3; P.vz=p.tz*sw*9+p.nz*3; P.vy=6; P.ground=null; P.hitCD=0.6; shake=Math.max(shake,0.7); sfx('slap'); } } }
+  P.hitCD=Math.max(0,(P.hitCD||0)-dt);
   if(P.ground){ P.coyote=0.12;
     if(!wasGround&&P.alive){ sfx('land'); camDipV-=Math.min(3.2,Math.max(0,-vyPre)*0.2); }
     if(P.ground.i!==level&&P.alive) landOn(P.ground.i); }
   if(P.y<waterY-0.3&&P.alive) splash();
 }
+function hammerPos(p){ const c=platPos(p,time), f=p.ob.amp*Math.sin(time*p.ob.w+p.ob.ph); const piv=[c[0],c[1]+3.25,c[2]];
+  return [piv[0]+p.tx*Math.sin(f)*p.ob.len,piv[1]-Math.cos(f)*p.ob.len,piv[2]+p.tz*Math.sin(f)*p.ob.len]; }
 function splash(){
   P.alive=false; P.deadT=1.3; sfx('splash');
   for(let k=0;k<90;k++) spawn(waterP,P.x,waterY,P.z,(Math.random()-.5)*6,4+Math.random()*7,(Math.random()-.5)*6,1.2);
@@ -1006,7 +1055,7 @@ function drawParts(s,vp,px,mx=46){
   gl.uniform3fv(P_PART.u.uB,s.fadeTo); gl.uniform1f(P_PART.u.uFade,s.fade); gl.uniform1f(P_PART.u.uSq,s.sq?1:0);
   gl.bindVertexArray(s.vao); gl.bindBuffer(gl.ARRAY_BUFFER,s.buf); gl.bufferSubData(gl.ARRAY_BUFFER,0,s.out,0,s.n*7); gl.drawArrays(gl.POINTS,0,s.n);
 }
-const MAT={wood:1,stone:2,small:2,cp:2,ice:4,mover:3,top:3};
+const MAT={wood:1,stone:2,small:2,cp:2,ice:4,mover:3,top:3,lift:3,spin:2,hammer:2,crumble:2,blink:3,bounce:3,beam:1};
 function drawWorld(isShadow,cy){
   const lo=isShadow?P.y-14:cy-50, hi=isShadow?P.y+24:cy+85;
   if(lo<3) dm(M_BASE,M.T(0,0,0),W1,1,2,0,0.1);
@@ -1014,8 +1063,21 @@ function drawWorld(isShadow,cy){
     const m=M.chain(M.T(0,s*SEG_H,0),M.RY(s*0.7)); dm(M_SPIRE,m,W1,1,2,0,0.08);
     if(!isShadow) dm(M_VEIN,m,hex('#c084fc'),1,3,1,0.5); }
   const i0=Math.max(1,Math.floor(lo/DY)), i1=Math.min(LEVELS,Math.ceil(hi/DY));
-  for(let i=i0;i<=i1;i++){ const p=PL[i], c=platPos(p,time);
-    dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw)),W1,1,MAT[p.type]||2,0,p.type==='ice'?0.9:0.2);
+  for(let i=i0;i<=i1;i++){ const p=PL[i]; let c=platPos(p,time), tint=W1, em=0;
+    if(p.type==='blink'){ const L=blinkLeft(p); if(L<0&&!(p.safe>time)){ if(!isShadow) dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw),M.S(1,0.15,1)),hex('#e9d5ff'),1,3,0.35,0); continue; }
+      em=L<0.8?(Math.floor(time*12)%2?0.7:0.1):0.15; }
+    if(p.type==='crumble'){ if(p.ob.gone>0&&time<p.ob.gone+3.2){ const ft=time-p.ob.gone; if(ft>1.4) continue; c=[c[0],c[1]-ft*ft*6,c[2]]; }
+      else if(p.ob.t>0){ c=[c[0]+(Math.random()-.5)*0.08*p.ob.t*2,c[1],c[2]+(Math.random()-.5)*0.08*p.ob.t*2]; tint=[1,0.85,0.8]; } }
+    dm(platMesh(p),M.chain(M.T(c[0],c[1],c[2]),M.RY(p.yaw)),tint,1,MAT[p.type]||2,em,p.type==='ice'?0.9:0.2);
+    if(p.type==='spin'){ const a=time*p.ob.w+p.ob.ph;
+      dm(M_CYL,M.chain(M.T(c[0],c[1],c[2]),M.S(0.22,0.55,0.22)),hex('#3a3340'),1,0,0,0.4);
+      dm(M_BOX,M.chain(M.T(c[0],c[1]+0.36,c[2]),M.RY(-a),M.S(p.ob.half*2,0.2,0.2)),hex('#ff5a3c'),1,0,0.25,0.5); }
+    if(p.type==='hammer'){ const hp=hammerPos(p), piv=[c[0],c[1]+3.25,c[2]];
+      dm(M_BOX,beamMat(piv,hp,0.08),hex('#3a3340'),1,0,0,0.3);
+      dm(M_SPH,M.chain(M.T(piv[0],piv[1],piv[2]),M.S(0.25,0.25,0.25)),hex('#c084fc'),1,3,0.8,1);
+      const hb=M.chain(M.T(hp[0],hp[1],hp[2]),M.RY(p.yaw),M.RZ(Math.PI/2));
+      dm(M_CYL,M.chain(hb,M.T(0,-0.65,0),M.S(0.48,1.3,0.48)),hex('#6b5a7a'),1,2,0,0.3);
+      dm(M_CYL,M.chain(hb,M.T(0,-0.72,0),M.S(0.53,0.14,0.53)),hex('#facc15'),1,3,0.2,0.8); dm(M_CYL,M.chain(hb,M.T(0,0.58,0),M.S(0.53,0.14,0.53)),hex('#facc15'),1,3,0.2,0.8); }
     if(isShadow) continue;
     if(!p.mv){ const inner=[c[0]-p.nx*(p.d/2-0.25),c[1]-p.h-0.08,c[2]-p.nz*(p.d/2-0.25)], wall=[p.nx*(RSP-0.1),c[1]-p.h-1.7,p.nz*(RSP-0.1)];
       dm(M_BOX,beamMat(wall,inner,0.17),hex('#4a3b33'),1,1,0,0.1); }

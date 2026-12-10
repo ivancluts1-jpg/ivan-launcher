@@ -1079,7 +1079,7 @@ async function checkUpdate(){
     const v=await r.json(); if(!v.version) return;
     if(!firstVer){firstVer=v.version;return;}
     if(v.version!==firstVer && window.top===window){ const u=document.getElementById('upd'); u.style.display='block';
-      u.textContent=`Update ${v.version} ready! Click to load it`+(v.notes?` (${v.notes})`:'');
+      u.textContent='An update is ready. Click to load it';
       u.onclick=()=>{save();location.reload();};
       if(new URLSearchParams(location.search).has('autoupdate')){save();setTimeout(()=>location.reload(),3000);} }
   }catch(e){}

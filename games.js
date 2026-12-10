@@ -64,7 +64,7 @@ window.GAMES = [
     cover: 'games/bomb-dash/cover.jpg',
     saveKey: 'ivanonly.bombdash.v1',
     startOverText: 'Go back to level 1. Your best level stays.',
-    about: 'DON\'T DROP IT! Run 50 levels of crazy obstacles over the water in first person while holding a bomb. It blows up after 20 seconds and every checkpoint resets it. Get hit and you drop it. Viewers add time, take time, knock it out of your hands, and level you up or down.',
+    about: 'DON\'T DROP IT! Run 50 levels of crazy obstacles over the water in first person while holding a bomb. It blows up after 28 seconds and every checkpoint resets it. Get hit and you drop it. Viewers add time, take time, knock it out of your hands, and level you up or down.',
     controls: [
       ['Click', 'Grab the mouse'],
       ['W A S D', 'Run'],

@@ -948,13 +948,13 @@ function showUpd(){
   const i=updInfo||{};
   $('updDot').textContent=i.available?'NEW':'';
   $('ver').textContent='Powered by EMPOWER · v'+(i.current||'');
-  if(i.available&&!updating){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${i.latest} is ready${i.notes?': '+i.notes:''}. Click to update and restart`; u.onclick=doUpdate; }
+  if(i.available&&!updating){ const u=$('upd'); u.style.display='block'; u.textContent='An update is ready. Click to update and restart'; u.onclick=doUpdate; }
   if(!$('updPill')) return;
   $('updPill').textContent=i.available?'Update ready':i.error?'Offline':'Up to date';
   $('updPill').classList.toggle('ok',!!i.available||(!i.error&&!!i.repo));
   $('updStats').innerHTML=`<div><b>${esc(i.current||'?')}</b>Your version</div><div><b>${esc(i.latest||'?')}</b>Newest version</div>`;
   $('updGo').style.display=i.available?'inline-flex':'none';
-  $('updMsg').textContent=i.error||i.note||(i.available?(i.notes||''):'You have the newest version.');
+  $('updMsg').textContent=i.error||i.note||(i.available?'An update is ready.':'You have the newest version.');
 }
 async function doUpdate(){
   if(!APP||updating) return; updating=true;
@@ -983,7 +983,7 @@ async function checkUpdate(){
   if(APP) return;
   try{ const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=await r.json();
     if(!firstVer){ firstVer=v.version; $('ver').textContent='Powered by EMPOWER · v'+v.version; return; }
-    if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent=`Update ${v.version} ready${v.notes?': '+v.notes:''}. Click to load it`;
+    if(v.version!==firstVer){ const u=$('upd'); u.style.display='block'; u.textContent='An update is ready. Click to load it';
       u.onclick=()=>location.reload(); }
   }catch(e){}
 }
