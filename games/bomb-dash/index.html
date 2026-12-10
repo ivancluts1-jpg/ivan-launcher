@@ -148,6 +148,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <script src="../../gifts.js"></script>
 <script src="../../games.js"></script>
 <script src="../../shared/save-reset.js"></script>
+<script src="../../shared/autores.js"></script>
 <script src="../../shared/arms.js"></script>
 <script src="../../shared/empower-mark.js"></script>
 <script>
@@ -920,7 +921,7 @@ function stepPlayer(dt){
 const SWIM_Y=()=>WATER_Y-1.3;
 const ease=t=>t<=0?0:t>=1?1:t*t*(3-2*t);
 function enterWater(){
-  P.swim=true; P.climb=null; P.vy=0; P.vx*=0.35; P.vz*=0.35; P.ground=null; P.slideT=0; camDipV-=4; shake=Math.max(shake,0.35); sfx('splash');
+  P.swimT=0; P.swim=true; P.climb=null; P.vy=0; P.vx*=0.35; P.vz*=0.35; P.ground=null; P.slideT=0; camDipV-=4; shake=Math.max(shake,0.35); sfx('splash');
   for(let k=0;k<70;k++) spawn(waterP,P.x,WATER_Y,P.z,(Math.random()-.5)*5,4+Math.random()*6,(Math.random()-.5)*5,1);
   const w=document.getElementById('water'); w.style.transition='none'; w.style.opacity=.55; requestAnimationFrame(()=>{w.style.transition='opacity 1s';w.style.opacity=0;});
   if(holding&&!won){ holding=false; B.x=P.x+Math.sin(P.yaw)*1.3+(Math.random()-.5); B.z=P.z+Math.cos(P.yaw)*1.3; B.y=WATER_Y+0.5; B.vx=P.vx*0.6; B.vz=P.vz*0.6; B.vy=0; B.ground=null; B.cd=0.5; B.wet=true; B.safe=null;
@@ -928,14 +929,15 @@ function enterWater(){
   else banner('SPLASH!',holding?'Swim to a platform and climb out':'Grab the bomb, then climb out');
 }
 function climbSpot(wx,wz,wl){
-  for(const o of objs){ if(o.kind!=='box'||o.deco||o.move||o.pusher||o.duck||o.high) continue; if(Math.abs(o.cz-P.z)>9) continue;
-    const top=o.cy+o.sy/2; if(top<WATER_Y+0.3||top>WATER_Y+4.6) continue;
+  const L=objs.filter(o=>o.kind==='box'&&Math.abs(o.cz-P.z)<12).sort((a,b)=>Math.hypot(a.cx-P.x,a.cz-P.z)-Math.hypot(b.cx-P.x,b.cz-P.z));
+  for(const o of L){ if(o.kind!=='box'||o.deco||o.move||o.pusher||o.duck||o.high) continue; if(Math.abs(o.cz-P.z)>9) continue;
+    const top=o.cy+o.sy/2; if(top<WATER_Y+0.3||top>WATER_Y+6.4) continue;
     const hx=o.sx/2, hz=o.sz/2, dx=P.x-o.cx, dz=P.z-o.cz;
     const qx=Math.max(-hx,Math.min(hx,dx)), qz=Math.max(-hz,Math.min(hz,dz)), ex=dx-qx, ez=dz-qz, d=Math.hypot(ex,ez);
-    if(d>0.8||d<1e-3) continue;
-    const toward=wl>0?-(ex*wx+ez*wz)/d:0;
-    if(toward>0.45||P.jumpBuf>0){ const nx=-ex/d, nz=-ez/d, inx=Math.max(-hx+0.2,Math.min(hx-0.2,qx+nx*0.55)), inz=Math.max(-hz+0.2,Math.min(hz-0.2,qz+nz*0.55));
-      return {o,top,sx:P.x,sz:P.z,ex:o.cx+qx,ez:o.cz+qz,tx:o.cx+inx,tz:o.cz+inz,t:0,dur:1.35,p0:P.pitch,yaw:Math.atan2(nx,nz)}; } }
+    if(d>1.6||d<1e-3) continue;
+    const toward=wl>0?-(ex*wx+ez*wz)/d:0, bombWaits=!holding&&B.wet&&P.alive;
+    if((!bombWaits&&(P.swimT||0)>0.6&&d<1.35)||toward>0.2||P.jumpBuf>0){ const nx=-ex/d, nz=-ez/d, inx=Math.max(-hx+0.2,Math.min(hx-0.2,qx+nx*0.55)), inz=Math.max(-hz+0.2,Math.min(hz-0.2,qz+nz*0.55));
+      return {o,top,sx:P.x,sz:P.z,ex:o.cx+qx,ez:o.cz+qz,tx:o.cx+inx,tz:o.cz+inz,t:0,dur:Math.min(1.5,1.0+(top-WATER_Y)*0.07),p0:P.pitch,yaw:Math.atan2(nx,nz)}; } }
   return null;
 }
 function stepSwim(dt,wx,wz,wl){
@@ -953,7 +955,7 @@ function stepSwim(dt,wx,wz,wl){
     if(k>=1){ P.swim=false; P.climb=null; P.y=c.top+0.01; P.vx=P.vz=0; P.pitch=-0.08; camDipV-=2.5; sfx('land');
       banner(holding?'YOU MADE IT!':'BACK UP!',holding?'Keep running':'Now go get that bomb'); }
     return; }
-  P.y=SWIM_Y()+Math.sin(time*2.3)*0.07;
+  P.swimT=(P.swimT||0)+dt; P.y=SWIM_Y()+Math.sin(time*2.3)*0.07;
   const sp=7.4*(timers.speed>0?1.35:1)*(timers.freeze>0?0:1);
   P.vx+=(wx*sp-P.vx)*Math.min(1,3.6*dt); P.vz+=(wz*sp-P.vz)*Math.min(1,3.6*dt);
   P.x+=P.vx*dt; P.z+=P.vz*dt; if(Math.abs(P.x)>10.3){ P.x=Math.sign(P.x)*Math.max(10.3,Math.abs(P.x)-dt*8); if(P.vx*Math.sign(P.x)>0) P.vx=0; }
@@ -1316,7 +1318,7 @@ function lightMatrix(){
   return M.mul(o,M.look(e,c,[0,1,0]));
 }
 function draw(dt){
-  const w=cv.clientWidth,h=cv.clientHeight, sc={low:.75,medium:1,high:1}[S.quality]||1, dpr=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*sc;
+  const w=cv.clientWidth,h=cv.clientHeight, sc={low:.75,medium:1,high:1}[S.quality]||1, dpr0=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*sc, dpr=window.AutoRes?AutoRes.dpr(w,h,dpr0,S.quality):dpr0;
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
   W=w;Hh=h;
   // camera

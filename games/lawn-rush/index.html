@@ -153,6 +153,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
 <script src="../../gifts.js"></script>
 <script src="../../games.js"></script>
 <script src="../../shared/save-reset.js"></script>
+<script src="../../shared/autores.js"></script>
 <script src="../../shared/arms.js"></script>
 <script>
 'use strict';
@@ -848,7 +849,7 @@ const ID=M.T(0,0,0);
 
 function draw(){
   const w=cv.clientWidth,h=cv.clientHeight, scale={low:.75,medium:1,high:1}[S.quality]||1;
-  DPR=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*scale;
+  DPR=(S.quality==='high'?Math.min(Math.max(devicePixelRatio||1,1.5),2):Math.min(devicePixelRatio||1,1.5))*scale; if(window.AutoRes) DPR=AutoRes.dpr(w,h,DPR,S.quality);
   if(cv.width!==Math.round(w*DPR)||cv.height!==Math.round(h*DPR)){cv.width=Math.round(w*DPR);cv.height=Math.round(h*DPR);}
   W=w;Hh=h;
   gl.viewport(0,0,cv.width,cv.height);
