@@ -1005,7 +1005,7 @@ document.addEventListener('click',e=>{
     R.push(r); saveRules(curGame,R); redrawRules(); return;
   }
   if(t.dataset.test!==undefined&&curGame){
-    if(curGame.type==='minecraft'){ const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return; mcAct(r.action,+r.amount||1).then(ok=>toast(ok?'Sent to Minecraft!':'Minecraft is not open yet. Open the EMPOWER Parkour world first.')); return; }
+    if(curGame.type==='minecraft'){ const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return; mcAct(r.action,+r.amount||1,mcCtx(curGame,'')).then(ok=>toast(ok?'Sent to Minecraft!':'Minecraft is not open yet. Open the EMPOWER Parkour world first.')); return; }
     if(running!==curGame.id){ toast('Press Play first, then test'); return; }
     const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return;
     const who={nickname:'TestViewer',uniqueId:'testviewer'};
@@ -1077,7 +1077,8 @@ function helpHTML(){
 /* ---------- Minecraft maps: the app sends gifts in as commands ---------- */
 const MC_CMD={levelup:n=>[`function empower:up {n:${n}}`],leveldown:n=>[`function empower:down {n:${n}}`],
   punch:n=>Array(Math.min(5,n)).fill('function empower:punch'),punches:n=>[`function empower:punches {s:${n}}`],
-  reset:n=>[`function empower:reset {s:${n}}`],save:()=>['function empower:save']};
+  reset:(n,c)=>[c&&c.g?`function empower:reset_g {s:${n},g:"${mcq(c.g).toUpperCase()}"}`:`function empower:reset {s:${n}}`],save:(n,c)=>[c&&c.w?`function empower:save_by {w:"${mcq(c.w)}"}`:'function empower:save']};
+const mcq=t=>String(t||'').replace(/[\\"\n\r$]/g,'').slice(0,24);
 const mcStreaks={}; let mcLikeBank=0, mcLinked=null;
 const mcOn=g=>LS.get('empower.mc.on.'+g.id,true)!==false;
 function mcSetPill(ok){ mcLinked=ok; const p=$('mcpill'); if(p){ p.textContent=ok?'Minecraft connected':'Open the world'; p.classList.toggle('ok',!!ok); } }
@@ -1087,7 +1088,8 @@ async function mcSend(cmds){
   for(const c of cmds) fetch('http://127.0.0.1:4567/v1/server/exec',{method:'POST',mode:'no-cors',body:new URLSearchParams({command:c})}).catch(()=>{});
   return true;
 }
-function mcAct(action,amount){ const f=MC_CMD[action]; if(!f) return Promise.resolve(false); return mcSend(f(Math.max(1,Math.round(+amount||1)))); }
+function mcAct(action,amount,ctx){ const f=MC_CMD[action]; if(!f) return Promise.resolve(false); return mcSend(f(Math.max(1,Math.round(+amount||1)),ctx||{})); }
+function mcCtx(g,who){ const sg=rulesOf(g).find(r=>r.action==='save'&&r.type==='gift'); return {g:sg?sg.name:'',w:who||''}; }
 function mcLive(msg,only){
   const ev=msg.event||msg.type, d=msg.data||msg;
   for(const g of GAMES.filter(x=>x.type==='minecraft'&&(only?x===only:mcOn(x)))){
@@ -1100,17 +1102,17 @@ function mcLive(msg,only){
       let r=R.find(r=>r.type==='gift'&&((r.giftId&&d.giftId&&String(r.giftId)===String(d.giftId))||String(r.name||'').toLowerCase()===gn));
       if(!r) r=R.find(r=>r.type==='othergift');
       if(!r||r.action==='none'||r.action==='auto') continue;
-      mcAct(r.action,(+r.amount||1)*(r.action==='reset'||r.action==='punches'?1:add));
+      mcAct(r.action,(+r.amount||1)*(r.action==='reset'||r.action==='punches'?1:add),mcCtx(g,d.nickname||d.uniqueId));
     } else if(ev==='like'){
       const r=R.find(r=>r.type==='like'); if(!r||r.action==='none') continue;
       mcLikeBank+=d.likeCount||1; const every=Math.max(1,+r.every||100); let k=0;
       while(mcLikeBank>=every&&k<20){ mcLikeBank-=every; k++; }
-      if(k) mcAct(r.action,(+r.amount||1)*k);
+      if(k) mcAct(r.action,(+r.amount||1)*k,mcCtx(g,d.nickname));
     } else if(ev==='follow'||ev==='share'||ev==='subscribe'){
-      const r=R.find(r=>r.type===ev); if(r&&r.action!=='none') mcAct(r.action,+r.amount||1);
+      const r=R.find(r=>r.type===ev); if(r&&r.action!=='none') mcAct(r.action,+r.amount||1,mcCtx(g,d.nickname));
     } else if(ev==='chat'){
       const c=String(d.comment||'').trim().toLowerCase();
-      for(const r of R) if(r.type==='chat'&&r.command&&r.action!=='none'&&c.startsWith(String(r.command).toLowerCase())){ mcAct(r.action,+r.amount||1); break; }
+      for(const r of R) if(r.type==='chat'&&r.command&&r.action!=='none'&&c.startsWith(String(r.command).toLowerCase())){ mcAct(r.action,+r.amount||1,mcCtx(g,d.nickname)); break; }
     }
   }
 }
