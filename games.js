@@ -139,6 +139,30 @@ window.GAMES = [
       { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
       { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
     ]
+  },
+  {
+    id: 'mc-parkour',
+    type: 'minecraft',
+    name: 'Parkour Climb',
+    genre: 'Minecraft map',
+    tags: ['Minecraft', '100 levels', 'TikFinity'],
+    status: 'Ready',
+    added: '2026-12-11',
+    cover: 'minecraft/empower-parkour/cover.jpg',
+    installer: 'empower-parkour',
+    about: 'A Minecraft parkour map: climb 10 towers, 10 levels each, through 10 biomes from Forest to The End. Fall and you have to climb back up yourself. Viewers can level you up or down, punch you, and start a RESET countdown.',
+    controls: [['Minecraft', 'Java 1.21.10 with Fabric'], ['Space', 'Jump'], ['Ctrl', 'Sprint'], ['Fall', 'Climb back up yourself']],
+    commands: [
+      ['LEVEL UP 5', 'function empower:up {n:5}'],
+      ['LEVEL DOWN 5', 'function empower:down {n:5}'],
+      ['PUNCH', 'function empower:punch'],
+      ['PUNCHES ON (20 seconds)', 'function empower:punches {s:20}'],
+      ['RESET (60 second SAVE countdown)', 'function empower:reset {s:60}'],
+      ['SAVE', 'function empower:save'],
+      ['GO TO LEVEL 50', 'function empower:level {n:50}']
+    ],
+    actions: {},
+    rules: []
   }
 
   // Next game goes here. Put a comma after the } above first.

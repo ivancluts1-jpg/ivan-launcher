@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('ivanApp', {
   setRepo: (repo) => ipcRenderer.invoke('upd:setRepo', repo),
   restart: () => ipcRenderer.invoke('app:restart'),
   gifts: (force) => ipcRenderer.invoke('gifts:list', force),
+  mcInstall: (which) => ipcRenderer.invoke('mc:install', which),
   onUpdate: (cb) => ipcRenderer.on('upd:available', (_e, info) => cb(info))
 });

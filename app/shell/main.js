@@ -164,6 +164,15 @@ async function giftList(force) {
 }
 ipcMain.handle('gifts:list', (_e, force) => giftList(!!force));
 ipcMain.handle('app:restart', () => { app.relaunch(); app.exit(0); });
+// installs a Minecraft map from the launcher folder (minecraft/<name>/setup.ps1)
+ipcMain.handle('mc:install', (_e, which) => new Promise(res => {
+  const name = String(which || 'empower-parkour').replace(/[^a-z0-9-]/gi, '');
+  if (!home || /^https?:/.test(home)) return res({ ok: false, log: 'Open the EMPOWER GAMES app to install Minecraft maps.' });
+  const ps = path.join(home, 'minecraft', name, 'setup.ps1');
+  if (!fs.existsSync(ps)) return res({ ok: false, log: 'The installer is missing. Update EMPOWER GAMES and try again.' });
+  execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps], { windowsHide: true, timeout: 10 * 60 * 1000, maxBuffer: 4 * 1024 * 1024 },
+    (err, out, errOut) => res({ ok: !err, log: String(out || '') + (err && errOut ? '\n' + errOut : '') }));
+}));
 async function autoCheck() {
   const info = await check();
   if (info.available && main) main.webContents.send('upd:available', info);

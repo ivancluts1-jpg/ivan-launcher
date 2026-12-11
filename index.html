@@ -504,6 +504,17 @@ nav{position:relative}
 .play{transition:transform .15s,filter .2s}.play:hover{filter:brightness(1.1)}
 .banner{background-position:center calc(50% + var(--bp,0px))}
 @media (prefers-reduced-motion:reduce){#greet,.feat::after,.play::before,.ft.on i{animation:none!important}.fs,.fs .fbg,.fs .fin>*{transition:none!important}}
+.mcsteps{display:grid;gap:10px;margin-top:8px}
+.mcsteps>div{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12}
+.mcsteps b.big{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#a855f7;color:#fff;font-size:18px}
+.mcsteps span{color:#ddd0f3;line-height:1.45}
+.mcres{margin-top:14px;white-space:pre-wrap;font-size:13px;color:var(--dim);border-radius:12px}
+.mcres.busy,.mcres.ok,.mcres.bad{padding:12px 14px;background:#0c0814;border:1px solid #ffffff18}
+.mcres.ok{border-color:#4ade8066;color:#c9f7d6}.mcres.bad{border-color:#ff5d6d66;color:#ffc4ca}
+.mccmds{display:grid;gap:8px}
+.mccmd{display:grid;grid-template-columns:200px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff12}
+.mccmd code{font:600 13px ui-monospace,Consolas,monospace;color:#e9d5ff;background:#0c0814;padding:6px 9px;border-radius:8px;overflow-x:auto;white-space:nowrap}
+@media(max-width:900px){.mccmd{grid-template-columns:1fr}}
 </style>
 <script src="shared/empower-text.js"></script>
 </head>
@@ -739,7 +750,41 @@ function connHTML(){
    <div class="lv" id="feedlist">${feedHTML()}</div>`;
 }
 function feedHTML(){ return liveFeed.length?liveFeed.map(t=>`<div>${t}</div>`).join(''):'<div>Live events show up here when TikFinity sends them.</div>'; }
+function mcPage(g){
+  const app=!!(window.ivanApp&&window.ivanApp.mcInstall);
+  return `<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
+    <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
+    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button></div></div></div>
+  <div class="gp">
+    <div class="box">
+      <h4 class="big" style="margin:0 0 6px">How to play</h4>
+      <div class="mcsteps">
+        <div><b class="big">1</b><span>Click <b>Install to Minecraft</b>. It takes about a minute. It closes the Minecraft Launcher while it works.</span></div>
+        <div><b class="big">2</b><span>Open the Minecraft Launcher. Next to the Play button, pick <b>EMPOWER - 100 Level Climb</b>.</span></div>
+        <div><b class="big">3</b><span>Click Play, then <b>Singleplayer</b>, then <b>EMPOWER Parkour</b>. The first time it builds the towers in about 10 seconds.</span></div>
+        <div><b class="big">4</b><span>In TikFinity, open <b>Setup</b>, then <b>Minecraft Connection</b>: host <b>127.0.0.1</b>, port <b>4567</b>, and your exact Minecraft name.</span></div>
+      </div>
+      <div id="mcres" class="mcres">${app?'':'Open the EMPOWER GAMES app on your PC to install this map.'}</div>
+      <h4 class="big" style="margin:22px 0 6px">Gift commands for TikFinity</h4>
+      <p style="color:var(--dim);font-size:14px;margin:0 0 10px">In TikFinity, make an action, choose <b>Minecraft command</b>, and paste one of these. Change the numbers to whatever you want.</p>
+      <div class="mccmds">${(g.commands||[]).map(([k,v])=>`<div class="mccmd"><b>${esc(k)}</b><code>${esc(v)}</code><button class="smallbtn" data-copycmd="${esc(v)}">Copy</button></div>`).join('')}</div>
+    </div>
+    <div class="side">
+      <div class="box">${connHTML()}</div>
+      <div class="box"><h4 class="big">About</h4><p style="color:var(--dim);font-size:14px">${esc(g.about||'')}</p>${rows(g.controls)}</div>
+    </div>
+  </div>`;
+  function rows(a){ return (a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join(''); }
+}
+async function mcInstall(which,btn){
+  const out=$('mcres'); if(!window.ivanApp||!window.ivanApp.mcInstall){ out.textContent='Update and restart EMPOWER GAMES, then try again.'; return; }
+  btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='Installing...'; out.className='mcres busy'; out.textContent='Installing the map into Minecraft. This can take a minute...';
+  try{ const r=await window.ivanApp.mcInstall(which); out.className='mcres '+(r.ok?'ok':'bad'); out.textContent=(r.log||'').trim()||(r.ok?'Done!':'Something went wrong.'); toast(r.ok?'Installed! Open the Minecraft Launcher.':'Install did not finish'); }
+  catch(e){ out.className='mcres bad'; out.textContent='Install did not finish: '+e.message; }
+  btn.disabled=false; btn.innerHTML=old;
+}
 function gamePage(g){
+  if(g.type==='minecraft') return mcPage(g);
   const rows=a=>(a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   return `<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${badge(g)}</div></div>
@@ -836,6 +881,7 @@ function whoosh(big){ try{ const A=whoosh.A||(whoosh.A=new (window.AudioContext|
   }catch(e){} }
 function play(id){
   const g=byId(id); if(!g||!ready(g)) return;
+  if(g.type==='minecraft'){ go('game-'+id); return; }
   markPlayed(id); launchFx(g);
   let w=null; try{ w=window.open(gameURL(g),'ivanonly_'+id,'width=1280,height=760'); }catch(e){}
   if(w){ gameWin=w; playing=id; toast('Game opened in its own window'); setTimeout(()=>ping(),1500); }
@@ -924,10 +970,12 @@ document.addEventListener('click',e=>{
   const am=e.target.closest('[data-actset]'); if(am&&curGame&&actIdx!==null){ const R=rulesOf(curGame), r=R[actIdx]; if(r){ r.action=am.dataset.actset; r.amount=startAmount(r.action); saveRules(curGame,R); redrawRules(); } $('actmenu').classList.remove('on'); actIdx=null; return; }
   if(!e.target.closest('#actmenu')) $('actmenu').classList.remove('on');
   const sw=e.target.closest('[data-swap]'); if(sw&&curGame){ openPick(+sw.dataset.swap); return; }
-  const t=e.target.closest('[data-go],[data-game],[data-play],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
+  const t=e.target.closest('[data-go],[data-game],[data-play],[data-mcinstall],[data-copycmd],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
   if(t.id==='retry'){ tries=0; liveConnect(); toast('Trying again...'); return; }
   if(t.id==='addb'){ $('addm').classList.toggle('on'); return; }
   if(t.dataset.play){ play(t.dataset.play); return; }
+  if(t.dataset.mcinstall){ mcInstall(t.dataset.mcinstall,t); return; }
+  if(t.dataset.copycmd){ (navigator.clipboard?navigator.clipboard.writeText(t.dataset.copycmd):Promise.reject()).then(()=>toast('Copied! Paste it into TikFinity.'),()=>toast(t.dataset.copycmd)); return; }
   if(t.dataset.here){ playHere(t.dataset.here); return; }
   if(t.dataset.copy){ const u=gameURL(byId(t.dataset.copy),'?autoupdate');
     (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copied. Paste it into an OBS browser source.'),()=>toast(u)); return; }
