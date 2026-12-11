@@ -18,10 +18,12 @@ $ELECTRON = '33.2.1'
 Write-Host ''
 Write-Host '  EMPOWER GAMES installer' -ForegroundColor Magenta
 Write-Host ''
+if ($env:EMPOWER_QUIET -eq '1') { $link = '' } else {
 Write-Host 'Where should EMPOWER GAMES open from?'
 Write-Host '  Press Enter to use this folder on your PC.'
 Write-Host '  Or paste your GitHub Pages link so updates you push show up by themselves.'
 $link = Read-Host 'Link'
+}
 if ([string]::IsNullOrWhiteSpace($link)) { $home2 = $root } else { $home2 = $link.Trim() }
 
 # remove old shortcuts from older versions
@@ -90,7 +92,7 @@ if (Test-Path $pins) { Get-ChildItem $pins -Filter *.lnk | ForEach-Object { $l=$
 try { ie4uinit.exe -show } catch {}
 Write-Host ''
 Write-Host 'Done! EMPOWER GAMES is on your desktop and in your Start menu.' -ForegroundColor Magenta
-Write-Host 'Do not move this folder, or run the installer again if you do.'
+if ($env:EMPOWER_QUIET -ne '1') { Write-Host 'Do not move this folder, or run the installer again if you do.' }
 Write-Host 'Running the installer again is quick, it only downloads the engine the first time.'
 Write-Host 'To pin it: right click the EMPOWER GAMES icon on your desktop, then "Show more options", then "Pin to taskbar".'
 Write-Host ''
