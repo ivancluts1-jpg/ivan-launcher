@@ -15,6 +15,7 @@
   const ownText=el=>{ for(const n of el.childNodes) if(n.nodeType===3&&n.nodeValue.trim()) return true; return false; };
   const check=el=>{
     if(el.closest&&el.closest('svg')) return; const tag=el.tagName; if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||tag==='OPTION'||tag==='SCRIPT'||tag==='STYLE') return;
+    if(el.closest&&el.closest('.eg-plain')) return;
     if(el.matches&&el.matches(BTN)){ el.classList.add('eg-big'); return; }
     if(!ownText(el)) return; const cs=getComputedStyle(el), px=parseFloat(cs.fontSize)||0;
     if(px>=22||/Lilita|Luckiest/i.test(cs.fontFamily)){

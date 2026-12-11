@@ -143,7 +143,7 @@ window.GAMES = [
   {
     id: 'mc-parkour',
     type: 'minecraft',
-    name: 'Parkour Climb',
+    name: 'Parkour Climb (Minecraft)',
     genre: 'Minecraft map',
     tags: ['Minecraft', '100 levels', 'TikFinity'],
     status: 'Ready',

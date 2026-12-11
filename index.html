@@ -78,7 +78,7 @@ h2::after{content:'';flex:1;height:1px;background:var(--line)}
 .play{display:inline-flex;align-items:center;gap:10px;background:var(--grad);color:#fff;font-weight:700;font-size:17px;padding:12px 26px;border-radius:12px;box-shadow:0 5px 0 #4c1d95;transition:transform .08s}
 .play:hover{transform:translateY(-2px)}.play:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
 .play svg{width:16px;height:16px}
-.buymc{background:linear-gradient(135deg,#4ade80,#15803d);box-shadow:0 5px 0 #14532d;margin-left:10px;text-decoration:none;font-size:15px;padding:10px 20px;opacity:.85}
+.buymc{font-family:Inter,'Segoe UI',Arial,sans-serif!important;font-weight:800;letter-spacing:.01em;color:#fff;text-shadow:0 1px 2px #0006;-webkit-text-stroke:0;background:linear-gradient(135deg,#4ade80,#15803d);box-shadow:0 5px 0 #14532d;margin-left:10px;text-decoration:none;font-size:15px;padding:10px 20px;opacity:.85}
 .buymc:active{box-shadow:0 2px 0 #14532d}.buymc.need{opacity:1;font-size:17px;padding:12px 26px;animation:buyp 1.6s ease-in-out infinite}
 @keyframes buyp{50%{transform:translateY(-2px) scale(1.04)}}
 .play[disabled]{background:#3a2f4f;color:var(--dim);box-shadow:none;cursor:not-allowed}
@@ -778,7 +778,7 @@ function mcPage(g){ setTimeout(mcCheckOwned,50);
   const gp=base.slice(base.indexOf('<div class="gp">'), base.indexOf('<div class="side">'));
   const banner=`<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
-    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button><a class="play buymc" id="buymc" href="${MC_BUY}" target="_blank" rel="noopener">Buy Minecraft</a></div></div></div>`;
+    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button><a class="play buymc eg-plain" id="buymc" href="${MC_BUY}" target="_blank" rel="noopener">Buy Minecraft</a></div></div></div>`;
   const on=mcOn(g);
   const side=`<div class="side">
       <div class="box"><div class="st"><h4 class="big">${ICONS.bolt} Minecraft</h4><span class="pill" id="mcpill">Checking</span></div>

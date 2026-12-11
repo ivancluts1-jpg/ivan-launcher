@@ -27,7 +27,7 @@
     if (el) return;
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'ivreset';
-    el.innerHTML = '<div class="p"></div><div class="w">SAVE?!</div><div class="n">60</div><div class="b"><i></i></div>';
+    el.innerHTML = '<div class="p"></div><div class="w">SAVE?!</div><div class="n">60s</div><div class="b"><i></i></div>';
     document.body.appendChild(el);
   }
   function rules() {
@@ -37,7 +37,7 @@
   function saveGift() { return rules().find(r => r.action === 'save' && r.type === 'gift') || null; }
   function saveGiftPicture(g) { g = g || saveGift(); return g ? (g.img || (window.giftPicture ? window.giftPicture(g.name) : '')) : ''; }
   let shownSave = null;
-  // shows the save gift: its picture and name. No picture? A gift box with the name. Always shown.
+  // shows the save gift's picture. No picture? A gift box. No words.
   function drawSave() {
     const g = saveGift(), key = g ? g.name + '|' + (g.img || '') : 'none'; if (key === shownSave) return; shownSave = key;
     const p = $('.p'); p.innerHTML = '';
@@ -46,7 +46,6 @@
     const img = saveGiftPicture(g);
     if (img) { const im = document.createElement('img'); im.alt = ''; im.src = img; im.onerror = () => { im.replaceWith(box()); }; p.appendChild(im); }
     else p.appendChild(box());
-    const n = document.createElement('div'); n.className = 'gn'; n.textContent = 'SEND ' + String(g.name).toUpperCase(); p.appendChild(n);
   }
   function tick() {
     const now = performance.now(), dt = Math.min(0.25, (now - last) / 1000); last = now;
@@ -54,7 +53,7 @@
     if (now - (tick.d || 0) > 1000) { tick.d = now; drawSave(); }
     if (opts.isPaused()) return;
     pending.left -= dt;
-    $('.n').textContent = Math.max(0, Math.ceil(pending.left));
+    $('.n').textContent = Math.max(0, Math.ceil(pending.left)) + 's';
     $('.b i').style.width = Math.max(0, 100 * pending.left / pending.total) + '%';
     if (pending.left <= 0) { const name = pending.name; pending = null; el.classList.remove('on'); try { opts.onReset(name); } catch (e) { console.warn(e); } }
   }
@@ -66,7 +65,7 @@
       const secs = Math.max(5, Math.min(300, !seconds || seconds < 5 ? 60 : seconds));
       pending = { left: secs, total: secs, name: name || 'someone' };
       clearTimeout(hideTimer); el.classList.remove('saved');
-      $('.w').textContent = 'SAVE?!'; $('.n').textContent = secs; $('.b i').style.width = '100%';
+      $('.w').textContent = 'SAVE?!'; $('.n').textContent = secs + 's'; $('.b i').style.width = '100%';
       shownSave = null; drawSave();
       el.classList.add('on'); return true;
     },
