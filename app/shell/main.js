@@ -209,6 +209,9 @@ ipcMain.handle('mc:giftpack', (_e, png) => {
     fs.mkdirSync(font, { recursive: true }); fs.mkdirSync(tex, { recursive: true });
     fs.writeFileSync(path.join(rp, 'pack.mcmeta'), JSON.stringify({ pack: { description: 'EMPOWER Parkour gift logos', min_format: 69, max_format: 999 } }, null, 2));
     fs.writeFileSync(path.join(font, 'gift.json'), JSON.stringify({ providers: [{ type: 'bitmap', file: 'empower:font/savegift.png', ascent: 14, height: 18, chars: ['\uE000'] }] }, null, 2));
+    const rows = Array(16).fill('\u0000'.repeat(16));
+    rows[2] = '\u0000!"#$%&\'()*+,-./'; rows[3] = '0123456789:;<=>?'; rows[4] = '@ABCDEFGHIJKLMNO'; rows[5] = 'PQRSTUVWXYZ[\\]^_'; rows[6] = '`abcdefghijklmno'; rows[7] = 'pqrstuvwxyz{|}~\u0000';
+    fs.writeFileSync(path.join(font, 'big.json'), JSON.stringify({ providers: [{ type: 'space', advances: { ' ': 7 } }, { type: 'bitmap', file: 'minecraft:font/ascii.png', ascent: 10, height: 12, chars: rows }] }, null, 2));
     fs.writeFileSync(path.join(tex, 'savegift.png'), Buffer.from(String(png || ''), 'base64'));
     const opt = path.join(gd, 'options.txt'), id = 'file/EMPOWER-Parkour';
     let lines = fs.existsSync(opt) ? fs.readFileSync(opt, 'utf8').split(/\r?\n/) : [];
