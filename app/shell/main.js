@@ -186,6 +186,36 @@ ipcMain.handle('mc:install', (_e, which) => new Promise(res => {
   execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps], { windowsHide: true, timeout: 10 * 60 * 1000, maxBuffer: 4 * 1024 * 1024 },
     (err, out, errOut) => res({ ok: !err, log: String(out || '') + (err && errOut ? '\n' + errOut : '') }));
 }));
+// the save gift's picture as a Minecraft font glyph, so the SAVE?! screen can show the gift logo
+ipcMain.handle('mc:fetch', async (_e, url) => {
+  try {
+    if (!/^https:\/\//.test(String(url || ''))) return null;
+    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36' } });
+    if (!r.ok) return null;
+    return Buffer.from(await r.arrayBuffer()).toString('base64');
+  } catch (e) { return null; }
+});
+ipcMain.handle('mc:giftpack', (_e, png) => {
+  try {
+    const gd = path.join(process.env.APPDATA || app.getPath('appData'), '.minecraft', 'empower', 'parkour');
+    const rp = path.join(gd, 'resourcepacks', 'EMPOWER-Parkour');
+    const font = path.join(rp, 'assets', 'empower', 'font'), tex = path.join(rp, 'assets', 'empower', 'textures', 'font');
+    fs.mkdirSync(font, { recursive: true }); fs.mkdirSync(tex, { recursive: true });
+    fs.writeFileSync(path.join(rp, 'pack.mcmeta'), JSON.stringify({ pack: { description: 'EMPOWER Parkour gift logos', min_format: 69, max_format: 999 } }, null, 2));
+    fs.writeFileSync(path.join(font, 'gift.json'), JSON.stringify({ providers: [{ type: 'bitmap', file: 'empower:font/savegift.png', ascent: 14, height: 18, chars: ['\uE000'] }] }, null, 2));
+    fs.writeFileSync(path.join(tex, 'savegift.png'), Buffer.from(String(png || ''), 'base64'));
+    const opt = path.join(gd, 'options.txt'), id = 'file/EMPOWER-Parkour';
+    let lines = fs.existsSync(opt) ? fs.readFileSync(opt, 'utf8').split(/\r?\n/) : [];
+    const i = lines.findIndex(l => l.startsWith('resourcePacks:'));
+    let packs = ['vanilla'];
+    if (i >= 0) { try { packs = JSON.parse(lines[i].slice(14)); } catch (e) {} }
+    if (!packs.includes(id)) packs.push(id);
+    const line = 'resourcePacks:' + JSON.stringify(packs);
+    if (i >= 0) lines[i] = line; else lines.unshift(line);
+    fs.writeFileSync(opt, lines.filter((l, k) => l || k < lines.length - 1).join('\n') + '\n');
+    return true;
+  } catch (e) { return false; }
+});
 async function autoCheck() {
   const info = await check();
   if (info.available && main) main.webContents.send('upd:available', info);

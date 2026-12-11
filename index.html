@@ -652,7 +652,7 @@ const fmt=n=>Number(n||0).toLocaleString('en-US');
 
 /* ---------- rules (what each gift does) ---------- */
 const rulesOf=g=>{ const r=LS.get('ivanonly.rules.'+g.id,null); return Array.isArray(r)?r:JSON.parse(JSON.stringify(g.rules||[])); };
-function saveRules(g,r){ LS.set('ivanonly.rules.'+g.id,r); post({cmd:'rules'}); }
+function saveRules(g,r){ LS.set('ivanonly.rules.'+g.id,r); post({cmd:'rules'}); if(g.type==='minecraft'){ const sg=r.find(x=>x.action==='save'&&x.type==='gift'), k=sg?sg.name:''; if(k!==LS.get('empower.mc.savegift.'+g.id,null)){ LS.set('empower.mc.savegift.'+g.id,k); clearTimeout(mcIconT); mcIconT=setTimeout(()=>mcGiftIcon(g).then(ok=>ok&&toast('New save gift logo! Restart Minecraft to see it.')),600); } } }
 const autoAct=(g,c)=>{ const a=g.actions||{}; for(const pick of (c>=1000?['save','reset','cash','levelup','remove']:c>=100?['levelup','remove','addtime']:c>=5?['leveldown','add','removetime']:['remove','addtime','helper'])) if(a[pick]) return pick; return Object.keys(a).find(k=>k!=='auto'&&k!=='none')||'none'; };
 function seenGift(name){ const n=String(name||'').toLowerCase(); return Object.values(seen).find(s=>String(s.name).toLowerCase()===n); }
 function commonImg(name){ const n=String(name||'').toLowerCase(); const a=ALLMAP.get(n); if(a&&a.img) return a.img; const c=COMMON.find(x=>x[0].toLowerCase()===n); return c?GIMG+c[2]+'.png':''; }
@@ -789,10 +789,21 @@ function mcPage(g){
 async function mcInstall(which,btn){
   const out=$('mcres'); if(!window.ivanApp||!window.ivanApp.mcInstall){ out.textContent='Update and restart EMPOWER GAMES, then try again.'; return; }
   btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='Installing...'; out.className='mcres busy'; out.textContent='Installing the map into Minecraft. This can take a minute...';
-  try{ const r=await window.ivanApp.mcInstall(which); out.className='mcres '+(r.ok?'ok':'bad'); out.textContent=(r.log||'').trim()||(r.ok?'Done!':'Something went wrong.'); toast(r.ok?'Installed! Open the Minecraft Launcher.':'Install did not finish'); }
+  try{ const r=await window.ivanApp.mcInstall(which); if(r.ok&&curGame) await mcGiftIcon(curGame); out.className='mcres '+(r.ok?'ok':'bad'); out.textContent=(r.log||'').trim()||(r.ok?'Done!':'Something went wrong.'); toast(r.ok?'Installed! Open the Minecraft Launcher.':'Install did not finish'); }
   catch(e){ out.className='mcres bad'; out.textContent='Install did not finish: '+e.message; }
   btn.disabled=false; btn.innerHTML=old;
 }
+// draws the save gift's logo and sends it to Minecraft (shows on the SAVE?! screen)
+async function mcGiftIcon(g){
+  if(!window.ivanApp||!window.ivanApp.mcGiftPack) return false;
+  const r=rulesOf(g).find(r=>r.action==='save'&&r.type==='gift'), url=r?(r.img||commonImg(r.name)||''):'';
+  const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+  let ok=false;
+  try{ if(url){ const b=await window.ivanApp.mcFetch(url); if(b){ const bin=Uint8Array.from(atob(b),ch=>ch.charCodeAt(0)); const bm=await createImageBitmap(new Blob([bin])); x.drawImage(bm,0,0,64,64); ok=true; } } }catch(e){}
+  if(!ok){ x.fillStyle='#8b5cf6'; x.fillRect(8,24,48,34); x.fillStyle='#a78bfa'; x.fillRect(4,16,56,12); x.fillStyle='#fde047'; x.fillRect(28,16,8,42); x.fillRect(18,6,10,10); x.fillRect(36,6,10,10); }
+  return window.ivanApp.mcGiftPack(c.toDataURL('image/png').split(',')[1]);
+}
+let mcIconT=null;
 function gamePage(g){
   if(g.type==='minecraft') return mcPage(g);
   return gamePageBase(g);
@@ -1077,7 +1088,7 @@ function helpHTML(){
 /* ---------- Minecraft maps: the app sends gifts in as commands ---------- */
 const MC_CMD={levelup:n=>[`function empower:up {n:${n}}`],leveldown:n=>[`function empower:down {n:${n}}`],
   punch:n=>Array(Math.min(5,n)).fill('function empower:punch'),punches:n=>[`function empower:punches {s:${n}}`],
-  reset:(n,c)=>[c&&c.g?`function empower:reset_g {s:${n},g:"${mcq(c.g).toUpperCase()}"}`:`function empower:reset {s:${n}}`],save:(n,c)=>[c&&c.w?`function empower:save_by {w:"${mcq(c.w)}"}`:'function empower:save']};
+  reset:n=>[`function empower:reset {s:${n}}`],save:(n,c)=>[c&&c.w?`function empower:save_by {w:"${mcq(c.w)}"}`:'function empower:save']};
 const mcq=t=>String(t||'').replace(/[\\"\n\r$]/g,'').slice(0,24);
 const mcStreaks={}; let mcLikeBank=0, mcLinked=null;
 const mcOn=g=>LS.get('empower.mc.on.'+g.id,true)!==false;
