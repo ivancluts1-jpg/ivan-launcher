@@ -1334,6 +1334,10 @@ function initFeat(){
   f.addEventListener('mouseleave',()=>{ paused=false; f.classList.remove('paused'); f.style.setProperty('--px','0px'); f.style.setProperty('--py','0px'); });
   f.addEventListener('pointermove',e=>{ if(RM) return; const r=f.getBoundingClientRect(), px=(e.clientX-r.left)/r.width-.5, py=(e.clientY-r.top)/r.height-.5; f.style.setProperty('--px',(-px*22).toFixed(1)+'px'); f.style.setProperty('--py',(-py*14).toFixed(1)+'px'); });
   T.forEach((t,k)=>t.addEventListener('click',e=>{ e.stopPropagation(); acc=0; show(k); }));
+  if(window.__featKey) removeEventListener('keydown',window.__featKey);
+  window.__featKey=e=>{ if(!document.body.contains(f)||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')) return;
+    if(e.key==='ArrowRight'){ acc=0; show(i+1); } else if(e.key==='ArrowLeft'){ acc=0; show(i-1); } };
+  addEventListener('keydown',window.__featKey);
   ftimer=setInterval(()=>{ const n=performance.now(); if(!paused&&!document.hidden) acc+=n-lt; lt=n; if(acc>=D){ acc=0; show(i+1); } if(!document.body.contains(f)) clearInterval(ftimer); },100);
 }
 // clock on the home page
