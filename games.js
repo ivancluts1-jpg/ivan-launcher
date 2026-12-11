@@ -155,7 +155,7 @@ window.GAMES = [
     actions: {
       levelup:   { label: 'LEVEL UP', tip: 'Skip ahead in the towers', num: 'levels', start: 1, desc: 'Sends you up. The number is how many levels.' },
       leveldown: { label: 'LEVEL DOWN', tip: 'Send you back down', num: 'levels', start: 1, desc: 'Sends you down. The number is how many levels.' },
-      punch:     { label: 'ARROW PUNCH', tip: 'An arrow knocks you off', num: 'punches', start: 1, desc: 'An enchanted arrow knocks you off. Lots of punches fast = MEGA punch: the walls open and you fly! The number is how many punches (up to 5).' },
+      punch:     { label: 'ARROW PUNCH', tip: 'An arrow knocks you off', num: 'punches', start: 1, desc: 'An enchanted arrow knocks you off. Spam lots of punches fast and you start flying and the walls open! The number is how many punches (up to 5).' },
       punches:   { label: 'PUNCHES ON', tip: 'Punches keep coming for a while', num: 'seconds', start: 20, desc: 'PUNCHES ON: you get punched every few seconds. The number is how many seconds.' },
       reset:     { label: 'RESET TO LEVEL 1', tip: 'Countdown, then back to level 1', num: 'seconds to save', start: 60, desc: 'Starts a SAVE countdown, then sends you back to level 1. The number is how many seconds.' },
       save:      { label: 'SAVE', tip: 'Stops a reset countdown', num: '', desc: 'Stops a reset that is counting down.' },
