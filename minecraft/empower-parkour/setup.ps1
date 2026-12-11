@@ -11,6 +11,8 @@ try {
   if (!(Test-Path $mc)) { throw 'Minecraft was not found. Open the Minecraft Launcher once, then run this again.' }
   $lp = Get-Process -Name 'MinecraftLauncher','Minecraft' -ErrorAction SilentlyContinue
   if ($lp) { Say 'Closing the Minecraft Launcher so the new profile can be added...' Yellow; $lp | Stop-Process -Force; Start-Sleep -Seconds 3 }
+  $game = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { ($_.Name -match '^javaw?\.exe$') -and ($_.CommandLine -like '*empower*parkour*') }
+  if ($game) { Say 'Closing the EMPOWER Minecraft game so it can be updated...' Yellow; $game | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }; Start-Sleep -Seconds 3 }
 
   $gd = Join-Path $mc 'empower\parkour'
   New-Item -ItemType Directory -Force -Path (Join-Path $gd 'mods'), (Join-Path $gd 'saves') | Out-Null
@@ -48,7 +50,7 @@ try {
 
   # 3) mods: TikFinity 2 (lets gifts reach Minecraft) and everything it needs
   $modsDir = Join-Path $gd 'mods'
-  Get-ChildItem $modsDir -Filter '*.jar' -ErrorAction SilentlyContinue | Remove-Item -Force
+  Get-ChildItem $modsDir -Filter '*.jar' -ErrorAction SilentlyContinue | ForEach-Object { $j = $_; try { Remove-Item $j.FullName -Force -ErrorAction Stop } catch { Rename-Item $j.FullName ($j.Name + '.old') -ErrorAction SilentlyContinue } }
   $seen = @{}
   function Get-Mod($proj) {
     if ($seen.ContainsKey($proj)) { return }
