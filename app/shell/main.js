@@ -212,6 +212,12 @@ ipcMain.handle('mc:giftpack', (_e, png) => {
     const rows = Array(16).fill('\u0000'.repeat(16));
     rows[2] = '\u0000!"#$%&\'()*+,-./'; rows[3] = '0123456789:;<=>?'; rows[4] = '@ABCDEFGHIJKLMNO'; rows[5] = 'PQRSTUVWXYZ[\\]^_'; rows[6] = '`abcdefghijklmno'; rows[7] = 'pqrstuvwxyz{|}~\u0000';
     fs.writeFileSync(path.join(font, 'big.json'), JSON.stringify({ providers: [{ type: 'space', advances: { ' ': 7 } }, { type: 'bitmap', file: 'minecraft:font/ascii.png', ascent: 10, height: 12, chars: rows }] }, null, 2));
+    fs.writeFileSync(path.join(font, 'huge.json'), JSON.stringify({ providers: [{ type: 'space', advances: { ' ': 14 } }, { type: 'bitmap', file: 'minecraft:font/ascii.png', ascent: 4, height: 24, chars: rows }] }, null, 2));
+    // see-through boss bars, so only the big LEVEL text shows
+    const bb = path.join(rp, 'assets', 'minecraft', 'textures', 'gui', 'sprites', 'boss_bar'); fs.mkdirSync(bb, { recursive: true });
+    const clear = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4XmNgYGBgAAAABQABGWkDzwAAAABJRU5ErkJggg==', 'base64');
+    for (const c of ['pink', 'blue', 'red', 'green', 'yellow', 'purple', 'white', 'notched_6', 'notched_10', 'notched_12', 'notched_20'])
+      for (const k of ['background', 'progress']) fs.writeFileSync(path.join(bb, c + '_' + k + '.png'), clear);
     fs.writeFileSync(path.join(tex, 'savegift.png'), Buffer.from(String(png || ''), 'base64'));
     const opt = path.join(gd, 'options.txt'), id = 'file/EMPOWER-Parkour';
     let lines = fs.existsSync(opt) ? fs.readFileSync(opt, 'utf8').split(/\r?\n/) : [];
