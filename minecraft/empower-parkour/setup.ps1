@@ -69,9 +69,16 @@ try {
   $found = 1
 
   # 4) launcher profile
+  $profPaths = @('launcher_profiles.json','launcher_profiles_microsoft_store.json') | ForEach-Object { Join-Path $mc $_ } | Where-Object { Test-Path $_ }
+  if (-not $profPaths) {
+    $pp0 = Join-Path $mc 'launcher_profiles.json'
+    [IO.File]::WriteAllText($pp0, '{"profiles":{},"settings":{},"version":3}', (New-Object System.Text.UTF8Encoding($false)))
+    $profPaths = @($pp0)
+  }
   foreach ($pp in $profPaths) {
     Copy-Item $pp "$pp.empower-backup" -Force
     $pj = Get-Content $pp -Raw | ConvertFrom-Json
+    if (-not $pj.profiles) { $pj | Add-Member -Force -NotePropertyName 'profiles' -NotePropertyValue ([pscustomobject]@{}) }
     $now = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
     $prof = [pscustomobject]@{ name='EMPOWER - 100 Level Climb'; type='custom'; lastVersionId=$id; gameDir=$gd; icon="data:image/png;base64,$ICON"; created=$now; lastUsed=$now }
     if ($pj.profiles.PSObject.Properties['empower-parkour']) { $pj.profiles.'empower-parkour' = $prof }
