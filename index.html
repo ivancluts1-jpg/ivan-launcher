@@ -78,6 +78,9 @@ h2::after{content:'';flex:1;height:1px;background:var(--line)}
 .play{display:inline-flex;align-items:center;gap:10px;background:var(--grad);color:#fff;font-weight:700;font-size:17px;padding:12px 26px;border-radius:12px;box-shadow:0 5px 0 #4c1d95;transition:transform .08s}
 .play:hover{transform:translateY(-2px)}.play:active{transform:translateY(3px);box-shadow:0 2px 0 #4c1d95}
 .play svg{width:16px;height:16px}
+.buymc{background:linear-gradient(135deg,#4ade80,#15803d);box-shadow:0 5px 0 #14532d;margin-left:10px;text-decoration:none;font-size:15px;padding:10px 20px;opacity:.85}
+.buymc:active{box-shadow:0 2px 0 #14532d}.buymc.need{opacity:1;font-size:17px;padding:12px 26px;animation:buyp 1.6s ease-in-out infinite}
+@keyframes buyp{50%{transform:translateY(-2px) scale(1.04)}}
 .play[disabled]{background:#3a2f4f;color:var(--dim);box-shadow:none;cursor:not-allowed}
 .ghost{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff0d;font-weight:500}
 .ghost:hover{background:#ffffff1a}
@@ -765,13 +768,17 @@ function connHTML(){
    <div class="lv" id="feedlist">${feedHTML()}</div>`;
 }
 function feedHTML(){ return liveFeed.length?liveFeed.map(t=>`<div>${t}</div>`).join(''):'<div>Live events show up here when TikFinity sends them.</div>'; }
-function mcPage(g){
+const MC_BUY='https://www.minecraft.net/en-us/store/minecraft-java-bedrock-edition-pc';
+function mcCheckOwned(){ if(!window.ivanApp||!window.ivanApp.mcHas) return; window.ivanApp.mcHas().then(has=>{ const b=$('buymc'), out=$('mcres'); if(!b) return;
+  b.classList.toggle('need',!has); b.textContent=has?'Buy Minecraft':'Get Minecraft first';
+  if(!has&&out&&!out.textContent.trim()){ out.className='mcres bad'; out.textContent='Minecraft is not on this PC yet. Click "Get Minecraft first" to buy it (Java & Bedrock for PC), install it, open it once, then come back and click Install to Minecraft.'; } }).catch(()=>{}); }
+function mcPage(g){ setTimeout(mcCheckOwned,50);
   const app=!!(window.ivanApp&&window.ivanApp.mcInstall);
   const base=gamePageBase(g);
   const gp=base.slice(base.indexOf('<div class="gp">'), base.indexOf('<div class="side">'));
   const banner=`<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
-    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button></div></div></div>`;
+    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button><a class="play buymc" id="buymc" href="${MC_BUY}" target="_blank" rel="noopener">Buy Minecraft</a></div></div></div>`;
   const on=mcOn(g);
   const side=`<div class="side">
       <div class="box"><div class="st"><h4 class="big">${ICONS.bolt} Minecraft</h4><span class="pill" id="mcpill">Checking</span></div>

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('ivanApp', {
   mcExec: (cmds) => ipcRenderer.invoke('mc:exec', cmds),
   mcFetch: (url) => ipcRenderer.invoke('mc:fetch', url),
   mcGiftPack: (png) => ipcRenderer.invoke('mc:giftpack', png),
+  mcHas: () => ipcRenderer.invoke('mc:has'),
   mcPing: () => ipcRenderer.invoke('mc:ping'),
   onUpdate: (cb) => ipcRenderer.on('upd:available', (_e, info) => cb(info))
 });

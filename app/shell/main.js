@@ -187,6 +187,12 @@ ipcMain.handle('mc:install', (_e, which) => new Promise(res => {
     (err, out, errOut) => res({ ok: !err, log: String(out || '') + (err && errOut ? '\n' + errOut : '') }));
 }));
 // the save gift's picture as a Minecraft font glyph, so the SAVE?! screen can show the gift logo
+ipcMain.handle('mc:has', () => {
+  const pf86 = process.env['ProgramFiles(x86)'] || '', pf = process.env.ProgramFiles || '';
+  const spots = [path.join(process.env.APPDATA || '', '.minecraft', 'launcher_profiles.json'), path.join(process.env.APPDATA || '', '.minecraft', 'launcher_profiles_microsoft_store.json'),
+    path.join(pf86, 'Minecraft Launcher', 'MinecraftLauncher.exe'), path.join(pf, 'Minecraft Launcher', 'MinecraftLauncher.exe'), 'C:\\XboxGames\\Minecraft Launcher\\Content\\Minecraft.exe'];
+  return spots.some(f => { try { return f && fs.existsSync(f); } catch (e) { return false; } });
+});
 ipcMain.handle('mc:fetch', async (_e, url) => {
   try {
     if (!/^https:\/\//.test(String(url || ''))) return null;
