@@ -32,46 +32,39 @@ try {
   }
   Remove-Item $tmp -Recurse -Force
 
-  # 2) Fabric 1.21.10 (uses the one you already have if it is there)
-  $ver = Get-ChildItem (Join-Path $mc 'versions') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'fabric-loader-*-1.21.10' } | Sort-Object Name -Descending | Select-Object -First 1
+  # 2) Fabric for Minecraft 26.2 (the TikFinity 2 mod is made for this version)
+  $GV = '26.2'
+  $ver = Get-ChildItem (Join-Path $mc 'versions') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like "fabric-loader-*-$GV" } | Sort-Object Name -Descending | Select-Object -First 1
   if ($ver) { $id = $ver.Name } else {
-    Say 'Getting Fabric for 1.21.10...'
-    $loaders = Invoke-RestMethod 'https://meta.fabricmc.net/v2/versions/loader/1.21.10'
+    Say "Getting Fabric for Minecraft $GV..."
+    $loaders = Invoke-RestMethod "https://meta.fabricmc.net/v2/versions/loader/$GV"
     $lv = ($loaders | Where-Object { $_.loader.stable } | Select-Object -First 1).loader.version
-    $id = "fabric-loader-$lv-1.21.10"
+    if (-not $lv) { $lv = ($loaders | Select-Object -First 1).loader.version }
+    $id = "fabric-loader-$lv-$GV"
     $vd = Join-Path $mc "versions\$id"; New-Item -ItemType Directory -Force -Path $vd | Out-Null
-    Invoke-WebRequest -UseBasicParsing "https://meta.fabricmc.net/v2/versions/loader/1.21.10/$lv/profile/json" -OutFile (Join-Path $vd "$id.json")
+    Invoke-WebRequest -UseBasicParsing "https://meta.fabricmc.net/v2/versions/loader/$GV/$lv/profile/json" -OutFile (Join-Path $vd "$id.json")
   }
   Say "  Using $id"
 
-  # 3) mods: Fabric API + your TikFinity mod
+  # 3) mods: TikFinity 2 (lets gifts reach Minecraft) and everything it needs
   $modsDir = Join-Path $gd 'mods'
-  if (-not (Get-ChildItem $modsDir -Filter 'fabric-api*.jar' -ErrorAction SilentlyContinue)) {
-    Say 'Getting Fabric API...'
-    $q = 'https://api.modrinth.com/v2/project/fabric-api/version?game_versions=%5B%221.21.10%22%5D&loaders=%5B%22fabric%22%5D'
+  Get-ChildItem $modsDir -Filter '*.jar' -ErrorAction SilentlyContinue | Remove-Item -Force
+  $seen = @{}
+  function Get-Mod($proj) {
+    if ($seen.ContainsKey($proj)) { return }
+    $seen[$proj] = $true
+    $q = "https://api.modrinth.com/v2/project/$proj/version?game_versions=%5B%22$GV%22%5D&loaders=%5B%22fabric%22%5D"
     $v = (Invoke-RestMethod $q) | Select-Object -First 1
+    if (-not $v) { throw "Could not find the $proj mod for Minecraft $GV." }
     $file = $v.files | Where-Object { $_.primary } | Select-Object -First 1
     if (-not $file) { $file = $v.files[0] }
     Invoke-WebRequest -UseBasicParsing $file.url -OutFile (Join-Path $modsDir $file.filename)
+    Say "  Added mod: $($file.filename)"
+    foreach ($dep in $v.dependencies) { if ($dep.dependency_type -eq 'required' -and $dep.project_id) { Get-Mod $dep.project_id } }
   }
-  $profPaths = @('launcher_profiles.json','launcher_profiles_microsoft_store.json') | ForEach-Object { Join-Path $mc $_ } | Where-Object { Test-Path $_ }
-  $dirs = @($mc)
-  foreach ($pp in $profPaths) {
-    $pj = Get-Content $pp -Raw | ConvertFrom-Json
-    foreach ($pr in $pj.profiles.PSObject.Properties) {
-      $p = $pr.Value
-      if ($p.gameDir -and ("$($p.lastVersionId)" -like '*1.21.10*')) { $dirs += $p.gameDir }
-    }
-  }
-  $found = 0
-  foreach ($d in ($dirs | Select-Object -Unique)) {
-    $md = Join-Path $d 'mods'
-    if ($md -eq $modsDir -or -not (Test-Path $md)) { continue }
-    Get-ChildItem $md -Filter '*.jar' | Where-Object { $_.Name -match 'tik' } | ForEach-Object {
-      Copy-Item $_.FullName (Join-Path $modsDir $_.Name) -Force; $found++
-      Say "  Copied TikFinity mod: $($_.Name)" Green
-    }
-  }
+  Say 'Getting the TikFinity mod...'
+  Get-Mod 'tikfinity2'
+  $found = 1
 
   # 4) launcher profile
   foreach ($pp in $profPaths) {
@@ -95,7 +88,6 @@ try {
   foreach ($t in $tries) { if (-not $opened -and $t -and (Test-Path $t)) { Start-Process $t; $opened = $true } }
   if (-not $opened) { try { Start-Process 'explorer.exe' 'shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft'; $opened = $true } catch {} }
   if ($opened) { Say 'Opening the Minecraft Launcher for you...' }
-  if ($found -eq 0) { Say ''; Say 'Note: no TikFinity mod was found on this PC. Gifts need the TikFinity connector mod in:' Yellow; Say "  $modsDir" Yellow }
 } catch {
   Say ''
   Say ('Setup did not finish: ' + $_.Exception.Message) Yellow

@@ -151,7 +151,7 @@ window.GAMES = [
     cover: 'minecraft/empower-parkour/cover.jpg',
     installer: 'empower-parkour',
     about: 'A Minecraft parkour map: climb 10 towers, 10 levels each, through 10 biomes from Forest to The End. Fall and you have to climb back up yourself. Viewers can level you up or down, punch you, and start a RESET countdown.',
-    controls: [['Minecraft', 'Java 1.21.10 with Fabric'], ['Space', 'Jump'], ['Ctrl', 'Sprint'], ['Fall', 'Climb back up yourself']],
+    controls: [['Minecraft', 'Java 26.2 with Fabric (installed for you)'], ['Space', 'Jump'], ['Ctrl', 'Sprint'], ['Fall', 'Climb back up yourself']],
     actions: {
       levelup:   { label: 'LEVEL UP', tip: 'Skip ahead in the towers', num: 'levels', start: 1, desc: 'Sends you up. The number is how many levels.' },
       leveldown: { label: 'LEVEL DOWN', tip: 'Send you back down', num: 'levels', start: 1, desc: 'Sends you down. The number is how many levels.' },
