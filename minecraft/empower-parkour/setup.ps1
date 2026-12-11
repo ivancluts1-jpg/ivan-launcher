@@ -90,6 +90,11 @@ try {
   Say '1. Open the Minecraft Launcher.'
   Say '2. Next to the Play button, pick "EMPOWER - 100 Level Climb".'
   Say '3. Click Play, then Singleplayer, then "EMPOWER Parkour".'
+  $opened = $false
+  $tries = @((Join-Path ${env:ProgramFiles(x86)} 'Minecraft Launcher\MinecraftLauncher.exe'), (Join-Path $env:ProgramFiles 'Minecraft Launcher\MinecraftLauncher.exe'), 'C:\XboxGames\Minecraft Launcher\Content\Minecraft.exe')
+  foreach ($t in $tries) { if (-not $opened -and $t -and (Test-Path $t)) { Start-Process $t; $opened = $true } }
+  if (-not $opened) { try { Start-Process 'explorer.exe' 'shell:AppsFolder\Microsoft.4297127D64EC6_8wekyb3d8bbwe!Minecraft'; $opened = $true } catch {} }
+  if ($opened) { Say 'Opening the Minecraft Launcher for you...' }
   if ($found -eq 0) { Say ''; Say 'Note: no TikFinity mod was found on this PC. Gifts need the TikFinity connector mod in:' Yellow; Say "  $modsDir" Yellow }
 } catch {
   Say ''

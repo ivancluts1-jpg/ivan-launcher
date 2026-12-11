@@ -235,17 +235,32 @@ ol.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;bo
 .actbtn small{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .actbtn svg{color:var(--dim);flex:none}
 .rc .unit{min-width:0}
-#actmenu{position:fixed;z-index:90;display:none;width:340px;max-height:min(460px,70vh);overflow:auto;background:var(--card2);border:1px solid #c084fc66;border-radius:14px;padding:8px;box-shadow:0 20px 50px #000c}
-#actmenu.on{display:block}
+#actmenu{position:fixed;z-index:90;display:block;opacity:0;visibility:hidden;transform:translateY(-6px) scale(.98);transform-origin:top left;transition:opacity .18s ease,transform .24s cubic-bezier(.2,1,.3,1),visibility 0s .24s;width:340px;max-height:min(460px,70vh);overflow:auto;background:var(--card2);border:1px solid #c084fc66;border-radius:14px;padding:8px;box-shadow:0 20px 50px #000c}
+#actmenu.on{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .24s cubic-bezier(.2,1,.3,1)}
 #actmenu .am-h{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--dim);padding:6px 8px 8px}
-#actmenu button{display:grid;width:100%;text-align:left;padding:9px 10px;border-radius:10px;line-height:1.25}
+#actmenu button{display:grid;width:100%;text-align:left;padding:9px 10px;border-radius:10px;line-height:1.25;transition:background .15s,transform .15s,box-shadow .15s}
+#actmenu button:active{transform:scale(.98)}
+#actmenu.on button{animation:amIn .28s cubic-bezier(.2,1,.3,1) both}
+#actmenu.on button:nth-child(2){animation-delay:.02s}#actmenu.on button:nth-child(3){animation-delay:.04s}#actmenu.on button:nth-child(4){animation-delay:.06s}#actmenu.on button:nth-child(5){animation-delay:.08s}#actmenu.on button:nth-child(n+6){animation-delay:.1s}
+@keyframes amIn{from{opacity:0;transform:translateY(4px)}}
 #actmenu button:hover{background:#a855f722}
 #actmenu button.on{background:#a855f733;box-shadow:inset 3px 0 0 #d8b4fe}
 #actmenu button b{font-size:14px;letter-spacing:.04em}
 #actmenu button small{font-size:12px;color:var(--dim)}
 /* gift picker */
 #pick{position:fixed;inset:0;background:#000a;z-index:80;display:none;place-items:center;padding:20px}
-#pick.on{display:grid}
+#pick.on{display:grid;animation:pkIn .22s ease both}
+#pick.on .pb2{animation:pkBox .3s cubic-bezier(.2,1,.3,1) both}
+#pick.closing{animation:pkOut .22s ease both}
+#pick.closing .pb2{animation:pkBoxOut .22s ease both}
+@keyframes pkIn{from{opacity:0}}@keyframes pkOut{to{opacity:0}}
+@keyframes pkBox{from{opacity:0;transform:translateY(14px) scale(.97)}}@keyframes pkBoxOut{to{opacity:0;transform:translateY(10px) scale(.97)}}
+.rule.justset{animation:rowSet 1.1s ease}
+@keyframes rowSet{0%{background:#a855f744;box-shadow:inset 3px 0 0 #d8b4fe}100%{background:#150e24}}
+.mctog{display:flex;align-items:center;gap:10px;margin:10px 0 4px;cursor:pointer;font-weight:600}
+.mctog input{display:none}.mctog i{width:40px;height:22px;border-radius:99px;background:#2a2140;position:relative;transition:background .2s}
+.mctog i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.2,1,.3,1)}
+.mctog input:checked+i{background:#a855f7}.mctog input:checked+i::after{transform:translateX(18px)}
 #pick .pb2{background:var(--card);border:1px solid var(--line);border-radius:18px;width:min(920px,100%);max-height:85vh;display:flex;flex-direction:column;overflow:hidden}
 #pick header{padding:18px 18px 10px;display:grid;gap:10px}
 #pick header div{display:flex;justify-content:space-between;align-items:center}
@@ -723,9 +738,9 @@ function ruleRow(g,r,i){
   if(r.type==='chat') extra=`<input class="cmd" value="${esc(r.command||'!cut')}" data-ri="${i}" data-f="command" aria-label="Chat command">`;
   const amt=(r.action==='none'||r.action==='auto'||r.action==='save'||r.action==='explode'||r.action==='drop')?'':`<input type="number" min="1" value="${+r.amount||1}" data-ri="${i}" data-f="amount" aria-label="${esc(act.num||'Number')}"><span class="lb unit">${esc(act.num||'')}</span>`;
   const swap=isGift?`<button class="swap" data-swap="${i}" title="Click to pick a different gift">${icon}<span class="sw">Change</span></button>`:icon;
-  return `<div class="rule">${swap}<div class="rt">${isGift?`<button class="swapn" data-swap="${i}" title="Click to pick a different gift"><b>${title}</b> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:`<b>${title}</b>`}<span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
+  return `<div class="rule" data-row="${i}">${swap}<div class="rt">${isGift?`<button class="swapn" data-swap="${i}" title="Click to pick a different gift"><b>${title}</b> <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>`:`<b>${title}</b>`}<span class="meta">${meta}</span><p>${esc(act.label)}. ${esc(act.desc)}</p></div>
    <div class="rc">${extra}<button class="actbtn" data-actpick="${i}" title="Pick what this gift does"><span><b>${esc(act.label)}</b><small>${esc(act.tip||'')}</small></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button>${amt}
-   <button class="ib" data-test="${i}" ${running===g.id?'':'disabled'} title="${running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
+   <button class="ib" data-test="${i}" ${(running===g.id||g.type==='minecraft')?'':'disabled'} title="${g.type==='minecraft'?'Test it in Minecraft':running===g.id?'Test it in the game':'Press Play first to test'}">${ICONS.play}</button>
    <button class="ib" data-del="${i}" title="Remove">${ICONS.trash}</button></div></div>`;
 }
 function rulesHTML(g){
@@ -752,29 +767,24 @@ function connHTML(){
 function feedHTML(){ return liveFeed.length?liveFeed.map(t=>`<div>${t}</div>`).join(''):'<div>Live events show up here when TikFinity sends them.</div>'; }
 function mcPage(g){
   const app=!!(window.ivanApp&&window.ivanApp.mcInstall);
-  return `<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
+  const base=gamePageBase(g);
+  const gp=base.slice(base.indexOf('<div class="gp">'), base.indexOf('<div class="side">'));
+  const banner=`<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>
-    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button></div></div></div>
-  <div class="gp">
-    <div class="box">
-      <h4 class="big" style="margin:0 0 6px">How to play</h4>
-      <div class="mcsteps">
-        <div><b class="big">1</b><span>Click <b>Install to Minecraft</b>. It takes about a minute. It closes the Minecraft Launcher while it works.</span></div>
-        <div><b class="big">2</b><span>Open the Minecraft Launcher. Next to the Play button, pick <b>EMPOWER - 100 Level Climb</b>.</span></div>
-        <div><b class="big">3</b><span>Click Play, then <b>Singleplayer</b>, then <b>EMPOWER Parkour</b>. The first time it builds the towers in about 10 seconds.</span></div>
-        <div><b class="big">4</b><span>In TikFinity, open <b>Setup</b>, then <b>Minecraft Connection</b>: host <b>127.0.0.1</b>, port <b>4567</b>, and your exact Minecraft name.</span></div>
-      </div>
-      <div id="mcres" class="mcres">${app?'':'Open the EMPOWER GAMES app on your PC to install this map.'}</div>
-      <h4 class="big" style="margin:22px 0 6px">Gift commands for TikFinity</h4>
-      <p style="color:var(--dim);font-size:14px;margin:0 0 10px">In TikFinity, make an action, choose <b>Minecraft command</b>, and paste one of these. Change the numbers to whatever you want.</p>
-      <div class="mccmds">${(g.commands||[]).map(([k,v])=>`<div class="mccmd"><b>${esc(k)}</b><code>${esc(v)}</code><button class="smallbtn" data-copycmd="${esc(v)}">Copy</button></div>`).join('')}</div>
-    </div>
-    <div class="side">
+    <div class="btns"><button class="play" data-mcinstall="${esc(g.installer)}" ${app?'':'disabled'}>${PLAY_ICON} Install to Minecraft</button></div></div></div>`;
+  const on=mcOn(g);
+  const side=`<div class="side">
+      <div class="box"><div class="st"><h4 class="big">${ICONS.bolt} Minecraft</h4><span class="pill" id="mcpill">Checking</span></div>
+        <label class="mctog"><input type="checkbox" id="mcon" ${on?'checked':''}><i></i><span>Send gifts to Minecraft</span></label>
+        <div class="mcsteps">
+          <div><b class="big">1</b><span>Click <b>Install to Minecraft</b>. When it is done, the Minecraft Launcher opens by itself.</span></div>
+          <div><b class="big">2</b><span>Pick <b>EMPOWER - 100 Level Climb</b> next to Play, click Play, then <b>Singleplayer</b> and <b>EMPOWER Parkour</b>.</span></div>
+          <div><b class="big">3</b><span>Keep this app open while you stream. Gifts on the left go straight into Minecraft.</span></div>
+        </div>
+        <div id="mcres" class="mcres">${app?'':'Open the EMPOWER GAMES app on your PC to install this map.'}</div></div>
       <div class="box">${connHTML()}</div>
-      <div class="box"><h4 class="big">About</h4><p style="color:var(--dim);font-size:14px">${esc(g.about||'')}</p>${rows(g.controls)}</div>
-    </div>
-  </div>`;
-  function rows(a){ return (a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join(''); }
+    </div>`;
+  return banner+gp+side+'</div>';
 }
 async function mcInstall(which,btn){
   const out=$('mcres'); if(!window.ivanApp||!window.ivanApp.mcInstall){ out.textContent='Update and restart EMPOWER GAMES, then try again.'; return; }
@@ -785,6 +795,9 @@ async function mcInstall(which,btn){
 }
 function gamePage(g){
   if(g.type==='minecraft') return mcPage(g);
+  return gamePageBase(g);
+}
+function gamePageBase(g){
   const rows=a=>(a||[]).map(([k,v])=>`<div class="kv"><b>${esc(k)}</b><span>${esc(v)}</span></div>`).join('');
   return `<div class="banner" style="background-image:url('${esc(g.cover)}');min-height:250px"><div class="in">
     <div><h1 class="big">${esc(g.name)}</h1><div class="tags"><span class="tag">${esc(g.genre||'Game')}</span>${(g.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${badge(g)}</div></div>
@@ -912,6 +925,8 @@ function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on')
 
 /* ---------- gift picker ---------- */
 let swapIdx=null;
+function closePick(){ const p=$('pick'); if(!p.classList.contains('on')) return; p.classList.add('closing'); setTimeout(()=>{ p.classList.remove('on','closing'); },230); }
+function flashRow(i){ requestAnimationFrame(()=>{ const el=document.querySelector(`.rule[data-row="${i}"]`); if(!el) return; el.classList.remove('justset'); void el.offsetWidth; el.classList.add('justset'); el.scrollIntoView({block:'nearest',behavior:'smooth'}); }); }
 function openPick(idx){ swapIdx=(typeof idx==='number')?idx:null; $('pickT').textContent=swapIdx===null?'Add a gift':'Change gift to...'; if(window.ivanApp&&window.ivanApp.gifts&&ALLG.length<100) window.ivanApp.gifts(true).then(r=>setAll(r&&r.gifts)).catch(()=>{}); $('pick').classList.add('on'); $('pq').value=''; renderPick(); setTimeout(()=>$('pq').focus(),30); }
 function renderPick(){
   if(!curGame) return;
@@ -941,10 +956,10 @@ $('pick').addEventListener('click',e=>{
     const r=R[swapIdx], dup=R.findIndex((x,j)=>j!==swapIdx&&x.type==='gift'&&String(x.name).toLowerCase()===name.toLowerCase());
     if(dup>=0){ toast(name+' is already on the list. Change that one or remove it first.'); return; }
     const old=r.name; r.name=name; r.coins=coins; r.giftId=b.dataset.gid||undefined; r.img=b.dataset.img||commonImg(name)||undefined;
-    saveRules(curGame,R); redrawRules(); $('pick').classList.remove('on'); swapIdx=null; toast(old+' changed to '+name); return; }
+    saveRules(curGame,R); redrawRules(); closePick(); flashRow(swapIdx); swapIdx=null; toast(old+' changed to '+name); return; }
   if(R.some(r=>r.type==='gift'&&String(r.name).toLowerCase()===name.toLowerCase())){ toast(name+' is already on the list'); return; }
   R.push({type:'gift',name,coins,giftId:b.dataset.gid||undefined,img:b.dataset.img||commonImg(name)||undefined,action:autoAct(curGame,coins),amount:1});
-  saveRules(curGame,R); redrawRules(); renderPick(); toast(name+' added');
+  saveRules(curGame,R); redrawRules(); closePick(); flashRow(R.length-1); toast(name+' added');
 });
 
 /* ---------- what each gift does: simple menu ---------- */
@@ -967,7 +982,7 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.addbtn')) $('addm')?.classList.remove('on');
   if(e.target.closest('[data-gohome]')){ go('home'); setTimeout(()=>{ const c=document.querySelector('#homeconn .hc'); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); c.classList.add('flash'); } },120); return; }
   const ap=e.target.closest('[data-actpick]'); if(ap&&curGame){ openActMenu(ap,+ap.dataset.actpick); return; }
-  const am=e.target.closest('[data-actset]'); if(am&&curGame&&actIdx!==null){ const R=rulesOf(curGame), r=R[actIdx]; if(r){ r.action=am.dataset.actset; r.amount=startAmount(r.action); saveRules(curGame,R); redrawRules(); } $('actmenu').classList.remove('on'); actIdx=null; return; }
+  const am=e.target.closest('[data-actset]'); if(am&&curGame&&actIdx!==null){ const R=rulesOf(curGame), r=R[actIdx]; if(r){ r.action=am.dataset.actset; r.amount=startAmount(r.action); saveRules(curGame,R); redrawRules(); flashRow(actIdx); } $('actmenu').classList.remove('on'); actIdx=null; return; }
   if(!e.target.closest('#actmenu')) $('actmenu').classList.remove('on');
   const sw=e.target.closest('[data-swap]'); if(sw&&curGame){ openPick(+sw.dataset.swap); return; }
   const t=e.target.closest('[data-go],[data-game],[data-play],[data-mcinstall],[data-copycmd],[data-here],[data-copy],[data-test],[data-del],[data-add],[data-startover],#addb,#retry'); if(!t) return;
@@ -990,6 +1005,7 @@ document.addEventListener('click',e=>{
     R.push(r); saveRules(curGame,R); redrawRules(); return;
   }
   if(t.dataset.test!==undefined&&curGame){
+    if(curGame.type==='minecraft'){ const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return; mcAct(r.action,+r.amount||1).then(ok=>toast(ok?'Sent to Minecraft!':'Minecraft is not open yet. Open the EMPOWER Parkour world first.')); return; }
     if(running!==curGame.id){ toast('Press Play first, then test'); return; }
     const r=rulesOf(curGame)[+t.dataset.test]; if(!r) return;
     const who={nickname:'TestViewer',uniqueId:'testviewer'};
@@ -1058,7 +1074,51 @@ function helpHTML(){
    <div class="step"><span class="n big">4</span><div><b>Check the address</b><p>EMPOWER GAMES tries <b>${addrs().map(esc).join('</b> and <b>')}</b>. Last try: <b>${esc(lastTry)}</b>. If you changed the port in TikFinity, put the new one in the TikFinity box on a game page.</p></div></div>
   </div><button class="play" style="margin-top:18px" id="retry">Try again</button>`;
 }
+/* ---------- Minecraft maps: the app sends gifts in as commands ---------- */
+const MC_CMD={levelup:n=>[`function empower:up {n:${n}}`],leveldown:n=>[`function empower:down {n:${n}}`],
+  punch:n=>Array(Math.min(5,n)).fill('function empower:punch'),punches:n=>[`function empower:punches {s:${n}}`],
+  reset:n=>[`function empower:reset {s:${n}}`],save:()=>['function empower:save']};
+const mcStreaks={}; let mcLikeBank=0, mcLinked=null;
+const mcOn=g=>LS.get('empower.mc.on.'+g.id,true)!==false;
+function mcSetPill(ok){ mcLinked=ok; const p=$('mcpill'); if(p){ p.textContent=ok?'Minecraft connected':'Open the world'; p.classList.toggle('ok',!!ok); } }
+async function mcSend(cmds){
+  if(!cmds.length) return false;
+  if(window.ivanApp&&window.ivanApp.mcExec){ try{ const r=await window.ivanApp.mcExec(cmds); mcSetPill(r.ok); return r.ok; }catch(e){ return false; } }
+  for(const c of cmds) fetch('http://127.0.0.1:4567/v1/server/exec',{method:'POST',mode:'no-cors',body:new URLSearchParams({command:c})}).catch(()=>{});
+  return true;
+}
+function mcAct(action,amount){ const f=MC_CMD[action]; if(!f) return Promise.resolve(false); return mcSend(f(Math.max(1,Math.round(+amount||1)))); }
+function mcLive(msg,only){
+  const ev=msg.event||msg.type, d=msg.data||msg;
+  for(const g of GAMES.filter(x=>x.type==='minecraft'&&(only?x===only:mcOn(x)))){
+    const R=rulesOf(g);
+    if(ev==='gift'){
+      const key=g.id+'|'+(d.uniqueId||d.nickname||'')+'|'+(d.giftId||d.giftName), rc=d.repeatCount||1; let add=rc;
+      if(d.giftType===1){ const prev=mcStreaks[key]||0; add=Math.max(0,rc-prev); mcStreaks[key]=d.repeatEnd?0:rc; }
+      if(!add) continue;
+      const gn=String(d.giftName||'').toLowerCase();
+      let r=R.find(r=>r.type==='gift'&&((r.giftId&&d.giftId&&String(r.giftId)===String(d.giftId))||String(r.name||'').toLowerCase()===gn));
+      if(!r) r=R.find(r=>r.type==='othergift');
+      if(!r||r.action==='none'||r.action==='auto') continue;
+      mcAct(r.action,(+r.amount||1)*(r.action==='reset'||r.action==='punches'?1:add));
+    } else if(ev==='like'){
+      const r=R.find(r=>r.type==='like'); if(!r||r.action==='none') continue;
+      mcLikeBank+=d.likeCount||1; const every=Math.max(1,+r.every||100); let k=0;
+      while(mcLikeBank>=every&&k<20){ mcLikeBank-=every; k++; }
+      if(k) mcAct(r.action,(+r.amount||1)*k);
+    } else if(ev==='follow'||ev==='share'||ev==='subscribe'){
+      const r=R.find(r=>r.type===ev); if(r&&r.action!=='none') mcAct(r.action,+r.amount||1);
+    } else if(ev==='chat'){
+      const c=String(d.comment||'').trim().toLowerCase();
+      for(const r of R) if(r.type==='chat'&&r.command&&r.action!=='none'&&c.startsWith(String(r.command).toLowerCase())){ mcAct(r.action,+r.amount||1); break; }
+    }
+  }
+}
+setInterval(()=>{ if(!curGame||curGame.type!=='minecraft'||!$('mcpill')) return;
+  if(window.ivanApp&&window.ivanApp.mcPing) window.ivanApp.mcPing().then(mcSetPill).catch(()=>{}); else mcSetPill(null); },3000);
+document.addEventListener('change',e=>{ if(e.target.id==='mcon'&&curGame){ LS.set('empower.mc.on.'+curGame.id,e.target.checked); toast(e.target.checked?'Gifts will go to Minecraft':'Gifts will not go to Minecraft'); } });
 function onLive(msg){
+  try{ mcLive(msg); }catch(e){}
   const ev=msg.event||msg.type, d=msg.data||{}, who=esc(d.nickname||d.uniqueId||'Someone');
   let line='';
   if(ev==='gift'){

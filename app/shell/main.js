@@ -164,6 +164,19 @@ async function giftList(force) {
 }
 ipcMain.handle('gifts:list', (_e, force) => giftList(!!force));
 ipcMain.handle('app:restart', () => { app.relaunch(); app.exit(0); });
+// sends commands into Minecraft through the TikFinity connector mod (ServerTap style API on 127.0.0.1:4567)
+const MCPORT = 4567;
+ipcMain.handle('mc:exec', (_e, cmds) => Promise.all([].concat(cmds || []).slice(0, 20).map(c => new Promise(res => {
+  const http = require('http'); const body = 'command=' + encodeURIComponent(String(c));
+  const rq = http.request({ host: '127.0.0.1', port: MCPORT, path: '/v1/server/exec', method: 'POST', timeout: 3000,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'Content-Length': Buffer.byteLength(body), 'key': 'change_me' } },
+    r => { r.resume(); res(r.statusCode < 400); });
+  rq.on('error', () => res(false)); rq.on('timeout', () => { rq.destroy(); res(false); }); rq.end(body);
+}))).then(a => ({ ok: a.length > 0 && a.every(Boolean), sent: a.length })));
+ipcMain.handle('mc:ping', () => new Promise(res => {
+  const s = require('net').connect(MCPORT, '127.0.0.1'); const done = v => { try { s.destroy(); } catch (e) {} res(v); };
+  s.setTimeout(800, () => done(false)); s.on('connect', () => done(true)); s.on('error', () => done(false));
+}));
 // installs a Minecraft map from the launcher folder (minecraft/<name>/setup.ps1)
 ipcMain.handle('mc:install', (_e, which) => new Promise(res => {
   const name = String(which || 'empower-parkour').replace(/[^a-z0-9-]/gi, '');

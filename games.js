@@ -152,17 +152,21 @@ window.GAMES = [
     installer: 'empower-parkour',
     about: 'A Minecraft parkour map: climb 10 towers, 10 levels each, through 10 biomes from Forest to The End. Fall and you have to climb back up yourself. Viewers can level you up or down, punch you, and start a RESET countdown.',
     controls: [['Minecraft', 'Java 1.21.10 with Fabric'], ['Space', 'Jump'], ['Ctrl', 'Sprint'], ['Fall', 'Climb back up yourself']],
-    commands: [
-      ['LEVEL UP 5', 'function empower:up {n:5}'],
-      ['LEVEL DOWN 5', 'function empower:down {n:5}'],
-      ['PUNCH', 'function empower:punch'],
-      ['PUNCHES ON (20 seconds)', 'function empower:punches {s:20}'],
-      ['RESET (60 second SAVE countdown)', 'function empower:reset {s:60}'],
-      ['SAVE', 'function empower:save'],
-      ['GO TO LEVEL 50', 'function empower:level {n:50}']
-    ],
-    actions: {},
-    rules: []
+    actions: {
+      levelup:   { label: 'LEVEL UP', tip: 'Skip ahead in the towers', num: 'levels', start: 1, desc: 'Sends you up. The number is how many levels.' },
+      leveldown: { label: 'LEVEL DOWN', tip: 'Send you back down', num: 'levels', start: 1, desc: 'Sends you down. The number is how many levels.' },
+      punch:     { label: 'PUNCH', tip: 'Knock you off your block', num: 'punches', start: 1, desc: 'A punch knocks you off. The number is how many punches (up to 5).' },
+      punches:   { label: 'PUNCHES ON', tip: 'Punches keep coming for a while', num: 'seconds', start: 20, desc: 'PUNCHES ON: you get punched every few seconds. The number is how many seconds.' },
+      reset:     { label: 'RESET TO LEVEL 1', tip: 'Countdown, then back to level 1', num: 'seconds to save', start: 60, desc: 'Starts a SAVE countdown, then sends you back to level 1. The number is how many seconds.' },
+      save:      { label: 'SAVE', tip: 'Stops a reset countdown', num: '', desc: 'Stops a reset that is counting down.' },
+      none:      { label: 'DO NOTHING', tip: 'This gift does nothing', num: '', desc: 'This does nothing.' }
+    },
+    rules: [
+      { type: 'gift', name: 'Hand Heart', coins: 100, action: 'levelup', amount: 1 },
+      { type: 'gift', name: 'Paper Crane', coins: 99, action: 'leveldown', amount: 1 },
+      { type: 'gift', name: 'Galaxy', coins: 1000, action: 'reset', amount: 60 },
+      { type: 'gift', name: 'Watermelon Love', coins: 1000, action: 'save', amount: 1 }
+    ]
   }
 
   // Next game goes here. Put a comma after the } above first.

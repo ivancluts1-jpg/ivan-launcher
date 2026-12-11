@@ -8,5 +8,7 @@ contextBridge.exposeInMainWorld('ivanApp', {
   restart: () => ipcRenderer.invoke('app:restart'),
   gifts: (force) => ipcRenderer.invoke('gifts:list', force),
   mcInstall: (which) => ipcRenderer.invoke('mc:install', which),
+  mcExec: (cmds) => ipcRenderer.invoke('mc:exec', cmds),
+  mcPing: () => ipcRenderer.invoke('mc:ping'),
   onUpdate: (cb) => ipcRenderer.on('upd:available', (_e, info) => cb(info))
 });
