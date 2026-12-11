@@ -508,6 +508,37 @@ nav{position:relative}
 <script src="shared/empower-text.js"></script>
 </head>
 <body>
+<div id="agate" hidden>
+  <div class="agbox"><img src="shared/empower-mark.png" alt="" class="agm"><h1 class="big">EMPOWER GAMES</h1>
+  <p>This app is for EMPOWER agency members. Type the agency code to unlock it. You only do this once.</p>
+  <form id="agform" autocomplete="off"><input id="agpw" type="password" placeholder="Agency code"><button class="play" type="submit">Unlock</button></form>
+  <div id="agmsg"></div></div></div>
+<style>
+#agate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:radial-gradient(1000px 600px at 20% -10%,#5b21b6aa,transparent 60%),radial-gradient(800px 600px at 110% 110%,#a21caf88,transparent 60%),#0c0814;transition:opacity .6s ease}
+#agate[hidden]{display:none}
+#agate.out{opacity:0;pointer-events:none}
+.agbox{width:min(460px,90vw);text-align:center;color:#ece4fb}
+.agm{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 0 26px #a855f7aa)}
+#agate h1{font-size:48px;margin:10px 0 8px;color:#fff}
+#agate p{color:#c4b5fd;margin-bottom:20px;line-height:1.45}
+#agform{display:flex;gap:10px;justify-content:center}
+#agpw{flex:1;padding:14px 16px;border-radius:12px;border:1px solid #c084fc66;background:#140d22;color:#fff;font-size:17px;outline:none}
+#agpw:focus{border-color:#c084fc;box-shadow:0 0 0 4px #a855f733}
+#agpw.bad{border-color:#ff5d6d;animation:agshake .35s}
+@keyframes agshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#agmsg{min-height:22px;margin-top:12px;color:#ff8a95;font-weight:600}
+</style>
+<script>
+(()=>{ const H='d5aec60e2a09730eab3e212ccb454c965b986899d83dd6d3d6d63777b5462a28', K='empower.access', g=document.getElementById('agate');
+  let ok=false; try{ ok=localStorage.getItem(K)===H; }catch(e){}
+  if(ok) return; g.hidden=false; setTimeout(()=>document.getElementById('agpw').focus(),100);
+  const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('agform').addEventListener('submit',async e=>{ e.preventDefault(); const i=document.getElementById('agpw'), m=document.getElementById('agmsg');
+    if(await sha('EMPOWER-ACCESS:'+i.value.trim())===H){ try{ localStorage.setItem(K,H); }catch(e){} g.classList.add('out'); setTimeout(()=>g.remove(),650); }
+    else { m.textContent='Wrong code. Ask your EMPOWER manager.'; i.classList.remove('bad'); void i.offsetWidth; i.classList.add('bad'); } });
+})();
+</script>
+
 <div id="bgfx"><i></i><i></i><i></i></div>
 <aside id="side">
   <div id="logo" class="big" data-go="home"><img src="shared/empower-mark.png" alt="EMPOWER"><span>EMPOWER<small>GAMES</small></span></div>
