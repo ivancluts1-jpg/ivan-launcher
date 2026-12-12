@@ -798,13 +798,13 @@ function genPart(type,z,R,k,plat){
   }
   return z;
 }
-// a level = 5 obstacle parts with little rest pads between them (about 15 seconds)
+// a level = 4 obstacle parts with little rest pads between them (about 15 seconds)
 function genSection(i){
-  const R=rng(1000+i*7919), k=Math.min(0.97,0.07+Math.pow(i/(LEVELS-1),1.1)*0.9);
+  const R=rng(1000+i*7919), k=Math.min(0.6,0.04+Math.pow(i/(LEVELS-1),1.2)*0.56); // easier: the hardest level is now about as hard as the old level 30
   const plat=(x,y,zc,sx,sz,mv)=>addBox({cx:x,cy:y-0.5,cz:zc,sx,sy:1,sz,color:COLORS.plat,topc:COLORS.top,move:mv||null,noise:1});
   const EARLY=[['gaps','slide','zigzag','balls','stairs'],['movers','sweeper','beam','slide','gaps'],['hammers','zigzag','disk','stairs','pushers']];
-  let list=i<EARLY.length?EARLY[i]:[];
-  const NP=k>0.4?4:5; while(list.length<NP){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
+  let list=i<EARLY.length?EARLY[i].slice(0,4):[];
+  const NP=4; while(list.length<NP){ let t=TYPES[Math.floor(R()*TYPES.length)]; if(t===lastType||list.includes(t)) continue; list.push(t); lastType=t; }
   lastType=list[list.length-1];
   let z=cursorZ;
   list.forEach((t,j)=>{ z=genPart(t,z,R,k,plat); if(j<list.length-1){ const rl=j===1||j===3?3.5:2.5; plat(0,0,z+rl/2,4,rl); z+=rl; } });
