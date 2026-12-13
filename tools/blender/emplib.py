@@ -115,7 +115,7 @@ def tube(name, pts, r, seg=12, caps=True, twist=0.0):
         bm.faces.new(rings[-1])
     return from_bm(name, bm)
 
-def finalize(objs, rays=24, maxd=0.15, seed=1):
+def finalize(objs, rays=24, maxd=0.15, seed=1, colfn=None):
     """bake modifiers, smooth normals with sharp edges, AO + colour variation into a 'Col' colour attribute"""
     random.seed(seed)
     dg = bpy.context.evaluated_depsgraph_get()
@@ -181,6 +181,9 @@ def finalize(objs, rays=24, maxd=0.15, seed=1):
             ao = cache[key]
             nz = noise.noise(p * sc); nz2 = noise.noise(p * sc * 4.7 + Vector((3, 1, 7)))
             b0 = base if fcd is None else Vector([base[i] * fcd[l2f[li]][i] for i in range(3)])
+            if colfn is not None:
+                cm = colfn(o, p, nv)
+                if cm is not None: b0 = Vector([b0[i] * cm[i] for i in range(3)])
             c = b0 * (1.0 + var * (0.75 * nz + 0.35 * nz2))
             c = c * (1.0 - aok * 0.62 * (1.0 - ao) ** 1.2)
             if grime > 0:
