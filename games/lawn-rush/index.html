@@ -156,6 +156,7 @@ td,th{padding:6px;border-bottom:1px solid #fff2;text-align:left}
 <script src="../../shared/save-reset.js"></script>
 <script src="../../shared/autores.js"></script>
 <script src="../../shared/arms.js"></script>
+<script src="../../shared/models/lawn-rush.js"></script>
 <script>
 'use strict';
 /* =========================================================
@@ -522,6 +523,8 @@ function buildModels(){
   let a=[];
   cyl(a,0,0.22,0,0.62,0.1,20,hex('#2a2a2a'),hex('#f2c418'));     // guard
   for(let i=0;i<10;i++){const an=Math.PI*(.15+i*.07); beam(a,[0,.36,0],[Math.cos(an)*.6,.3,-Math.sin(an)*.6],.05,hex('#1d1d1d'));}
+  const EM=n=>window.EmpowerModel&&window.EMPOWER_MODELS[n]?EmpowerModel(n):null;
+  if(EM('trim')) a=EM('trim');
   M_TRIM=mesh(a);
   a=[]; cyl(a,0,0.28,0,0.16,0.22,12,hex('#333'));                  // motor
   const A=[0,.45,0];
@@ -531,6 +534,7 @@ function buildModels(){
   capsule(a,add3(TL(.82),[.4,0,-.05]),add3(TL(.82),[-.4,0,.05]),0.022,hex('#e0b010'),6); // handle bar
   for(const sx of [-1,1]) capsule(a,add3(TL(.82),[.28*sx,0,-.035*sx]),add3(TL(.82),[.4*sx,0,-.05*sx]),0.034,hex('#151515'),8); // handle grips
   capsule(a,add3(TL(.82),[0,-.02,0]),add3(TL(.82),[0,.06,0]),0.045,hex('#f2c418'),6);
+  if(EM('shaft')) a=EM('shaft');
   M_SHAFT=mesh(a);
   a=[]; beam(a,[0,.45,0],[0,.45,-1],.07,hex('#b9c2c9')); M_EXT=mesh(a);
   a=[]; buildArms(a); M_ARMS=mesh(a);
@@ -539,8 +543,9 @@ function buildModels(){
   for(const [x,z] of [[-.55,-.4],[.55,-.4],[-.55,.4],[.55,.4]]) box(a,x,.22,z,.16,.38,.38,[.15,.15,.15]);
   beam(a,[.25,.8,-.3],[.25,1.4,-.4],.04,[.2,.2,.2]); ball(a,.25,1.45,-.4,.09,[1,.3,.3],3,6);
   box(a,0,.55,.61,.6,.12,.04,[.1,.1,.1]); box(a,-.18,.56,.635,.12,.07,.02,[.6,1,1]); box(a,.18,.56,.635,.12,.07,.02,[.6,1,1]);
+  if(EM('robot')) a=EM('robot');
   M_ROBOT=mesh(a);
-  a=[]; box(a,0,0,0,.9,.02,.06,[.9,.9,.9]); M_RBLADE=mesh(a);
+  a=EM('rblade')||(()=>{const b=[]; box(b,0,0,0,.9,.02,.06,[.9,.9,.9]); return b;})(); M_RBLADE=mesh(a);
   a=[]; cyl(a,0,0,0,1,1,16,[1,1,1]); M_CYL=mesh(a);
   a=[]; cyl(a,0,0,0,1,0.02,28,[1,1,1]); M_DISK=mesh(a);
   a=[]; ball(a,0,0,0,1,[1,1,1],6,10); M_BALL=mesh(a);

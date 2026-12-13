@@ -151,6 +151,7 @@ input[type=range]{width:200px;accent-color:#ffb04a}
 <script src="../../shared/save-reset.js"></script>
 <script src="../../shared/autores.js"></script>
 <script src="../../shared/arms.js"></script>
+<script src="../../shared/models/bomb-dash.js"></script>
 <script src="../../shared/empower-mark.js"></script>
 <script>
 'use strict';
@@ -452,10 +453,10 @@ a=[]; cyl(a,0,0,0,1,1,28,W1); const M_CYL=mesh(a);
 a=[]; cyl(a,0,0,0,1,1,24,hex('#2b62d9'),hex('#ffd23a'),hex('#e8322b')); const M_DISK=mesh(a);
 // platform: blue body, red padded rim, yellow top
 // checkpoint flag
-a=[]; box(a,0,1.6,0,0.12,3.2,0.12,hex('#dddddd')); box(a,0.55,2.85,0,1.0,0.6,0.05,hex('#22c55e')); ball(a,0,3.25,0,0.12,hex('#ffd23a'),6,8);
+a=[]; if(window.EmpowerModel&&EMPOWER_MODELS.flag) a=EmpowerModel('flag'); else { box(a,0,1.6,0,0.12,3.2,0.12,hex('#dddddd')); box(a,0.55,2.85,0,1.0,0.6,0.05,hex('#22c55e')); ball(a,0,3.25,0,0.12,hex('#ffd23a'),6,8); }
 const M_FLAG=mesh(a);
 // inflatable pillar
-a=[]; cyl(a,0,0,0,0.9,4,14,hex('#ff8a1f'),hex('#ffd23a'),hex('#ffffff')); ball(a,0,4,0,0.9,hex('#ffd23a'),6,10);
+a=[]; if(window.EmpowerModel&&EMPOWER_MODELS.pillar) a=EmpowerModel('pillar'); else { cyl(a,0,0,0,0.9,4,14,hex('#ff8a1f'),hex('#ffd23a'),hex('#ffffff')); ball(a,0,4,0,0.9,hex('#ffd23a'),6,10); }
 const M_PILLAR=mesh(a);
 
 /* first person arms, hands and bomb (built in camera space: camera looks down -Z) */
@@ -487,11 +488,11 @@ function armSide(a,s){
   A.arm(a,{E:X(0.30,-0.565,-0.245),W,hand:{W,f:fd,b:bk,s:up,fingers,thumb}});
 }
 a=[]; armSide(a,-1); armSide(a,1); const M_ARMS=mesh(a);
-a=[]; ball(a,0,0,0,0.115,hex('#1c1c22'),32,48);                                   // bomb body
+a=[]; if(window.EmpowerModel&&EMPOWER_MODELS.bomb) a=EmpowerModel('bomb'); else { ball(a,0,0,0,0.115,hex('#1c1c22'),32,48);                                   // bomb body
 cyl(a,0,0.1,0,0.04,0.04,36,hex('#7b7b84'),hex('#55555c'));                         // cap
-box(a,0,0,0.104,0.112,0.066,0.03,hex('#0e1016')); for(const [bx,by] of [[-0.05,0.027],[0.05,0.027],[-0.05,-0.027],[0.05,-0.027]]) ball(a,bx,by,0.12,0.005,hex('#5a5f6a'),3,5); // timer screen box
+box(a,0,0,0.104,0.112,0.066,0.03,hex('#0e1016')); for(const [bx,by] of [[-0.05,0.027],[0.05,0.027],[-0.05,-0.027],[0.05,-0.027]]) ball(a,bx,by,0.12,0.005,hex('#5a5f6a'),3,5); } // timer screen box
 const M_BOMB=mesh(a);
-a=[]; capsule(a,[0,0.14,0],[0.012,0.175,0.006],0.007,hex('#c8a06a'),5); capsule(a,[0.012,0.175,0.006],[0.034,0.196,0.026],0.0065,hex('#c8a06a'),5);
+a=[]; if(window.EmpowerModel&&EMPOWER_MODELS.fuse) a=EmpowerModel('fuse'); else { capsule(a,[0,0.14,0],[0.012,0.175,0.006],0.007,hex('#c8a06a'),5); capsule(a,[0.012,0.175,0.006],[0.034,0.196,0.026],0.0065,hex('#c8a06a'),5); }
 const M_FUSE=mesh(a);
 /* the bomb's timer screen: numbers drawn on a little canvas */
 const P_TEX=prog(`

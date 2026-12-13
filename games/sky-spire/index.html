@@ -154,6 +154,7 @@ input,select{background:#1a1030;border:1px solid #a855f777;color:#fff;border-rad
 <script src="../../shared/save-reset.js"></script>
 <script src="../../shared/autores.js"></script>
 <script src="../../shared/arms.js"></script>
+<script src="../../shared/models/sky-spire.js"></script>
 <script src="../../shared/game-settings.js"></script>
 <script>
 'use strict';
@@ -557,10 +558,13 @@ a=[]; ball(a,0,0,0,1,W1,18,28); const M_SPH=mesh(a);
 a=[]; cyl(a,0,0,0,1,1,40,W1); const M_CYL=mesh(a);
 const C={wood:hex('#b87a43'),wood2:hex('#9c6436'),wood3:hex('#c98b52'),iron:hex('#3a3340'),stone:hex('#a39585'),stone2:hex('#8c7f72'),
   ice:hex('#bfeaff'),crys:hex('#b26bff'),gold:hex('#f5c542'),moss:hex('#6f8a4a'),hood:hex('#6d28d9'),pants:hex('#1f1b2e'),shoe:hex('#f1edf7')};
+// platforms made in Blender: [model, its width, its depth, its height]
+const PLAT_MODEL={wood:['p_wood',2.4,2.0,0],stone:['p_stone',2.3,2.2,0.45],small:['p_stone',2.3,2.2,0.45],ice:['p_ice',2.3,2.0,0.45],cp:['p_cp',5.4,3.7,0],top:['p_top',6,5.6,0]};
 function platMesh(p){
   const key=p.type+'|'+p.w.toFixed(2)+'|'+p.d.toFixed(2);
   return cachedMesh(key,a=>{
-    const w=p.w,d=p.d,h=p.h;
+    const w=p.w,d=p.d,h=p.h, PM=PLAT_MODEL[p.type];
+    if(PM&&window.EmpowerModel&&window.EMPOWER_MODELS[PM[0]]){ const m=EmpowerModel(PM[0],{scale:[w/PM[1],PM[3]?h/PM[3]:1,d/PM[2]]}); for(let i=0;i<m.length;i++) a.push(m[i]); return; }
     if(p.type==='wood'){ const n=Math.max(3,Math.round(d/0.5));
       for(let j=0;j<n;j++){ const z=-d/2+(j+0.5)*d/n, c=[C.wood,C.wood2,C.wood3][j%3]; rbox(a,0,-0.12,z,w,0.22,d/n-0.05,0.05,c,2); }
       rbox(a,-w/2+0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); rbox(a,w/2-0.25,-0.32,0,0.16,0.2,d*0.96,0.05,C.iron,1); }
@@ -583,7 +587,7 @@ const M_CPRING=(()=>{ const a=[]; rbox(a,0,0,0,1,0.08,1,0.03,W1,2); return mesh(
 const M_BASE=(()=>{ const a=[]; cyl(a,0,-2.2,0,BASE_R,2.2,64,C.stone,C.moss); cyl(a,0,-4.6,0,BASE_R*0.8,2.4,48,C.stone2); cyl(a,0,-7,0,BASE_R*0.5,2.4,40,C.stone2); return mesh(a); })();
 // a piece of the tower (6 m tall)
 const SEG_H=6;
-const M_SPIRE=(()=>{ const a=[]; cyl(a,0,0,0,RSP,SEG_H,48,C.stone);
+const M_SPIRE=(()=>{ if(window.EmpowerModel&&window.EMPOWER_MODELS.spire) return mesh(EmpowerModel('spire')); const a=[]; cyl(a,0,0,0,RSP,SEG_H,48,C.stone);
   cyl(a,0,-0.18,0,RSP+0.16,0.36,48,C.stone2,C.stone2);
   return mesh(a); })();
 const M_VEIN=(()=>{ const a=[]; for(let k=0;k<6;k++){ const an=k/6*Math.PI*2+0.3, x=Math.cos(an)*(RSP+0.02), z=Math.sin(an)*(RSP+0.02);
@@ -592,7 +596,7 @@ const M_VEIN=(()=>{ const a=[]; for(let k=0;k<6;k++){ const an=k/6*Math.PI*2+0.3
 // crown on top of the tower
 const M_CROWN=(()=>{ const a=[]; ball(a,0,0,0,1,W1,20,28,true,1,2.2,1); return mesh(a); })();
 // floating rocks
-const M_ROCK=(()=>{ const a=[]; const R=rng(42);
+const M_ROCK=(()=>{ if(window.EmpowerModel&&window.EMPOWER_MODELS.rock) return mesh(EmpowerModel('rock')); const a=[]; const R=rng(42);
   const n=(x,y,z)=>0.82+0.3*Math.sin(x*3.1+y*1.7)*Math.cos(z*2.3-x)+0.12*Math.sin(x*9+z*7);
   for(let i=0;i<10;i++)for(let j=0;j<16;j++){ const t0=i/10*Math.PI,t1=(i+1)/10*Math.PI,f0=j/16*Math.PI*2,f1=(j+1)/16*Math.PI*2;
     const P=(t,f)=>{ const u=[Math.sin(t)*Math.cos(f),Math.cos(t),Math.sin(t)*Math.sin(f)], k=n(u[0],u[1],u[2])*(u[1]<0?1.25:0.85); return [u[0]*k*1.3,u[1]*k*(u[1]<0?1.6:0.6),u[2]*k*1.3]; };
