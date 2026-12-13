@@ -1381,7 +1381,7 @@ function draw(dt){
     const wm=M.chain(M.T(B.x,B.y,B.z),M.RY(B.spin*0.3),M.RX(B.spin),M.S(2.4,2.4,2.4));
     dm(M_BOMB,wm,fuse<5?[1+(0.5+0.5*Math.sin(time*18))*1.5,1,1]:W1,1,0,0,1.2); dm(M_FUSE,wm,W1,1,0);
     dm(M_SPH,M.chain(wm,M.T(0.036,0.198,0.028),M.S(0.012,0.012,0.012)),[1,0.9,0.5],1,0,1);
-    drawSeg(); drawScreen(VP,M.chain(wm,M.T(0,0,0.121),M.S(0.092,0.046,1))); useMesh(VP,eye,SUN,1,1);
+    drawSeg(); drawScreen(VP,M.chain(wm,M.T(0,0,0.1255),M.S(0.092,0.046,1))); useMesh(VP,eye,SUN,1,1);
   }
   // smack gloves
   for(const g of gloves){ const p=glovePos(g); const a=Math.atan2(-(P.z-p[2]),P.x-p[0]);
@@ -1415,7 +1415,7 @@ function draw(dt){
   // 6) arms, hands and bomb
   if(P.alive){
     gl.clear(gl.DEPTH_BUFFER_BIT);
-    const vproj=M.persp(62*Math.PI/180,w/h,0.01,10);
+    const vproj=M.persp(74*Math.PI/180,w/h,0.01,10);   // wider so the whole bomb, its timer and the arms show
     const bob=Math.sin(P.bob)*bobAmp, low=fuse<5&&!won;
     const jig=low?(Math.random()-.5)*0.004:0;
     const bx=bob*0.014+swayS[0]+jig, by=-Math.abs(bob)*0.012+swayS[1]+camDip*0.15+holdDrop+jig;
@@ -1424,11 +1424,11 @@ function draw(dt){
     let sx2=0,sy2=0,sz2=0,rx2=0;
     if(P.swim&&!P.climb){ const st=P.bob; sy2=(holding?0.045:-0.13)+Math.sin(st)*0.03; sz2=Math.cos(st)*0.05; sx2=Math.sin(st*0.5)*0.01; rx2=Math.sin(st)*0.1; }
     if(P.climb){ const k=Math.min(1,P.climb.t/P.climb.dur); const up=k<0.42?ease(k/0.25):1-ease((k-0.42)/0.4); sy2=up*0.17-(k>0.42&&k<0.85?0.1*Math.sin((k-0.42)/0.43*Math.PI):0); sz2=-up*0.1; rx2=-up*0.38; }
-    const base=M.chain(M.T(bx+sx2,by-0.025+sy2,sz2),M.RZ(swayS[0]*2),M.RX(rx2));
+    const base=M.chain(M.T(bx+sx2,by+0.012+sy2,sz2-0.07),M.RZ(swayS[0]*2),M.RX(rx2));
     gl.uniform1f(P_MESH.u.uSkin,1); dm(M_ARMS,base,W1,1,0,0,0.1); gl.uniform1f(P_MESH.u.uSkin,0);
     if(holding){
       const pulse=low?0.5+0.5*Math.sin(time*18):0;
-      const bm=M.chain(base,M.T(0,-0.29,-0.615),M.RX(-0.32));
+      const bm=M.chain(base,M.T(0,-0.29,-0.615),M.RX(-0.12));
       dm(M_BOMB,bm,low?[1+pulse*1.8,1,1]:W1,1,0,0,0.3);
       dm(M_FUSE,bm,W1,1,0);
       const fl=0.005+Math.random()*0.006;
@@ -1436,7 +1436,7 @@ function draw(dt){
       dm(M_SPH,M.chain(bm,M.T(0.036,0.198,0.028),M.S(fl*2.2,fl*2.2,fl*2.2)),[1,0.5,0.1],0.4,0,1);
       gl.disable(gl.BLEND);
       dm(M_SPH,M.chain(bm,M.T(0.036,0.198,0.028),M.S(fl,fl,fl)),[1,0.95,0.6],1,0,1);
-      drawSeg(); drawScreen(vproj,M.chain(bm,M.T(0,0,0.1205),M.S(0.092,0.046,1)));
+      drawSeg(); drawScreen(vproj,M.chain(bm,M.T(0,0,0.1255),M.S(0.092,0.046,1)));
     }
   }
   gl.bindVertexArray(null);
